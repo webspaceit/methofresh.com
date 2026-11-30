@@ -114,6 +114,7 @@ $t = $isBn ? [
     'delivery'      => 'ডেলিভারি ট্র্যাকিং',
     'shipping'      => 'শিপিং মেথড',
     'settings'      => 'স্টোর সেটিংস',
+    'coupon'        => 'ডিসকাউন্ট কুপন',
     'newBadge'      => ' নতুন',
     'liveStatus'    => 'লাইভ স্ট্যাটাস',
     'pending'       => 'পেন্ডিং',
@@ -171,6 +172,7 @@ $t = $isBn ? [
     'delivery'      => 'Delivery Tracking',
     'shipping'      => 'Shipping Methods',
     'settings'      => 'Store Settings',
+    'coupon'        => 'Discount Coupon',
     'newBadge'      => ' new',
     'liveStatus'    => 'Live Status',
     'pending'       => 'pending',
@@ -515,6 +517,7 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
             <?= $navLink(locale_url('/mf-dashboard/shipping'), 'move_to_inbox', $t['shipping'], $isNavActive('mf-dashboard/shipping')) ?>
             <?= $navLink(locale_url('/mf-dashboard/seo'), 'search', $t['seo'], $isNavActive('mf-dashboard/seo')) ?>
             <?= $navLink($settingsUrl, 'tune', $t['settings'], $isNavActive('mf-dashboard/settings')) ?>
+            <?= $navLink($settingsUrl . '#coupon', 'local_offer', $t['coupon'], false) ?>
         </div>
     </nav>
 

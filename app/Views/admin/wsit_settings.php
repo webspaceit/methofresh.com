@@ -584,7 +584,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Discount coupon ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div id="coupon" class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden scroll-mt-24">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Ticket icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
