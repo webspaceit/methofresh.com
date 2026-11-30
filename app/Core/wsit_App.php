@@ -64,42 +64,47 @@ class wsit_App
             // ------------------------------------------------------------------
             // Locale resolution — single source of truth is the DB setting.
             //
-            // Priority (lowest → highest):
-            //   1. DB settings.default_locale  — admin-controlled site-wide default
-            //   2. URL locale prefix (/en/ or /bn/) — visitor's explicit request
+            // Frontend: the admin default applies, and an explicit /en/ or /bn/
+            // URL prefix (the storefront language switcher) wins over it.
             //
-            // Per-user and per-browser cookie overrides have been removed so that
-            // the admin dashboard setting applies to everyone equally.
+            // Dashboard: ALWAYS the dashboard default from Settings → Language.
+            // Its URLs carry a prefix too, so a stale /bn/ (e.g. followed from
+            // the Bangla storefront) must not force the dashboard into Bengali
+            // after the admin chose English, and vice versa.
             // ------------------------------------------------------------------
 
-            // Load the default for this area (frontend vs. dashboard) from DB.
-            // This replaces whatever requested_locale() resolved in __construct
-            // (which only had access to the cookie/URL at that point).
-            $urlPath  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-            $base     = base_url_path();
+            // Determine which area of the site this request targets, with any
+            // locale prefix removed.
+            $urlPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+            $base    = base_url_path();
             if ($base !== '' && str_starts_with($urlPath, $base . '/')) {
                 $urlPath = substr($urlPath, strlen($base));
             }
-            $segments = explode('/', trim($urlPath, '/'));
-            if (in_array($segments[0] ?? '', locales(), true)) {
-                $segments = array_slice($segments, 1);
-            }
-            $scope  = (($segments[0] ?? '') === 'mf-dashboard') ? 'dashboard' : 'frontend';
+
+            $segments  = explode('/', trim($urlPath, '/'));
+            $urlLocale = in_array($segments[0] ?? '', locales(), true) ? $segments[0] : '';
+            $routed    = $urlLocale !== '' ? array_slice($segments, 1) : $segments;
+
+            $scope  = (($routed[0] ?? '') === 'mf-dashboard') ? 'dashboard' : 'frontend';
             $locale = default_locale($scope);
             if (is_locale($locale)) {
                 self::setLocale($locale);
             }
 
-            // If the URL carries an explicit locale prefix, that takes priority
-            // over the global default (visitor can still switch for their session).
-            $urlPath  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-            $base     = base_url_path();
-            if ($base !== '' && str_starts_with($urlPath, $base . '/')) {
-                $urlPath = substr($urlPath, strlen($base));
-            }
-            $firstSeg = explode('/', trim($urlPath, '/'))[0] ?? '';
-            if (is_locale($firstSeg)) {
-                self::setLocale($firstSeg);
+            if ($scope === 'dashboard') {
+                // Keep the address bar on the dashboard's own locale prefix.
+                // POSTs are not redirected (that would drop the form body);
+                // they still render in the dashboard locale.
+                $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+                if ($urlLocale !== '' && $urlLocale !== $locale && in_array($method, ['GET', 'HEAD'], true)) {
+                    $query  = (string)($_SERVER['QUERY_STRING'] ?? '');
+                    $target = public_url($locale . '/' . implode('/', $routed));
+                    header('Location: ' . ($query !== '' ? $target . '?' . $query : $target), true, 302);
+                    exit;
+                }
+            } elseif ($urlLocale !== '') {
+                // Storefront: the visitor's explicit language choice wins.
+                self::setLocale($urlLocale);
             }
 
             $this->router->dispatch($this->request);

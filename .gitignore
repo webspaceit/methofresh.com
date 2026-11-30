@@ -19,3 +19,8 @@ ftp_deploy.ps1
 public/assets/img/uploads/
 app/config/wsit_config.php
 app/config/wsit_config.production.php
+
+# Local database dumps and tool metadata
+*.sql.zip
+.freebuff/
+.cloud-attachments/

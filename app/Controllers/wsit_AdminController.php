@@ -615,6 +615,9 @@ class wsit_AdminController extends wsit_Controller
             'pageTitle'       => trans('admin_settings') . ' | ' . trans('admin'),
             'frontendLocale'  => $frontendLocale,
             'dashboardLocale' => $dashboardLocale,
+            // The dashboard always renders in its default locale now, so the
+            // "switch to that URL" hint can never be out of date.
+            'globalLocale'    => $dashboardLocale,
             'contactEmail'    => $this->settingModel->get('contact_email', 'support@methofresh.com'),
             'autoAccount'     => auto_create_account_on_order(),
             'requireLogin'    => require_login_for_existing_account(),

@@ -65,9 +65,14 @@ class wsit_Router
             $segments = explode('/', $path);
             if (in_array($segments[0], locales(), true)) {
                 $locale = $segments[0];
-                restore_locale($locale);
                 $uri = implode('/', array_slice($segments, 1));
                 $uri = $uri === '' ? '/' : $uri;
+                // The dashboard locale comes from Settings → Language, never
+                // from the URL prefix (see wsit_App::run); only the storefront
+                // switches language per URL.
+                if ($uri !== 'mf-dashboard' && !str_starts_with($uri, 'mf-dashboard/')) {
+                    restore_locale($locale);
+                }
             }
         }
 
