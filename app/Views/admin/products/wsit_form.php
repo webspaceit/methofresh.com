@@ -4,6 +4,21 @@ $p = $product ?? [];
 $formAction = $isEdit
     ? locale_url('/mf-dashboard/products/' . $p['id'] . '/update')
     : locale_url('/mf-dashboard/products');
+
+// Sizes already saved for this product, as plain strings for the repeater.
+$variantRows = [];
+foreach (($variants ?? []) as $variant) {
+    $variantRows[] = [
+        'label_en'   => (string)($variant['label_en'] ?? ''),
+        'label_bn'   => (string)($variant['label_bn'] ?? ''),
+        'weight'     => (string)(0 + (float)($variant['weight'] ?? 0)),
+        'price'      => (string)(0 + (float)($variant['price'] ?? 0)),
+        'sale_price' => isset($variant['sale_price']) && (float)$variant['sale_price'] > 0
+            ? (string)(0 + (float)$variant['sale_price'])
+            : '',
+    ];
+}
+$variantJson = json_encode($variantRows, JSON_UNESCAPED_UNICODE) ?: '[]';
 ?>
 <div class="max-w-3xl">
     <div class="flex items-center justify-between mb-6">
@@ -72,6 +87,56 @@ $formAction = $isEdit
             </div>
         </div>
 
+        <!-- Sizes & prices: one row per pack size, each with its own price -->
+        <div class="border-t border-stone-200 pt-5 space-y-3" x-data='variantRows(<?= e($variantJson) ?>)'>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-stone-700 uppercase tracking-wider"><?= e(trans('admin_variants')) ?></h2>
+                <button type="button" @click="add()"
+                        class="rounded-lg border border-brand-600 text-brand-700 px-3 py-1.5 text-xs font-bold hover:bg-brand-50">
+                    + <?= e(trans('admin_variant_add')) ?>
+                </button>
+            </div>
+            <p class="text-[11px] text-stone-400"><?= e(trans('admin_variants_hint')) ?></p>
+
+            <p class="text-xs text-stone-400 italic" x-show="rows.length === 0"><?= e(trans('admin_variants_empty')) ?></p>
+
+            <div class="space-y-2">
+                <template x-for="(row, i) in rows" :key="i">
+                    <div class="flex flex-wrap items-end gap-2 rounded-xl bg-stone-50 p-3">
+                        <div class="w-36">
+                            <label class="text-[11px] font-semibold text-stone-500"><?= e(trans('admin_variant_label_en')) ?></label>
+                            <input type="text" :name="'variants[' + i + '][label_en]'" x-model="row.label_en" placeholder="500 g"
+                                   class="mt-1 w-full rounded-lg border border-stone-200 px-2.5 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                        <div class="w-36">
+                            <label class="text-[11px] font-semibold text-stone-500"><?= e(trans('admin_variant_label_bn')) ?></label>
+                            <input type="text" :name="'variants[' + i + '][label_bn]'" x-model="row.label_bn" placeholder="৫০০ গ্রাম"
+                                   class="mt-1 w-full rounded-lg border border-stone-200 px-2.5 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                        <div class="w-24">
+                            <label class="text-[11px] font-semibold text-stone-500"><?= e(trans('admin_variant_weight')) ?></label>
+                            <input type="number" step="0.001" min="0" :name="'variants[' + i + '][weight]'" x-model="row.weight"
+                                   class="mt-1 w-full rounded-lg border border-stone-200 px-2.5 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                        <div class="w-24">
+                            <label class="text-[11px] font-semibold text-stone-500"><?= e(trans('admin_price')) ?></label>
+                            <input type="number" step="0.01" min="0" :name="'variants[' + i + '][price]'" x-model="row.price" required
+                                   class="mt-1 w-full rounded-lg border border-stone-200 px-2.5 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                        <div class="w-24">
+                            <label class="text-[11px] font-semibold text-stone-500"><?= e(trans('admin_sale_price')) ?></label>
+                            <input type="number" step="0.01" min="0" :name="'variants[' + i + '][sale_price]'" x-model="row.sale_price"
+                                   class="mt-1 w-full rounded-lg border border-stone-200 px-2.5 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                        <button type="button" @click="removeAt(i)" title="<?= e(trans('admin_delete')) ?>"
+                                class="mb-1.5 rounded-lg border border-red-200 px-2.5 py-2 text-xs font-bold text-red-600 hover:bg-red-50">
+                            &times;
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+
         <div class="grid sm:grid-cols-2 gap-4">
             <div>
                 <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_desc_en')) ?></label>
@@ -125,3 +190,18 @@ $formAction = $isEdit
         </div>
     </form>
 </div>
+
+<script>
+    // Repeater for sizes & prices: each row is posted as variants[i][field].
+    function variantRows(initial) {
+        return {
+            rows: Array.isArray(initial) ? initial : [],
+            add() {
+                this.rows.push({ label_en: '', label_bn: '', weight: '', price: '', sale_price: '' });
+            },
+            removeAt(i) {
+                this.rows.splice(i, 1);
+            },
+        };
+    }
+</script>

@@ -52,7 +52,7 @@
             </template>
 
             <div x-show="cartItems.length > 0" class="space-y-3">
-                <template x-for="item in cartItems" :key="item.product_id">
+                <template x-for="item in cartItems" :key="item.key || item.product_id">
                     <div class="rounded-2xl border border-stone-200 bg-white p-3 shadow-sm">
                         <div class="flex gap-3">
                             <a :href="item.url" @click="closeCart()" class="shrink-0">
@@ -64,20 +64,21 @@
                                     <a :href="item.url" @click="closeCart()"
                                        class="line-clamp-2 text-sm font-semibold leading-snug text-stone-900 hover:text-brand-700"
                                        x-text="item.name"></a>
-                                    <button type="button" @click="removeItem(item.product_id)"
+                                    <button type="button" @click="removeItem(item.key || item.product_id)"
                                             aria-label="<?= e(trans('remove')) ?>"
                                             class="shrink-0 rounded-md p-1 text-stone-400 transition hover:bg-red-50 hover:text-red-500">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </div>
+                                <p class="mt-0.5 text-xs font-semibold text-brand-700" x-show="item.variant_label" x-text="item.variant_label"></p>
                                 <p class="mt-1 text-xs text-stone-500" x-text="item.price_display"></p>
                                 <div class="mt-2 flex items-center justify-between gap-2">
                                     <div class="flex items-center overflow-hidden rounded-lg border border-stone-200 bg-stone-50">
-                                        <button type="button" @click="setQty(item.product_id, item.quantity - 1)"
+                                        <button type="button" @click="setQty(item.key || item.product_id, item.quantity - 1)"
                                                 aria-label="-"
                                                 class="px-2.5 py-1 text-base font-semibold leading-none text-stone-600 transition hover:bg-stone-200">−</button>
                                         <span class="min-w-[1.75rem] px-1 text-center text-sm font-medium" x-text="item.quantity"></span>
-                                        <button type="button" @click="setQty(item.product_id, item.quantity + 1)"
+                                        <button type="button" @click="setQty(item.key || item.product_id, item.quantity + 1)"
                                                 :disabled="item.quantity >= item.stock"
                                                 :class="item.quantity >= item.stock ? 'cursor-not-allowed opacity-40' : 'hover:bg-stone-200'"
                                                 aria-label="+"

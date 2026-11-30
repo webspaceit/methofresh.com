@@ -5,15 +5,18 @@ namespace App\Controllers;
 use App\Core\wsit_Controller;
 use App\Core\wsit_Request;
 use App\Models\wsit_Product;
+use App\Models\wsit_ProductVariant;
 
 class wsit_CartController extends wsit_Controller
 {
     private wsit_Product $productModel;
+    private wsit_ProductVariant $variantModel;
 
     public function __construct()
     {
         parent::__construct();
         $this->productModel = new wsit_Product();
+        $this->variantModel = new wsit_ProductVariant();
     }
 
     public function index(): string
@@ -47,6 +50,7 @@ class wsit_CartController extends wsit_Controller
         }
 
         $productId = (int)$request->input('product_id');
+        $variantId = (int)$request->input('variant_id', 0);
         $quantity = max(1, (int)$request->input('quantity', 1));
 
         $product = $this->productModel->find($productId);
@@ -55,11 +59,32 @@ class wsit_CartController extends wsit_Controller
             $this->json(['ok' => false, 'message' => trans('out_of_stock_msg')]);
         }
 
-        $priceInfo = price_display($product);
+        // Sizes: an explicit size must belong to this product; otherwise the
+        // first size is used, so "add to cart" on a product card still works.
+        $variant = null;
+        if ($variantId > 0) {
+            $variant = $this->variantModel->find($variantId);
+            if ($variant === null
+                || (int)$variant['product_id'] !== $productId
+                || (int)$variant['active'] !== 1) {
+                $variant = null;
+                $variantId = 0;
+            }
+        }
+        if ($variant === null) {
+            $sizes = $this->variantModel->forProduct($productId);
+            if ($sizes !== []) {
+                $variant = $sizes[0];
+                $variantId = (int)$variant['id'];
+            }
+        }
+
+        $priceInfo = $variant !== null ? price_display($variant) : price_display($product);
         $stock = (int)$product['stock'];
+        $cartKey = $variantId > 0 ? $productId . ':' . $variantId : (string)$productId;
 
         $cart = guest_cart();
-        $existingQty = $cart[$productId]['quantity'] ?? 0;
+        $existingQty = (int)($cart[$cartKey]['quantity'] ?? 0);
         $newQty = $existingQty + $quantity;
 
         if ($newQty > $stock) {
@@ -67,16 +92,20 @@ class wsit_CartController extends wsit_Controller
             $this->json(['ok' => false, 'message' => trans('stock_insufficient')]);
         }
 
-        $cart[$productId] = [
-            'product_id'   => $productId,
-            'name'         => $this->productModel->name($product),
-            'slug'         => $product['slug'],
-            'image'        => $product['image'],
-            'stock'        => $stock,
-            'unit_price'   => (float)$product['price'],
-            'current_price'=> $priceInfo['current'],
-            'sale_price'   => $priceInfo['sale'],
-            'quantity'     => $newQty,
+        $cart[$cartKey] = [
+            'product_id'      => $productId,
+            'variant_id'      => $variantId > 0 ? $variantId : null,
+            'variant_label_en'=> $variant !== null ? ($variant['label_en'] ?? '') : '',
+            'variant_label_bn'=> $variant !== null ? ($variant['label_bn'] ?? '') : '',
+            'variant_weight'  => $variant !== null ? (float)$variant['weight'] : 0.0,
+            'name'            => $this->productModel->name($product),
+            'slug'            => $product['slug'],
+            'image'           => $product['image'],
+            'stock'           => $stock,
+            'unit_price'      => $variant !== null ? (float)$variant['price'] : (float)$product['price'],
+            'current_price'   => $priceInfo['current'],
+            'sale_price'      => $priceInfo['sale'],
+            'quantity'        => $newQty,
         ];
         $_SESSION['cart'] = $cart;
 
@@ -101,16 +130,16 @@ class wsit_CartController extends wsit_Controller
         $cart = guest_cart();
         $quantities = $request->inputArray('quantity');
 
-        foreach ($cart as $productId => $item) {
-            $qty = (int)($quantities[$productId] ?? $item['quantity']);
+        foreach ($cart as $key => $item) {
+            $qty = (int)($quantities[$key] ?? $item['quantity']);
             if ($qty <= 0) {
-                unset($cart[$productId]);
+                unset($cart[$key]);
                 continue;
             }
             if ($qty > (int)$item['stock']) {
                 $qty = (int)$item['stock'];
             }
-            $cart[$productId]['quantity'] = $qty;
+            $cart[$key]['quantity'] = $qty;
         }
 
         $_SESSION['cart'] = $cart;
@@ -123,10 +152,14 @@ class wsit_CartController extends wsit_Controller
 
     public function remove(wsit_Request $request): void
     {
-        $productId = (int)$request->input('product_id');
+        // Cart lines are keyed "productId" or "productId:variantId".
+        $key = (string)$request->input('key', '');
+        if ($key === '') {
+            $key = (string)$request->input('product_id', '');
+        }
         $cart = guest_cart();
-        if (isset($cart[$productId])) {
-            unset($cart[$productId]);
+        if ($key !== '' && isset($cart[$key])) {
+            unset($cart[$key]);
             $_SESSION['cart'] = $cart;
         }
         if ($this->isAjax($request)) {
@@ -181,13 +214,15 @@ class wsit_CartController extends wsit_Controller
         $items = [];
         $subtotal = 0.0;
 
-        foreach ($cart as $productId => $item) {
+        foreach ($cart as $key => $item) {
             $qty = (int)$item['quantity'];
             $line = (float)$item['current_price'] * $qty;
             $subtotal += $line;
 
             $items[] = [
-                'product_id'    => (int)($item['product_id'] ?? $productId),
+                'key'           => (string)$key,
+                'product_id'    => (int)($item['product_id'] ?? $key),
+                'variant_label' => (string)($item['variant_label'] ?? ''),
                 'name'          => $item['name'],
                 'slug'          => $item['slug'],
                 'url'           => locale_url('/products/' . $item['slug']),
@@ -227,20 +262,49 @@ class wsit_CartController extends wsit_Controller
     public function hydratedCart(): array
     {
         $cart = guest_cart();
-        foreach ($cart as $productId => &$item) {
-            $product = $this->productModel->find((int)$productId);
+        foreach ($cart as $key => &$item) {
+            $productId = (int)($item['product_id'] ?? $key);
+            $product = $this->productModel->find($productId);
             if ($product === null) {
-                unset($cart[$productId]);
+                unset($cart[$key]);
                 continue;
             }
-            $priceInfo = price_display($product);
+
+            // A chosen size carries its own price and weight; a deleted size
+            // falls back to the product's own price rather than breaking.
+            $variant = null;
+            $variantId = (int)($item['variant_id'] ?? 0);
+            if ($variantId > 0) {
+                $variant = $this->variantModel->find($variantId);
+                if ($variant !== null && ((int)$variant['active'] !== 1
+                    || (int)$variant['product_id'] !== $productId)) {
+                    $variant = null;
+                }
+            }
+
+            $item['key'] = (string)$key;
             $item['name'] = $this->productModel->name($product);
             $item['slug'] = $product['slug'];
             $item['image'] = $product['image'];
             $item['stock'] = (int)$product['stock'];
-            $item['weight'] = (float)($product['weight'] ?? 0);
+
+            if ($variant !== null) {
+                $priceInfo = price_display($variant);
+                $item['variant_id'] = (int)$variant['id'];
+                $item['variant_label'] = variant_label($variant);
+                $item['variant_label_bn'] = variant_label($variant, 'bn');
+                $item['weight'] = (float)($variant['weight'] ?? 0);
+                $item['unit_price'] = (float)$variant['price'];
+            } else {
+                $priceInfo = price_display($product);
+                $item['variant_id'] = null;
+                $item['variant_label'] = '';
+                $item['variant_label_bn'] = '';
+                $item['weight'] = (float)($product['weight'] ?? 0);
+                $item['unit_price'] = (float)$product['price'];
+            }
+
             $item['current_price'] = $priceInfo['current'];
-            $item['unit_price'] = (float)$product['price'];
             $item['sale_price'] = $priceInfo['sale'];
             if ((int)$item['quantity'] > (int)$product['stock']) {
                 $item['quantity'] = max(1, (int)$product['stock']);

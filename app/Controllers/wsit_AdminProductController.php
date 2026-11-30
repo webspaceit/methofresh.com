@@ -6,11 +6,13 @@ use App\Core\wsit_Controller;
 use App\Core\wsit_Request;
 use App\Models\wsit_Category;
 use App\Models\wsit_Product;
+use App\Models\wsit_ProductVariant;
 
 class wsit_AdminProductController extends wsit_Controller
 {
     private wsit_Product $productModel;
     private wsit_Category $categoryModel;
+    private wsit_ProductVariant $variantModel;
 
     protected function before(): void
     {
@@ -22,6 +24,7 @@ class wsit_AdminProductController extends wsit_Controller
         parent::__construct();
         $this->productModel = new wsit_Product();
         $this->categoryModel = new wsit_Category();
+        $this->variantModel = new wsit_ProductVariant();
     }
 
     public function index(wsit_Request $request): string
@@ -69,6 +72,7 @@ class wsit_AdminProductController extends wsit_Controller
             'pageTitle' => trans('admin_add_product') . ' | ' . trans('admin'),
             'product'   => null,
             'categories'=> $categories,
+            'variants'  => [],
         ], 'wsit_admin_material');
     }
 
@@ -84,6 +88,7 @@ class wsit_AdminProductController extends wsit_Controller
             'pageTitle' => trans('admin_edit_product') . ' | ' . trans('admin'),
             'product'   => $product,
             'categories'=> $categories,
+            'variants'  => $this->variantModel->forProduct($id, false),
         ], 'wsit_admin_material');
     }
 
@@ -114,7 +119,10 @@ class wsit_AdminProductController extends wsit_Controller
         $data['featured']    = 0;
         $data['new_arrival'] = 0;
 
-        $this->productModel->create($data);
+        $copyId = $this->productModel->create($data);
+        if ($copyId > 0) {
+            $this->variantModel->copyTo($id, $copyId);
+        }
         $this->flash('success', trans('admin_product_saved'));
         $this->redirect('/mf-dashboard/products');
     }
@@ -134,7 +142,8 @@ class wsit_AdminProductController extends wsit_Controller
             $data['image'] = $image;
         }
 
-        $this->productModel->create($data);
+        $newId = $this->productModel->create($data);
+        $this->variantModel->sync($newId, $request->inputArray('variants'));
         $this->flash('success', trans('admin_product_saved'));
         $this->redirect('/mf-dashboard/products');
     }
@@ -155,6 +164,7 @@ class wsit_AdminProductController extends wsit_Controller
         }
 
         $this->productModel->update($id, $data);
+        $this->variantModel->sync($id, $request->inputArray('variants'));
         $this->flash('success', trans('admin_product_saved'));
         $this->redirect('/mf-dashboard/products/' . $id . '/edit');
     }

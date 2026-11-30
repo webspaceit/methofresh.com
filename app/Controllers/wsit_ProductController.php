@@ -6,18 +6,21 @@ use App\Core\wsit_Controller;
 use App\Core\wsit_Request;
 use App\Models\wsit_Category;
 use App\Models\wsit_Product;
+use App\Models\wsit_ProductVariant;
 use App\Models\wsit_SearchLog;
 
 class wsit_ProductController extends wsit_Controller
 {
     private wsit_Product $productModel;
     private wsit_Category $categoryModel;
+    private wsit_ProductVariant $variantModel;
 
     public function __construct()
     {
         parent::__construct();
         $this->productModel = new wsit_Product();
         $this->categoryModel = new wsit_Category();
+        $this->variantModel = new wsit_ProductVariant();
     }
 
     public function index(wsit_Request $request): string
@@ -451,6 +454,7 @@ class wsit_ProductController extends wsit_Controller
             'jsonLd'          => $schemas,
             'product'         => $product,
             'related'         => $related,
+            'variants'        => $this->variantModel->forProduct((int)$product['id']),
         ]);
     }
 

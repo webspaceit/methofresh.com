@@ -85,6 +85,25 @@ CREATE TABLE IF NOT EXISTS wsit_products (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------
+-- Product sizes (multiple weights, each with its own price)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS wsit_product_variants (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    product_id  INT UNSIGNED NOT NULL,
+    label_en    VARCHAR(60)  DEFAULT NULL,
+    label_bn    VARCHAR(80)  DEFAULT NULL,
+    weight      DECIMAL(8,3) NOT NULL DEFAULT 0.000,
+    price       DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    sale_price  DECIMAL(10,2) DEFAULT NULL,
+    sort_order  INT NOT NULL DEFAULT 0,
+    active      TINYINT(1) NOT NULL DEFAULT 1,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_variants_product
+      FOREIGN KEY (product_id) REFERENCES wsit_products(id) ON DELETE CASCADE,
+    INDEX idx_variants_product (product_id, active, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
 -- Orders
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS wsit_orders (

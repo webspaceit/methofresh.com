@@ -41,11 +41,14 @@
                 this.toast = { show: true, type: ok === false ? 'error' : 'success', message: message };
             },
 
-            addToCart(productId, quantity = 1) {
+            addToCart(productId, quantity = 1, variantId = null) {
                 const form = new FormData();
                 form.append('_token', CFG.csrf || '');
                 form.append('product_id', productId);
                 form.append('quantity', quantity);
+                if (variantId) {
+                    form.append('variant_id', variantId);
+                }
                 fetch(CFG.cartAdd, { method: 'POST', body: form, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                     .then(r => r.json())
                     .then(data => {
@@ -90,18 +93,19 @@
                     })
                     .catch(() => {});
             },
-            setQty(productId, quantity) {
+            // A cart line is keyed "productId" or "productId:variantId".
+            setQty(cartKey, quantity) {
                 if (quantity < 1) {
-                    this.removeItem(productId);
+                    this.removeItem(cartKey);
                     return;
                 }
                 const form = new FormData();
-                form.append('quantity[' + productId + ']', quantity);
+                form.append('quantity[' + cartKey + ']', quantity);
                 this.cartAction(CFG.cartUpdate, form);
             },
-            removeItem(productId) {
+            removeItem(cartKey) {
                 const form = new FormData();
-                form.append('product_id', productId);
+                form.append('key', cartKey);
                 this.cartAction(CFG.cartRemove, form);
             },
             clearCart() {

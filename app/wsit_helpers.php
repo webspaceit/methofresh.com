@@ -1429,6 +1429,41 @@ function price_display(array $product): array
     return ['price' => $price, 'sale' => $sale, 'current' => $current, 'discount' => $discount];
 }
 
+/**
+ * Readable name of a product size: its own label when set (bilingual),
+ * otherwise derived from the weight — "500 g", "1.5 kg" / "৫০০ গ্রাম".
+ */
+function variant_label(array $variant, string|null $locale = null): string
+{
+    $locale = $locale ?? app_locale();
+    $primary = $locale === 'bn' ? 'label_bn' : 'label_en';
+    $fallback = $locale === 'bn' ? 'label_en' : 'label_bn';
+
+    $label = trim((string)($variant[$primary] ?? ''));
+    if ($label === '') {
+        $label = trim((string)($variant[$fallback] ?? ''));
+    }
+    if ($label !== '') {
+        return $label;
+    }
+
+    $kg = (float)($variant['weight'] ?? 0);
+    if ($kg <= 0) {
+        return '';
+    }
+    if ($kg < 1) {
+        $grams = (int)round($kg * 1000);
+        return $locale === 'bn'
+            ? format_number($grams) . ' গ্রাম'
+            : $grams . ' g';
+    }
+
+    $text = rtrim(rtrim(number_format($kg, 3, '.', ''), '0'), '.');
+    return $locale === 'bn'
+        ? format_number($text) . ' কেজি'
+        : $text . ' kg';
+}
+
 function guest_cart(): array
 {
     if (!isset($_SESSION['cart'])) {

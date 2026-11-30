@@ -21,7 +21,7 @@
         <!-- Items -->
         <form method="post" action="<?= e(locale_url('/cart/update')) ?>" class="space-y-3">
             <?= csrf_field() ?>
-            <?php foreach ($cart as $item): ?>
+            <?php foreach ($cart as $cartKey => $item): ?>
             <?php $itemTotal = (float)$item['current_price'] * (int)$item['quantity']; ?>
             <div class="bg-card rounded-2xl border border-honey-600/15 p-3 sm:p-4 flex gap-4 items-center" x-data="{ qty: <?= (int)$item['quantity'] ?>, price: <?= (float)$item['current_price'] ?>, stock: <?= (int)$item['stock'] ?> }"
                  x-init="watchItem">
@@ -31,6 +31,9 @@
 
                 <div class="flex-1 min-w-0">
                     <a href="<?= e(locale_url('/products/' . $item['slug'])) ?>" class="font-semibold text-brand-800 text-sm sm:text-base line-clamp-1 hover:text-brand-700"><?= e($item['name']) ?></a>
+                    <?php if (!empty($item['variant_label'])): ?>
+                    <p class="text-xs font-semibold text-brand-700 mt-0.5"><?= e($item['variant_label']) ?></p>
+                    <?php endif; ?>
                     <p class="text-xs text-stone-500 mt-0.5"><?= e(format_price((float)$item['current_price'])) ?> <?= e(trans('unit_price')) ?></p>
                     <?php if ($item['sale_price'] !== null): ?>
                     <p class="text-xs text-stone-400 line-through"><?= e(format_price((float)$item['unit_price'])) ?></p>
@@ -39,7 +42,7 @@
                     <div class="mt-2 flex items-center gap-2 flex-wrap">
                         <div class="flex items-center rounded-lg border border-honey-600/15">
                             <button type="button" @click="qty = Math.max(1, qty - 1); $el.closest('form').watchLines()" class="px-3 py-1.5 font-bold text-stone-500 hover:text-brand-700">−</button>
-                            <input type="number" name="quantity[<?= (int)$item['product_id'] ?>]" :value="qty" min="1" :max="stock"
+                            <input type="number" name="quantity[<?= e((string)$cartKey) ?>]" :value="qty" min="1" :max="stock"
                                    class="w-12 text-center text-sm font-bold focus:outline-none bg-transparent" readonly>
                             <button type="button" @click="qty = Math.min(stock, qty + 1); $el.closest('form').watchLines()" class="px-3 py-1.5 font-bold text-stone-500 hover:text-brand-700">+</button>
                         </div>
@@ -48,7 +51,7 @@
                             <span class="font-extrabold text-brand-700" x-text="'<?= app_locale() === 'bn' ? '৳' : '$' ?>' + (price * qty).toFixed(2)">
                                 <?= e(format_price($itemTotal)) ?>
                             </span>
-                            <button type="submit" formaction="<?= e(locale_url('/cart/remove')) ?>" name="product_id" value="<?= (int)$item['product_id'] ?>"
+                            <button type="submit" formaction="<?= e(locale_url('/cart/remove')) ?>" name="key" value="<?= e((string)$cartKey) ?>"
                                     class="inline-flex items-center gap-1 text-stone-400 hover:text-red-600 text-xs font-medium">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 <?= e(trans('remove')) ?>

@@ -318,11 +318,21 @@ class wsit_CheckoutController extends wsit_Controller
                     $this->flash('error', trans('stock_insufficient'));
                     $this->redirect('/cart');
                 }
+                // The chosen size is part of what the customer bought, so it
+                // travels with the order line (invoices, e-mails, admin).
+                $variantLabel = trim((string)($item['variant_label'] ?? ''));
+                $variantLabelBn = trim((string)($item['variant_label_bn'] ?? ''));
+                $productName = $item['name'] . ($variantLabel !== '' ? ' — ' . $variantLabel : '');
+                $productNameBn = $this->productNameBn($productId);
+                if ($productNameBn !== null) {
+                    $productNameBn .= $variantLabelBn !== '' ? ' — ' . $variantLabelBn : '';
+                }
+
                 $this->orderItemModel->create([
                     'order_id'        => $orderId,
                     'product_id'      => $productId,
-                    'product_name'    => $item['name'],
-                    'product_name_bn' => $this->productNameBn($productId),
+                    'product_name'    => $productName,
+                    'product_name_bn' => $productNameBn,
                     'price'           => $item['current_price'],
                     'quantity'        => $qty,
                     'total'           => round($item['current_price'] * (int)$item['quantity'], 2),
