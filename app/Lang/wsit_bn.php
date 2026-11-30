@@ -432,6 +432,7 @@ return [
     'admin_variant_label_bn'  => 'সাইজের নাম (বাংলা)',
     'admin_variant_weight'    => 'ওজন (কেজি)',
     'choose_size'             => 'সাইজ বেছে নিন',
+    'choose_quantity'         => 'পরিমাণ',
     'admin_category'     => 'ক্যাটাগরি',
     'admin_desc_en'      => 'বিবরণ (EN)',
     'admin_desc_bn'      => 'বিবরণ (বাংলা)',

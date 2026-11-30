@@ -121,7 +121,7 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
 
                 <?php if ($variantOptions): ?>
                 <div class="mt-5">
-                    <p class="text-xs font-bold text-stone-500 uppercase tracking-wider"><?= e(trans('choose_size')) ?></p>
+                    <p class="text-xs font-bold text-stone-500 uppercase tracking-wider"><?= e(trans('choose_quantity')) ?></p>
                     <div class="mt-2 flex flex-wrap gap-2">
                         <?php foreach ($variantOptions as $option): ?>
                         <button type="button" @click="variant = <?= (int)$option['id'] ?>"

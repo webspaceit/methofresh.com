@@ -429,6 +429,7 @@ return [
     'admin_variant_label_bn'  => 'Size name (BN)',
     'admin_variant_weight'    => 'Weight (kg)',
     'choose_size'             => 'Choose a size',
+    'choose_quantity'         => 'Quantity',
     'admin_category'     => 'Category',
     'admin_desc_en'      => 'Description (EN)',
     'admin_desc_bn'      => 'Description (BN)',
