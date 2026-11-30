@@ -940,6 +940,30 @@ class wsit_AdminController extends wsit_Controller
         $this->redirect('/mf-dashboard/settings');
     }
 
+    public function updateCoupon(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        // Codes are typed into the cart uppercased, so store them that way and
+        // keep them to letters, digits, dash and underscore.
+        $code = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', (string) $request->input('coupon_code', '')));
+        $percent = (float) $request->input('coupon_percent', 0);
+
+        if ($code === '' || $percent <= 0 || $percent > 100) {
+            $this->flash('error', trans('admin_coupon_invalid'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $this->settingModel->set('coupon_enabled', $request->input('coupon_enabled') === '1' ? '1' : '0');
+        $this->settingModel->set('coupon_code', $code);
+        $this->settingModel->set('coupon_percent', coupon_percent_label($percent));
+        $this->flash('success', trans('admin_coupon_saved'));
+        $this->redirect('/mf-dashboard/settings');
+    }
+
     public function updateAnnouncement(wsit_Request $request): void
     {
         if (!verify_csrf($request->input('_token'))) {

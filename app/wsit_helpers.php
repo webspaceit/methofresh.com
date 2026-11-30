@@ -308,6 +308,49 @@ function contact_captcha_enabled(): bool
 }
 
 /**
+ * The store-wide discount coupon (Settings → Discount coupon).
+ * One code at a time; the admin can switch it off, change the code and
+ * change the percentage without touching code.
+ */
+function coupon_config(): array
+{
+    return [
+        'enabled' => site_setting('coupon_enabled', '1') !== '0',
+        'code'    => strtoupper(trim(site_setting('coupon_code', 'WELCOME10'))),
+        'percent' => max(0.0, min(100.0, (float) site_setting('coupon_percent', '10'))),
+    ];
+}
+
+/** Whether a coupon code can be redeemed right now. */
+function coupon_active(): bool
+{
+    $coupon = coupon_config();
+    return $coupon['enabled'] && $coupon['code'] !== '' && $coupon['percent'] > 0;
+}
+
+/** "10" for 10.0, "7.5" for 7.5 — used in the hint and the admin field. */
+function coupon_percent_label(float $percent): string
+{
+    $label = rtrim(rtrim(number_format($percent, 2, '.', ''), '0'), '.');
+    return $label === '' ? '0' : $label;
+}
+
+/** The promo line under the cart/product price; empty when the coupon is off. */
+function coupon_hint_text(): string
+{
+    if (!coupon_active()) {
+        return '';
+    }
+
+    $coupon = coupon_config();
+    return str_replace(
+        [':code', ':percent'],
+        [$coupon['code'], coupon_percent_label($coupon['percent'])],
+        (string) trans('promo_hint')
+    );
+}
+
+/**
  * Read an admin-managed site setting (footer text, logo, copyright, etc.)
  * with a fallback for when it has not been set. Cached per request.
  */

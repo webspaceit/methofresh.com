@@ -583,6 +583,60 @@ $isUrlMismatch = $globalLocale !== app_locale();
         </script>
     </div>
 
+    <!-- ── Discount coupon ── -->
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
+            <!-- Ticket icon -->
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5h14a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 000-4V7a2 2 0 012-2z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 9h2v6H9z"/>
+                </svg>
+            </span>
+            <div>
+                <h2 class="font-bold text-stone-900"><?= e(trans('admin_coupon')) ?></h2>
+                <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_coupon_desc')) ?></p>
+            </div>
+        </div>
+
+        <?php $cp = coupon_config(); ?>
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/coupon')) ?>" class="p-5 space-y-5">
+            <?= csrf_field() ?>
+            <label class="flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition <?= $cp['enabled'] ? 'border-brand-500 bg-brand-50' : 'border-stone-200 hover:border-stone-300' ?>">
+                <input type="checkbox" name="coupon_enabled" value="1" <?= $cp['enabled'] ? 'checked' : '' ?> class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500">
+                <div class="flex-1">
+                    <p class="font-bold text-stone-900"><?= e(trans('admin_coupon_enable')) ?></p>
+                    <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_coupon_enable_hint')) ?></p>
+                </div>
+                <?php if ($cp['enabled']): ?>
+                <span class="shrink-0 text-[10px] font-bold uppercase tracking-wide bg-brand-600 text-white px-2 py-0.5 rounded-full">Active</span>
+                <?php endif; ?>
+            </label>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_coupon_code')) ?></label>
+                    <input type="text" name="coupon_code" value="<?= e($cp['code']) ?>" maxlength="40" required
+                           class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm uppercase focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_coupon_percent')) ?></label>
+                    <input type="number" name="coupon_percent" value="<?= e(coupon_percent_label($cp['percent'])) ?>" min="1" max="100" step="0.5" required
+                           class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+            </div>
+
+            <p class="text-xs text-stone-400"><?= e(trans('admin_coupon_hint')) ?></p>
+
+            <div>
+                <button type="submit"
+                        class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 text-sm font-bold transition">
+                    <?= e(trans('admin_save')) ?>
+                </button>
+            </div>
+        </form>
+    </div>
+
     <!-- ── Checkout cities ── -->
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">

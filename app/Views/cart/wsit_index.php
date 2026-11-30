@@ -72,16 +72,21 @@
         <aside class="bg-card rounded-2xl border border-honey-600/15 p-5 h-fit lg:sticky lg:top-24">
             <h2 class="font-bold text-lg mb-4"><?= e(trans('order_summary')) ?></h2>
 
+            <?php if (coupon_active()): $couponCfg = coupon_config(); ?>
             <form method="post" action="<?= e(locale_url('/cart/coupon')) ?>" class="mb-4">
                 <?= csrf_field() ?>
                 <label class="text-xs font-semibold text-stone-500"><?= e(trans('coupon')) ?></label>
                 <div class="flex gap-2 mt-1">
-                    <input type="text" name="code" placeholder="WELCOME10"
+                    <input type="text" name="code" placeholder="<?= e($couponCfg['code']) ?>"
                            class="flex-1 min-w-0 rounded-xl border border-honey-600/15 px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-brand-500 focus:outline-none">
                     <button type="submit" class="rounded-xl bg-brand-700 hover:bg-brand-800 text-white px-4 py-2 text-sm font-semibold"><?= e(trans('apply')) ?></button>
                 </div>
-                <p class="text-[11px] text-stone-400 mt-1"><?= e(trans('promo_hint')) ?></p>
+                <?php $promoHint = coupon_hint_text(); ?>
+                <?php if ($promoHint !== ''): ?>
+                <p class="text-[11px] text-stone-400 mt-1"><?= e($promoHint) ?></p>
+                <?php endif; ?>
             </form>
+            <?php endif; ?>
 
             <div class="space-y-2 text-sm border-t border-honey-600/15 pt-4">
                 <div class="flex justify-between">

@@ -311,7 +311,6 @@ $navLink = function (
 
     return '<a class="' . $linkClasses . '" href="' . htmlspecialchars($url) . '"'
         . ' data-search="' . htmlspecialchars($label, ENT_QUOTES) . '"'
-        . ' x-show="menuQ === \'\' || ($el.getAttribute(\'data-search\') || \'\').toLowerCase().includes(menuQ.toLowerCase())"'
         . ($isActive ? ' aria-current="page"' : '') . '>'
         . '<div class="flex items-center gap-2.5 min-w-0 overflow-hidden">'
             . '<span class="' . $iconClasses . '">' . htmlspecialchars($icon) . '</span>'
@@ -434,14 +433,17 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
         <div class="relative">
             <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400 text-[16px] pointer-events-none">search</span>
             <input type="search" x-model="menuQ" placeholder="<?= e(trans('menu_search_ph')) ?>"
+                   @input="mfMenuFilter($event.target.value)"
+                   @keydown.escape="menuQ = ''; mfMenuFilter('')"
                    class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-stone-50 border border-stone-200/60 text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-white transition-colors">
         </div>
     </div>
     <!-- Categorized Menus (Smooth Scrollable Area) -->
-    <nav class="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-3 py-2 space-y-3" @click="sidebarOpen = false">
+    <nav class="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-3 py-2 space-y-3" data-menu-nav @click="sidebarOpen = false">
+        <p data-menu-empty class="px-3 py-2 text-xs text-stone-500" style="display: none"><?= e(trans('menu_search_empty')) ?></p>
         
         <!-- 1. Main Menu -->
-        <div class="flex flex-col gap-0.5">
+        <div class="flex flex-col gap-0.5" data-menu-group>
             <?= $catHeader($t['catMain'], 'widgets', 'emerald', '3', true) ?>
             <?= $navLink(locale_url('/mf-dashboard'), 'space_dashboard', $t['dashboard'], $isNavActive('mf-dashboard', true)) ?>
             <?= $navLink($ordersUrl, 'local_mall', $t['orders'], $isNavActive('mf-dashboard/orders'), $pendingCount > 0, $pendingBadge, 'amber') ?>
@@ -449,14 +451,14 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
         </div>
 
         <!-- 2. Catalog & Stock -->
-        <div class="flex flex-col gap-0.5">
+        <div class="flex flex-col gap-0.5" data-menu-group>
             <?= $catHeader($t['catCatalog'], 'inventory_2', 'amber', '2') ?>
             <?= $navLink($productsUrl, 'inventory_2', $t['products'], $isNavActive('mf-dashboard/products')) ?>
             <?= $navLink($categoriesUrl, 'category', $t['categories'], $isNavActive('mf-dashboard/categories')) ?>
         </div>
 
         <!-- 3. Customers & Growth -->
-        <div class="flex flex-col gap-0.5">
+        <div class="flex flex-col gap-0.5" data-menu-group>
             <?= $catHeader($t['catCustomers'], 'groups', 'blue', '3') ?>
             <?= $navLink(locale_url('/mf-dashboard/customers'), 'group', $t['customers'], $isNavActive('mf-dashboard/customers')) ?>
             <?= $navLink(locale_url('/mf-dashboard/users'), 'manage_accounts', $t['users'], $isNavActive('mf-dashboard/users')) ?>
@@ -465,7 +467,7 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
         </div>
 
         <!-- 3b. Messaging & Automation -->
-        <div class="flex flex-col gap-0.5">
+        <div class="flex flex-col gap-0.5" data-menu-group>
             <?= $catHeader($t['catAutomation'], 'smart_toy', 'emerald', '3') ?>
             <?= $navLink(locale_url('/mf-dashboard/messaging'), 'chat', $t['messaging'], $isNavActive('mf-dashboard/messaging')) ?>
             <?= $navLink(locale_url('/mf-dashboard/message-logs'), 'forum', $t['messageLogs'], $isNavActive('mf-dashboard/message-logs')) ?>
@@ -473,31 +475,31 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
         </div>
 
         <!-- 4. Storefront CMS -->
-        <div class="flex flex-col gap-0.5">
+        <div class="flex flex-col gap-0.5" data-menu-group>
             <?= $catHeader($t['catStorefront'], 'palette', 'purple', '4') ?>
-            <?php $hpOpen = $isNavActive('mf-dashboard/homepage') ? 'true' : 'false'; ?>
+            <?php $hpOpenNow = $isNavActive('mf-dashboard/homepage'); ?>
             <!-- Homepage Design with a collapsible list of its blocks -->
-            <div x-data="{ hpOpen: <?= $hpOpen ?> }" class="flex flex-col gap-0.5">
-                <button type="button" @click="hpOpen = !hpOpen"
+            <div class="flex flex-col gap-0.5">
+                <button type="button" data-menu-toggle data-search="<?= e($t['homepage']) ?>" aria-expanded="<?= $hpOpenNow ? 'true' : 'false' ?>"
                         class="group flex items-center justify-between w-full px-3 py-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 font-medium transition-all text-[13.5px]">
                     <span class="flex items-center gap-2.5 min-w-0 overflow-hidden">
                         <span class="material-symbols-outlined text-[19px] text-stone-400 group-hover:text-primary transition-colors shrink-0">storefront</span>
                         <span class="truncate leading-tight"><?= e($t['homepage']) ?></span>
                     </span>
-                    <span class="material-symbols-outlined text-[16px] text-stone-400 transition-transform" :class="hpOpen ? 'rotate-180' : ''">expand_more</span>
+                    <span data-menu-caret class="material-symbols-outlined text-[16px] text-stone-400 transition-transform <?= $hpOpenNow ? 'rotate-180' : '' ?>">expand_more</span>
                 </button>
-                <div x-show="hpOpen" x-transition x-cloak class="pl-3 space-y-0.5">
-                <a href="/en/mf-dashboard/homepage#section_land_trust" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🛡️</span><span class="truncate leading-tight">Home Trust Badges</span></a>
-                <a href="/en/mf-dashboard/homepage#section_land_value" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🚚</span><span class="truncate leading-tight">Home Value Cards</span></a>
-                <a href="/en/mf-dashboard/homepage#section_land_story" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">📖</span><span class="truncate leading-tight">Home Story</span></a>
-                <a href="/en/mf-dashboard/homepage#section_land_why" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🏆</span><span class="truncate leading-tight">Home Why Us</span></a>
-                <a href="/en/mf-dashboard/homepage#section_land_how" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">📦</span><span class="truncate leading-tight">Home How To Order</span></a>
-                <a href="/en/mf-dashboard/homepage#section_hero_content" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🌟</span><span class="truncate leading-tight">Hero Content</span></a>
-                <a href="/en/mf-dashboard/homepage#section_land_products" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🛒</span><span class="truncate leading-tight">Products Heading</span></a>
-                <a href="/en/mf-dashboard/homepage#section_land_testimonials" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">⭐</span><span class="truncate leading-tight">Home Testimonials</span></a>
-                <a href="/en/mf-dashboard/homepage#section_land_faq" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">❓</span><span class="truncate leading-tight">Home FAQ</span></a>
-                <a href="/en/mf-dashboard/homepage#section_land_cta" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🔔</span><span class="truncate leading-tight">Home CTA Banner</span></a>
-                <a href="/en/mf-dashboard/homepage#section_footer_newsletter" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">📰</span><span class="truncate leading-tight">Home Newsletter</span></a>
+                <div class="pl-3 space-y-0.5" data-menu-sub data-user-open="<?= $hpOpenNow ? '1' : '0' ?>"<?= $hpOpenNow ? '' : ' style="display: none"' ?>>
+                <a data-search="Home Trust Badges" href="/en/mf-dashboard/homepage#section_land_trust" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🛡️</span><span class="truncate leading-tight">Home Trust Badges</span></a>
+                <a data-search="Home Value Cards" href="/en/mf-dashboard/homepage#section_land_value" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🚚</span><span class="truncate leading-tight">Home Value Cards</span></a>
+                <a data-search="Home Story" href="/en/mf-dashboard/homepage#section_land_story" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">📖</span><span class="truncate leading-tight">Home Story</span></a>
+                <a data-search="Home Why Us" href="/en/mf-dashboard/homepage#section_land_why" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🏆</span><span class="truncate leading-tight">Home Why Us</span></a>
+                <a data-search="Home How To Order" href="/en/mf-dashboard/homepage#section_land_how" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">📦</span><span class="truncate leading-tight">Home How To Order</span></a>
+                <a data-search="Hero Content" href="/en/mf-dashboard/homepage#section_hero_content" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🌟</span><span class="truncate leading-tight">Hero Content</span></a>
+                <a data-search="Products Heading" href="/en/mf-dashboard/homepage#section_land_products" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🛒</span><span class="truncate leading-tight">Products Heading</span></a>
+                <a data-search="Home Testimonials" href="/en/mf-dashboard/homepage#section_land_testimonials" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">⭐</span><span class="truncate leading-tight">Home Testimonials</span></a>
+                <a data-search="Home FAQ" href="/en/mf-dashboard/homepage#section_land_faq" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">❓</span><span class="truncate leading-tight">Home FAQ</span></a>
+                <a data-search="Home CTA Banner" href="/en/mf-dashboard/homepage#section_land_cta" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">🔔</span><span class="truncate leading-tight">Home CTA Banner</span></a>
+                <a data-search="Home Newsletter" href="/en/mf-dashboard/homepage#section_footer_newsletter" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] text-stone-600 hover:text-stone-900 hover:bg-stone-100/90 transition-colors"><span class="text-[14px] leading-none">📰</span><span class="truncate leading-tight">Home Newsletter</span></a>
                 </div>
             </div>
 
@@ -507,7 +509,7 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
         </div>
 
         <!-- 5. Finance & Settings -->
-        <div class="flex flex-col gap-0.5">
+        <div class="flex flex-col gap-0.5" data-menu-group>
             <?= $catHeader($t['catSystem'], 'settings_suggest', 'rose', '4') ?>
             <?= $navLink($revenueUrl, 'payments', $t['revenue'], $isNavActive('mf-dashboard/payment-methods')) ?>
             <?= $navLink(locale_url('/mf-dashboard/shipping'), 'move_to_inbox', $t['shipping'], $isNavActive('mf-dashboard/shipping')) ?>
@@ -672,6 +674,59 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
 </style>
 <?php include views_path('partials/wsit_admin_confirm.php'); ?>
 <script>
+// Sidebar "Search menu". Filters the nav items by their label and hides the
+// category blocks that end up with no matches, so a search shows only the
+// sections that actually contain something.
+window.mfMenuFilter = function (value) {
+    const nav = document.querySelector('[data-menu-nav]');
+    if (!nav) { return; }
+    const q = (value || '').trim().toLowerCase();
+    let any = false;
+
+    nav.querySelectorAll('[data-menu-group]').forEach((group) => {
+        let hits = 0;
+        group.querySelectorAll('[data-search]').forEach((item) => {
+            const label = (item.getAttribute('data-search') || '').toLowerCase();
+            const show = q === '' || label.indexOf(q) !== -1;
+            item.style.display = show ? '' : 'none';
+            if (show) { hits++; }
+        });
+
+        group.style.display = (q === '' || hits > 0) ? '' : 'none';
+        if (q !== '' && hits > 0) { any = true; }
+    });
+
+    const empty = nav.querySelector('[data-menu-empty]');
+    if (empty) { empty.style.display = (q !== '' && !any) ? '' : 'none'; }
+
+    // The Homepage Design submenu opens itself while searching if one of its
+    // blocks matched, and returns to the state the user left it in afterwards.
+    const sub = nav.querySelector('[data-menu-sub]');
+    if (sub) {
+        if (q === '') {
+            sub.style.display = sub.getAttribute('data-user-open') === '1' ? '' : 'none';
+        } else {
+            const subHits = [...sub.querySelectorAll('[data-search]')]
+                .filter((el) => el.style.display !== 'none').length;
+            sub.style.display = subHits > 0 ? '' : 'none';
+        }
+    }
+};
+
+// Collapse/expand a sidebar submenu (Homepage Design).
+document.addEventListener('click', (event) => {
+    const toggle = event.target.closest('[data-menu-toggle]');
+    if (!toggle) { return; }
+    const sub = toggle.parentElement.querySelector('[data-menu-sub]');
+    if (!sub) { return; }
+    const open = sub.style.display === 'none';
+    sub.style.display = open ? '' : 'none';
+    sub.setAttribute('data-user-open', open ? '1' : '0');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const caret = toggle.querySelector('[data-menu-caret]');
+    if (caret) { caret.classList.toggle('rotate-180', open); }
+});
+
 document.addEventListener('alpine:init', () => {
     Alpine.data('headerSearch', () => ({
         q: '',

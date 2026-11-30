@@ -166,7 +166,10 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
             <?php endif; ?>
             <?php endif; ?>
 
-            <p class="mt-3 text-xs text-stone-400"><?= e(trans('promo_hint')) ?></p>
+            <?php $promoHint = coupon_hint_text(); ?>
+            <?php if ($promoHint !== ''): ?>
+            <p class="mt-3 text-xs text-stone-400"><?= e($promoHint) ?></p>
+            <?php endif; ?>
 
             <!-- Description -->
             <div class="mt-8 border-t border-honey-600/15 pt-6">

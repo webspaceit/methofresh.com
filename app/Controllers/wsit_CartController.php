@@ -192,8 +192,9 @@ class wsit_CartController extends wsit_Controller
         $code = strtoupper(trim($request->input('code', '')));
         $cart = guest_cart();
 
-        if ($code === 'WELCOME10') {
-            $_SESSION['cart_coupon'] = ['code' => 'WELCOME10', 'percent' => 10];
+        $coupon = coupon_config();
+        if (coupon_active() && $code !== '' && $code === $coupon['code']) {
+            $_SESSION['cart_coupon'] = ['code' => $coupon['code'], 'percent' => $coupon['percent']];
             $this->flash('success', trans('coupon_applied'));
         } else {
             unset($_SESSION['cart_coupon']);
@@ -317,7 +318,20 @@ class wsit_CartController extends wsit_Controller
 
     public function coupon(): ?array
     {
-        return $_SESSION['cart_coupon'] ?? null;
+        if (!coupon_active()) {
+            unset($_SESSION['cart_coupon']);
+            return null;
+        }
+
+        $coupon = $_SESSION['cart_coupon'] ?? null;
+        if ($coupon === null) {
+            return null;
+        }
+
+        // Percent always comes from the current settings, so switching it off
+        // or changing it in the dashboard applies to carts already holding the
+        // code, never the value captured when it was entered.
+        return ['code' => $coupon['code'], 'percent' => (float) coupon_config()['percent']];
     }
 
     public function couponDiscount(float $subtotal): float
@@ -326,7 +340,7 @@ class wsit_CartController extends wsit_Controller
         if ($coupon === null) {
             return 0.0;
         }
-        return round($subtotal * ((int)$coupon['percent'] / 100), 2);
+        return round($subtotal * ((float)$coupon['percent'] / 100), 2);
     }
 
     /**
