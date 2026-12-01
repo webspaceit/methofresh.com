@@ -48,7 +48,7 @@ $heroCount = count($heroRows);
     </div>
 
     <!-- Hero slides -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden" id="section_hero_slides">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-3">
             <div>
                 <h2 class="font-bold text-stone-900"><?= e(trans('admin_hero')) ?></h2>
