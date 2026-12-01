@@ -646,6 +646,8 @@ return [
     'admin_hero_speed_hint' => 'প্রতিটি স্লাইড কতক্ষণ দেখানো হবে, তারপর স্বয়ংক্রিয় পালা। ১০০০–২০০০০ ms।',
     'admin_hero_height' => 'স্লাইডের উচ্চতা (px)',
     'admin_hero_height_hint' => 'হিরো ব্যানারের উচ্চতা। ৩০০–৯০০ px।',
+    'admin_hero_hide_mobile' => 'মোবাইলে স্লাইডার লুকান',
+    'admin_hero_hide_mobile_hint' => 'ছোট ফোন স্ক্রিনে হিরো স্লাইডার লুকিয়ে রাখুন।',
     'admin_hero_remove_image' => 'ছবি মুছুন',
     'admin_home_show'     => 'হোমপেজে দেখান',
     'admin_home_order'    => 'ক্রম',

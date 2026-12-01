@@ -73,6 +73,13 @@ $heroCount = count($heroRows);
                        class="w-full rounded-xl border border-stone-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                 <p class="text-xs text-stone-400 mt-1"><?= e(trans('admin_hero_height_hint')) ?></p>
             </div>
+            <div class="sm:col-span-2">
+                <label class="flex items-center gap-2 text-xs font-semibold text-stone-600 cursor-pointer">
+                    <input type="checkbox" name="hero_hide_mobile" value="1" <?= hero_hide_on_mobile() ? 'checked' : '' ?> class="w-4 h-4 text-brand-600 focus:ring-brand-500 rounded">
+                    <?= e(trans('admin_hero_hide_mobile')) ?>
+                </label>
+                <p class="text-xs text-stone-400 mt-1"><?= e(trans('admin_hero_hide_mobile_hint')) ?></p>
+            </div>
         </div>
         <div id="hero-slides" class="p-5 space-y-5">
             <?php foreach ($heroRows as $i => $slide): ?>

@@ -643,6 +643,8 @@ return [
     'admin_hero_speed_hint' => 'How long each slide stays before auto-scrolling. 1000–20000 ms.',
     'admin_hero_height' => 'Slide height (px)',
     'admin_hero_height_hint' => 'Height of the hero banner. 300–900 px.',
+    'admin_hero_hide_mobile' => 'Hide slider on mobile',
+    'admin_hero_hide_mobile_hint' => 'Hide the hero slider on small phone screens.',
     'admin_hero_remove_image' => 'Remove image',
     'admin_home_show'     => 'Show on homepage',
     'admin_home_order'    => 'Order',

@@ -1037,6 +1037,7 @@ class wsit_AdminController extends wsit_Controller
 
         $this->settingModel->set('hero_speed', (string)hero_carousel_speed_clamped((string)$request->input('hero_speed', '5500')));
         $this->settingModel->set('hero_height', (string)hero_carousel_height_clamped((string)$request->input('hero_height', '540')));
+        $this->settingModel->set('hero_hide_mobile', $request->input('hero_hide_mobile') === '1' ? '1' : '0');
 
         $this->settingModel->set('tagline_en', trim((string)$request->input('tagline_en', '')));
         $this->settingModel->set('tagline_bn', trim((string)$request->input('tagline_bn', '')));

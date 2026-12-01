@@ -1002,6 +1002,15 @@ function hero_carousel_height(): int
     return hero_carousel_height_clamped(site_setting('hero_height', '540'));
 }
 
+/**
+ * Whether the homepage hero carousel is hidden on mobile screens.
+ * Admin-configurable toggle (Admin → Homepage).
+ */
+function hero_hide_on_mobile(): bool
+{
+    return site_setting('hero_hide_mobile', '0') === '1';
+}
+
 function e(string|null $value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

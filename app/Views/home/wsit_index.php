@@ -86,7 +86,7 @@ $tabCategories = array_values($categories ?? []);
 </section>
 
 <!-- ============ HERO ============ -->
-<section class="relative pt-0 pb-8 sm:py-16 overflow-hidden" data-purpose="hero-section">
+<section class="relative pt-0 pb-8 sm:py-16 overflow-hidden <?= hero_hide_on_mobile() ? 'hidden sm:block' : '' ?>" data-purpose="hero-section">
     <div class="hero-slider relative" style="min-height:<?= (int)$heroHeight ?>px" data-interval="<?= (int)$heroSpeed ?>">
         <div class="absolute -top-6 -right-6 w-40 h-40 bg-amber-200/40 rounded-full blur-2xl -z-0"></div>
         <div class="absolute -bottom-6 -left-6 w-40 h-40 bg-emerald-200/40 rounded-full blur-2xl -z-0"></div>
