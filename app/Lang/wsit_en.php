@@ -653,6 +653,8 @@ return [
     'admin_home_title_placeholder' => 'Leave blank to use the default',
     'admin_home_limit'             => 'Number of products',
     'admin_home_limit_hint'        => 'Maximum products shown in this block (1–48).',
+    'admin_home_blocks'            => 'Homepage blocks',
+    'admin_home_blocks_hint'       => 'Show, hide, reorder and set the product count for each homepage product section.',
     'admin_home_block_categories'  => 'Shop by Category',
     'admin_home_block_featured'    => 'Featured Products',
     'admin_home_block_new'         => 'New Arrivals',

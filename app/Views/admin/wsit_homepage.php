@@ -89,9 +89,13 @@ $heroCount = count($heroRows);
     </div>
 
     <!-- Homepage blocks -->
+    <div class="pt-2">
+        <h2 class="text-lg font-extrabold text-stone-900"><?= e(trans('admin_home_blocks')) ?></h2>
+        <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_home_blocks_hint')) ?></p>
+    </div>
     <?php foreach ($blockOrder as $block): ?>
     <?php $bid = $block['id']; ?>
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden scroll-mt-24" id="section_home_block_<?= e($bid) ?>">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between gap-3">
             <h2 class="font-bold text-stone-900"><?= e($blockNames[$bid] ?? $bid) ?></h2>
             <label class="flex items-center gap-2 text-xs font-semibold text-stone-600 cursor-pointer">
