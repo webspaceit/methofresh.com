@@ -810,8 +810,8 @@ function homepage_blocks(): array
 {
     $blocks = [
         'categories' => ['id' => 'categories', 'label_key' => 'home_categories', 'visible' => true, 'order' => 1, 'title_en' => '', 'title_bn' => ''],
-        'featured'   => ['id' => 'featured',   'label_key' => 'home_featured',   'visible' => true, 'order' => 2, 'title_en' => '', 'title_bn' => ''],
-        'new'        => ['id' => 'new',        'label_key' => 'home_new',        'visible' => true, 'order' => 3, 'title_en' => '', 'title_bn' => ''],
+        'featured'   => ['id' => 'featured',   'label_key' => 'home_featured',   'visible' => true, 'order' => 2, 'title_en' => '', 'title_bn' => '', 'limit' => 8],
+        'new'        => ['id' => 'new',        'label_key' => 'home_new',        'visible' => true, 'order' => 3, 'title_en' => '', 'title_bn' => '', 'limit' => 8],
     ];
 
     $db = wsit_App::get('db');
@@ -829,7 +829,7 @@ function homepage_blocks(): array
         if (!is_array($json)) {
             continue;
         }
-        foreach (['visible', 'order', 'title_en', 'title_bn'] as $field) {
+        foreach (['visible', 'order', 'title_en', 'title_bn', 'limit'] as $field) {
             if (!array_key_exists($field, $json)) {
                 continue;
             }
@@ -837,6 +837,8 @@ function homepage_blocks(): array
                 $definition[$field] = (bool)$json[$field];
             } elseif ($field === 'order') {
                 $definition[$field] = (int)$json[$field];
+            } elseif ($field === 'limit') {
+                $definition[$field] = max(1, min(48, (int)$json[$field]));
             } else {
                 $definition[$field] = trim((string)$json[$field]);
             }

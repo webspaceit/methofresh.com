@@ -105,6 +105,14 @@ $heroCount = count($heroRows);
                 <input type="number" name="<?= e($bid) ?>_order" min="1" max="3" value="<?= (int)$block['order'] ?>"
                        class="w-full rounded-xl border border-stone-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
             </div>
+            <?php if (array_key_exists('limit', $block)): ?>
+            <div>
+                <label class="block text-xs font-semibold text-stone-600 mb-1"><?= e(trans('admin_home_limit')) ?></label>
+                <input type="number" name="<?= e($bid) ?>_limit" min="1" max="48" value="<?= (int)$block['limit'] ?>"
+                       class="w-full rounded-xl border border-stone-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <p class="text-xs text-stone-400 mt-1"><?= e(trans('admin_home_limit_hint')) ?></p>
+            </div>
+            <?php endif; ?>
             <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-stone-600 mb-1"><?= e(trans('admin_home_title_en')) ?></label>
                 <input type="text" name="<?= e($bid) ?>_title_en" value="<?= e($block['title_en']) ?>"
@@ -118,6 +126,20 @@ $heroCount = count($heroRows);
                        class="w-full rounded-xl border border-stone-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
             </div>
         </div>
+        <?php if ($bid === 'featured'): ?>
+        <div class="px-5 pb-5">
+            <p class="flex gap-2 text-xs text-stone-500">
+                <svg class="mt-0.5 w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8h.01M12 12v4"/>
+                </svg>
+                <span>
+                    <?= e(trans('admin_home_featured_hint')) ?>
+                    <a href="<?= e(locale_url('/mf-dashboard/products')) ?>" class="font-semibold text-brand-700 underline"><?= e(trans('admin_products')) ?></a>
+                </span>
+            </p>
+        </div>
+        <?php endif; ?>
         <?php if ($bid === 'new'): ?>
         <div class="px-5 pb-5">
             <p class="flex gap-2 text-xs text-stone-500">

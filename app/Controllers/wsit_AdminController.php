@@ -1042,13 +1042,20 @@ class wsit_AdminController extends wsit_Controller
         $this->settingModel->set('tagline_en', trim((string)$request->input('tagline_en', '')));
         $this->settingModel->set('tagline_bn', trim((string)$request->input('tagline_bn', '')));
 
-        foreach (array_keys(homepage_blocks()) as $key) {
-            $this->settingModel->set('home_block_' . $key, json_encode([
+        foreach (homepage_blocks() as $key => $block) {
+            $payload = [
                 'visible'  => $request->input($key . '_visible') === '1' ? 1 : 0,
                 'order'    => max(1, (int)$request->input($key . '_order', 1)),
                 'title_en' => trim((string)$request->input($key . '_title_en', '')),
                 'title_bn' => trim((string)$request->input($key . '_title_bn', '')),
-            ], JSON_UNESCAPED_UNICODE));
+            ];
+            if (array_key_exists('limit', $block)) {
+                $payload['limit'] = max(1, min(48, (int)$request->input($key . '_limit', 8)));
+            }
+            $this->settingModel->set(
+                'home_block_' . $key,
+                json_encode($payload, JSON_UNESCAPED_UNICODE)
+            );
         }
 
         $homeContent = $request->inputArray('home_content');

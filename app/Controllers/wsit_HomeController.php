@@ -15,9 +15,13 @@ class wsit_HomeController extends wsit_Controller
         $categoryModel = new wsit_Category();
         $productModel = new wsit_Product();
 
+        $blocks = homepage_blocks();
+        $featuredLimit = max(1, min(48, (int)($blocks['featured']['limit'] ?? 8)));
+        $newLimit = max(1, min(48, (int)($blocks['new']['limit'] ?? 8)));
+
         $categories = $categoryModel->localized($categoryModel->all(true), app_locale());
-        $featured = $productModel->localized($productModel->featured(8), app_locale());
-        $newArrivals = $productModel->localized($productModel->newArrivals(8), app_locale());
+        $featured = $productModel->localized($productModel->featured($featuredLimit), app_locale());
+        $newArrivals = $productModel->localized($productModel->newArrivals($newLimit), app_locale());
 
         return $this->view('home/wsit_index', [
             'pageTitle'       => app_name() . ' | ' . site_setting('tagline_' . app_locale(), trans('tagline')),
@@ -26,7 +30,7 @@ class wsit_HomeController extends wsit_Controller
             'categories'      => $categories,
             'featured'        => $featured,
             'newArrivals'     => $newArrivals,
-            'blocks'          => homepage_blocks(),
+            'blocks'          => $blocks,
             'heroSlides'      => hero_slides(),
         ]);
     }
