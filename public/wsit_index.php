@@ -25,6 +25,7 @@ use App\Controllers\wsit_AdminPageController;
 use App\Controllers\wsit_AdminMessagingController;
 use App\Controllers\wsit_MessengerWebhookController;
 use App\Controllers\wsit_PageController;
+use App\Controllers\wsit_PwaController;
 use App\Controllers\wsit_SitemapController;
 use App\Controllers\wsit_WhatsAppWebhookController;
 
@@ -42,6 +43,11 @@ $router->get('/categories',              [wsit_CategoryController::class, 'index
 $router->get('/categories/{slug}',       [wsit_CategoryController::class, 'show']);
 $router->get('/pages/{slug}',            [wsit_PageController::class, 'show']);
 $router->get('/sitemap.xml',            [wsit_SitemapController::class, 'index']);
+
+// ---- Mobile app (PWA) — raw URLs, no locale prefix ----
+$router->addRaw('GET', '/manifest.webmanifest', [wsit_PwaController::class, 'manifest']);
+$router->addRaw('GET', '/sw.js',                [wsit_PwaController::class, 'serviceWorker']);
+$router->addRaw('GET', '/offline',              [wsit_PwaController::class, 'offline']);
 
 // ---- Cart ----
 $router->get('/cart',                    [wsit_CartController::class, 'index']);

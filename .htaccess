@@ -50,6 +50,11 @@ RewriteRule ^ wsit_index.php [QSA,L]
     # overwritten in place, so they get a long but finite TTL instead.
     SetEnvIf Request_URI "\.(?:css|js|woff2?|ttf)(\?.*)?$" MF_ASSET_LONG
     SetEnvIf Request_URI "\.(?:svg|png|jpe?g|webp|gif|ico|avif)(\?.*)?$" MF_ASSET_IMG
+
+    # The PWA service worker and manifest are generated per request by
+    # wsit_PwaController and must always revalidate, so they opt out of the
+    # immutable bundle cache above (a frozen sw.js could never be updated).
+    SetEnvIf Request_URI "/(?:sw\.js|manifest\.webmanifest)(?:\?.*)?$" !MF_ASSET_LONG
 </IfModule>
 
 <IfModule mod_headers.c>

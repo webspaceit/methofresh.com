@@ -9,10 +9,20 @@
 <?php include views_path('partials/wsit_pixel.php'); ?>
 <?php if ($favicon !== ''): ?>
 <link rel="icon" href="<?= e($favicon) ?>">
-<link rel="apple-touch-icon" href="<?= e($favicon) ?>">
 <?php else: ?>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍯</text></svg>">
 <?php endif; ?>
+<?php
+// Installable mobile app (PWA): the manifest and icons are served by
+// wsit_PwaController, the service worker is registered in wsit_main.php.
+?>
+<link rel="manifest" href="<?= e(public_url('manifest.webmanifest')) ?>">
+<link rel="apple-touch-icon" sizes="180x180" href="<?= e(public_url('assets/app/icon-180.png')) ?>">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="<?= e(trans('site_name')) ?>">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="<?= e(trans('site_name')) ?>">
 <?php
 // Compiled storefront stylesheet: Tailwind utilities + self-hosted fonts
 // (Hind Siliguri / Noto Sans Bengali). Replaces the Tailwind Play CDN.

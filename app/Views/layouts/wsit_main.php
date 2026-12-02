@@ -22,6 +22,15 @@ $locale = app_locale();
     <?php // app.js must be requested BEFORE alpine.min.js (both `defer`, so they
           // execute in document order): it registers the `alpine:init` listener
           // that defines the store/liveSearch Alpine components. ?>
+    <?php // Installable mobile app (PWA): register the service worker so the shop
+          // opens in its own window and already-visited pages work offline. ?>
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register(<?= json_encode(public_url('sw.js')) ?>, { scope: <?= json_encode(public_url('/')) ?> }).catch(function () {});
+        });
+    }
+    </script>
     <script src="<?= e(asset_url('js/app.js')) ?>" defer></script>
     <script src="<?= e(asset_url('js/alpine.min.js')) ?>" defer></script>
     <?php include views_path('partials/wsit_icons.php'); ?>
