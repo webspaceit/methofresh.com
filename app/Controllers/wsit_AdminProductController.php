@@ -122,6 +122,44 @@ class wsit_AdminProductController extends wsit_Controller
         ]);
     }
 
+    /**
+     * Read-only health check for the watermark pipeline (logged-in admins
+     * only): says whether GD, the logo and a writable image folder are all in
+     * place, plus how many photos still need a stamp.
+     */
+    public function watermarkStatus(): void
+    {
+        $root = public_path('assets/img');
+        $dir  = $root . '/wm';
+
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        $writable = is_dir($dir) && is_writable($dir);
+        $probeOk  = false;
+        if ($writable) {
+            $probe   = $dir . '/.write-test';
+            $probeOk = @file_put_contents($probe, 'ok') !== false;
+            @unlink($probe);
+        }
+
+        $logo = image_watermark_logo_file();
+
+        $this->json([
+            'ok'               => true,
+            'gd'               => function_exists('imagecreatefromjpeg') && function_exists('imagecreatetruecolor'),
+            'webp'             => function_exists('imagecreatefromwebp'),
+            'logo'             => $logo,
+            'logo_readable'    => $logo !== null && is_readable($logo),
+            'img_dir'          => $root,
+            'img_dir_writable' => is_dir($root) && is_writable($root),
+            'wm_dir_writable'  => $probeOk,
+            'total'            => count(product_image_paths()),
+            'pending'          => count(image_watermark_pending()),
+            'sample'           => image_watermark_pending(1)[0] ?? null,
+        ]);
+    }
+
     public function create(): string
     {
         $categories = $this->categoryModel->localized($this->categoryModel->all(), app_locale());

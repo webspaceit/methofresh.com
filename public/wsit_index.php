@@ -109,6 +109,7 @@ $router->get('/mf-dashboard/orders/{id}',                  [wsit_AdminController
 $router->post('/mf-dashboard/orders/{id}/status',          [wsit_AdminController::class, 'updateStatus']);
 $router->get('/mf-dashboard/products',                     [wsit_AdminProductController::class, 'index']);
 $router->post('/mf-dashboard/products/watermark',          [wsit_AdminProductController::class, 'watermarkBatch']);
+$router->get('/mf-dashboard/products/watermark/status',    [wsit_AdminProductController::class, 'watermarkStatus']);
 $router->get('/mf-dashboard/products/search',              [wsit_AdminProductController::class, 'searchJson']);
 $router->get('/mf-dashboard/products/create',              [wsit_AdminProductController::class, 'create']);
 $router->post('/mf-dashboard/products',                    [wsit_AdminProductController::class, 'store']);

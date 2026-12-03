@@ -192,8 +192,15 @@ function image_url(?string $path, string $fallbackText = '', int $size = 400): s
     }
 
     // Serve the watermarked copy when one exists (see image_watermark_apply()).
+    // If it does not exist yet, create it on the spot — shared hosting has no
+    // shell and the shop owner should not have to press a button for every new
+    // photo. A couple of stamps per request keeps the first paint fast; the
+    // rest follow on the next page views.
     if (str_starts_with($path, 'assets/img/') && !str_contains($path, '/wm/')) {
         $wm = image_watermark_relative($path);
+        if (!is_file(public_path($wm))) {
+            image_watermark_lazy($path);
+        }
         if (is_file(public_path($wm))) {
             $path = $wm;
         }
@@ -240,6 +247,11 @@ function image_watermark_logo_file(): ?string
 /** Relative paths of every product photo that can be stamped (URLs, SVGs and GIFs skipped). */
 function product_image_paths(): array
 {
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+
     $db = wsit_App::get('db');
     if ($db === null) {
         return [];
@@ -259,7 +271,33 @@ function product_image_paths(): array
         $out[strtolower($rel)] = $rel;
     }
 
-    return array_values($out);
+    $cache = array_values($out);
+    return $cache;
+}
+
+/**
+ * Create the stamped copy during a normal page view.
+ *
+ * Only product photos qualify (so banners and brand art are left alone), at
+ * most two per request so an uncached page cannot stall, and each file is tried
+ * once per request. Failed attempts simply retry on the next view.
+ */
+function image_watermark_lazy(string $relPath): void
+{
+    static $budget = 2;
+    static $tried = [];
+
+    if ($budget <= 0 || isset($tried[$relPath])) {
+        return;
+    }
+    $tried[$relPath] = true;
+
+    if (!in_array($relPath, product_image_paths(), true)) {
+        return;
+    }
+
+    $budget--;
+    image_watermark_apply($relPath);
 }
 
 /**
@@ -397,22 +435,29 @@ function image_watermark_apply(string $relPath, bool $force = false): bool
     }
     $pad = (int)max(8, (int)round($width * 0.025));
 
-    image_watermark_stamp($src, $logo, $width - $logoW - $pad, $height - $logoH - $pad, $logoW, $logoH, 0.45);
+    image_watermark_stamp($src, $logo, $width - $logoW - $pad, $height - $logoH - $pad, $logoW, $logoH, 0.40);
 
     $dir = dirname($dstAbs);
     if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
         return false;
     }
 
-    $saved = match ($ext) {
-        'jpg', 'jpeg' => imagejpeg($src, $dstAbs, 88),
-        'png'         => imagepng($src, $dstAbs, 7),
-        'webp'        => imagewebp($src, $dstAbs, 86),
+    // Write then rename, so two visitors hitting the same photo at once can
+    // never leave a half-written file behind.
+    $tmpAbs = $dstAbs . '.tmp';
+    $saved  = match ($ext) {
+        'jpg', 'jpeg' => imagejpeg($src, $tmpAbs, 88),
+        'png'         => imagepng($src, $tmpAbs, 7),
+        'webp'        => imagewebp($src, $tmpAbs, 86),
         default       => false,
     };
 
+    if ($saved && @rename($tmpAbs, $dstAbs)) {
+        return true;
+    }
+    @unlink($tmpAbs);
 
-    return (bool)$saved;
+    return false;
 }
 
 /**
