@@ -30,6 +30,12 @@
 ?>
 <link rel="stylesheet" href="<?= e(asset_url('css/app.css')) ?>">
 <?php
+// Taka-sign face: the Latin sans stack has no ৳, which made it render from a
+// system fallback at a smaller size than the digits. Small file, own link so a
+// Tailwind rebuild cannot drop it.
+?>
+<link rel="stylesheet" href="<?= e(asset_url('css/taka.css')) ?>">
+<?php
 // Tiny per-request config for the static assets/js/app.js bundle. Everything
 // else on the page is now cacheable.
 ?>

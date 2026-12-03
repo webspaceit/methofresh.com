@@ -1,0 +1,81 @@
+/*
+ * Taka sign (৳, U+09F3) fix.
+ *
+ * The storefront body uses a Latin-first sans stack, and none of those fonts
+ * carries U+09F3 — so the browser borrowed the sign from a system Bengali font
+ * and drew it smaller than the digits beside it ("৳1,200.00" looked like a
+ * small tick). The self-hosted Hind Siliguri faces DO have the sign, so it gets
+ * its own tiny face here (unicode-range limits it to that one character) and is
+ * pulled to the front of the sans stack. size-adjust scales it so its height
+ * matches the Latin digits; nothing else on the page changes font.
+ *
+ * Loaded after app.css from partials/wsit_head.php.
+ */
+
+@font-face {
+    font-family: 'MF Taka';
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url('../fonts/156d0224d673fdd0.woff2') format('woff2');
+    unicode-range: U+09F3;
+    size-adjust: 109%;
+}
+
+@font-face {
+    font-family: 'MF Taka';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/b4d8274d03b51fcd.woff2') format('woff2');
+    unicode-range: U+09F3;
+    size-adjust: 109%;
+}
+
+@font-face {
+    font-family: 'MF Taka';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/433cff60e87951ec.woff2') format('woff2');
+    unicode-range: U+09F3;
+    size-adjust: 109%;
+}
+
+@font-face {
+    font-family: 'MF Taka';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/c9685b2005b6ae3c.woff2') format('woff2');
+    unicode-range: U+09F3;
+    size-adjust: 109%;
+}
+
+@font-face {
+    font-family: 'MF Taka';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/884b1e332e8c60f8.woff2') format('woff2');
+    unicode-range: U+09F3;
+    size-adjust: 109%;
+}
+
+/* font-extrabold (800) uses the 700 face — closest available weight. */
+@font-face {
+    font-family: 'MF Taka';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('../fonts/884b1e332e8c60f8.woff2') format('woff2');
+    unicode-range: U+09F3;
+    size-adjust: 109%;
+}
+
+/* Same stack as Tailwind's font-sans, with the taka face in front. */
+body.font-sans,
+.font-sans {
+    font-family: 'MF Taka', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
