@@ -300,7 +300,15 @@ class wsit_Product extends wsit_Model
         ];
     }
 
-    public function search(string $q = '', int $categoryId = 0): array
+    /**
+     * Admin product list. $filters keys:
+     *  - status: '' | 'active' | 'inactive'
+     *  - stock:  '' | 'in' | 'out' | 'low'
+     *  - flag:   '' | 'featured' | 'new' | 'sale'
+     *  - sort:   'newest' | 'oldest' | 'price_asc' | 'price_desc' |
+     *            'popular' | 'name_asc' | 'stock_low'
+     */
+    public function search(string $q = '', int $categoryId = 0, array $filters = []): array
     {
         $sql = "SELECT p.*, c.name_en AS category_name_en, c.hide_price AS category_hide_price
                 FROM {$this->table} p
@@ -316,10 +324,46 @@ class wsit_Product extends wsit_Model
             $like = "%{$q}%";
             array_push($params, $like, $like, $like);
         }
+
+        $status = (string)($filters['status'] ?? '');
+        if ($status === 'active') {
+            $conditions[] = 'p.active = 1';
+        } elseif ($status === 'inactive') {
+            $conditions[] = 'p.active = 0';
+        }
+
+        $stock = (string)($filters['stock'] ?? '');
+        if ($stock === 'in') {
+            $conditions[] = 'p.stock > 0';
+        } elseif ($stock === 'out') {
+            $conditions[] = 'p.stock <= 0';
+        } elseif ($stock === 'low') {
+            $conditions[] = 'p.stock > 0 AND p.stock <= 15';
+        }
+
+        $flag = (string)($filters['flag'] ?? '');
+        if ($flag === 'featured') {
+            $conditions[] = 'p.featured = 1';
+        } elseif ($flag === 'new') {
+            $conditions[] = 'p.new_arrival = 1';
+        } elseif ($flag === 'sale') {
+            $conditions[] = 'p.sale_price IS NOT NULL AND p.sale_price < p.price';
+        }
+
         if ($conditions !== []) {
             $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
-        $sql .= ' ORDER BY p.created_at DESC';
+
+        $sql .= match ((string)($filters['sort'] ?? 'newest')) {
+            'oldest'     => ' ORDER BY p.created_at ASC, p.id ASC',
+            'price_asc'  => ' ORDER BY COALESCE(p.sale_price, p.price) ASC',
+            'price_desc' => ' ORDER BY COALESCE(p.sale_price, p.price) DESC',
+            'popular'    => ' ORDER BY p.sold DESC, p.created_at DESC',
+            'name_asc'   => ' ORDER BY p.name_en ASC',
+            'stock_low'  => ' ORDER BY p.stock ASC, p.name_en ASC',
+            default      => ' ORDER BY p.created_at DESC',
+        };
+
         return $this->fetchAll($sql, $params);
     }
 

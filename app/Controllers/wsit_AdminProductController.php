@@ -39,7 +39,8 @@ class wsit_AdminProductController extends wsit_Controller
 
         $search      = trim((string)$request->query('q', ''));
         $categoryId  = (int)$request->query('category', 0);
-        $products    = $this->productModel->search($search, $categoryId);
+        $filters     = $this->filtersFrom($request);
+        $products    = $this->productModel->search($search, $categoryId, $filters);
         $categories  = $this->categoryModel->localized($this->categoryModel->all(), app_locale());
 
         return $this->view('admin/products/wsit_index', [
@@ -47,15 +48,35 @@ class wsit_AdminProductController extends wsit_Controller
             'products'   => $products,
             'search'     => $search,
             'categoryId' => $categoryId,
+            'filters'    => $filters,
             'categories' => $categories,
         ], 'wsit_admin_material');
+    }
+
+    /**
+     * Only the whitelisted values reach the model, so a crafted query
+     * string can never alter the SQL.
+     */
+    private function filtersFrom(wsit_Request $request): array
+    {
+        $status = (string)$request->query('status', '');
+        $stock  = (string)$request->query('stock', '');
+        $flag   = (string)$request->query('flag', '');
+        $sort   = (string)$request->query('sort', 'newest');
+
+        return [
+            'status' => in_array($status, ['active', 'inactive'], true) ? $status : '',
+            'stock'  => in_array($stock, ['in', 'out', 'low'], true) ? $stock : '',
+            'flag'   => in_array($flag, ['featured', 'new', 'sale'], true) ? $flag : '',
+            'sort'   => in_array($sort, ['newest', 'oldest', 'price_asc', 'price_desc', 'popular', 'name_asc', 'stock_low'], true) ? $sort : 'newest',
+        ];
     }
 
     public function searchJson(wsit_Request $request): void
     {
         $search     = trim((string)$request->query('q', ''));
         $categoryId = (int)$request->query('category', 0);
-        $products   = $this->productModel->search($search, $categoryId);
+        $products   = $this->productModel->search($search, $categoryId, $this->filtersFrom($request));
         $html = $this->render('admin/products/wsit__rows', ['products' => $products]);
 
         $this->json([
