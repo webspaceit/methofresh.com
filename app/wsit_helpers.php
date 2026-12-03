@@ -237,6 +237,56 @@ function image_watermark_logo_file(): ?string
     return $candidates[0];
 }
 
+/** Relative paths of every product photo that can be stamped (URLs, SVGs and GIFs skipped). */
+function product_image_paths(): array
+{
+    $db = wsit_App::get('db');
+    if ($db === null) {
+        return [];
+    }
+
+    $rows = $db->fetchAll('SELECT `image` FROM ' . table('products') . " WHERE `image` IS NOT NULL AND `image` <> ''");
+    $out  = [];
+    foreach ($rows as $row) {
+        $path = trim((string)($row['image'] ?? ''));
+        if ($path === '' || preg_match('#^[a-z][a-z0-9+.-]*://#i', $path)) {
+            continue;
+        }
+        $rel = str_starts_with($path, 'assets/') ? $path : 'assets/img/' . basename($path);
+        if (!in_array(strtolower(pathinfo($rel, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            continue;
+        }
+        $out[strtolower($rel)] = $rel;
+    }
+
+    return array_values($out);
+}
+
+/**
+ * Product photos that still need a stamped copy ($limit = 0 → all of them).
+ * Used by the dashboard batch button and by bin/watermark-images.php.
+ */
+function image_watermark_pending(int $limit = 0): array
+{
+    $pending = [];
+    foreach (product_image_paths() as $rel) {
+        $src = public_path($rel);
+        if (!is_file($src)) {
+            continue;
+        }
+        $dst = public_path(image_watermark_relative($rel));
+        if (is_file($dst) && filemtime($dst) >= filemtime($src)) {
+            continue;
+        }
+        $pending[] = $rel;
+        if ($limit > 0 && count($pending) >= $limit) {
+            break;
+        }
+    }
+
+    return $pending;
+}
+
 /** Where the stamped copy of a relative image path lives ('assets/img/x.jpg' → 'assets/img/wm/x.jpg'). */
 function image_watermark_relative(string $relPath): string
 {

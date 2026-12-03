@@ -86,6 +86,42 @@ class wsit_AdminProductController extends wsit_Controller
         ]);
     }
 
+    /**
+     * Stamps the logo onto a small batch of product photos and reports what is
+     * left. The dashboard calls this repeatedly (shared hosting has no shell
+     * access, so the backfill has to run over HTTP in small chunks).
+     */
+    public function watermarkBatch(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->json(['ok' => false, 'message' => trans('validate_token')], 419);
+            return;
+        }
+
+        $batch   = max(1, min(20, (int)$request->input('batch', 6)));
+        $paths   = image_watermark_pending($batch);
+        $stamped = 0;
+        $failed  = 0;
+        foreach ($paths as $rel) {
+            if (image_watermark_apply($rel)) {
+                $stamped++;
+            } else {
+                $failed++;
+            }
+        }
+
+        $remaining = count(image_watermark_pending());
+
+        $this->json([
+            'ok'        => true,
+            'stamped'   => $stamped,
+            'failed'    => $failed,
+            'remaining' => $remaining,
+            'total'     => count(product_image_paths()),
+            'done'      => $remaining === 0,
+        ]);
+    }
+
     public function create(): string
     {
         $categories = $this->categoryModel->localized($this->categoryModel->all(), app_locale());

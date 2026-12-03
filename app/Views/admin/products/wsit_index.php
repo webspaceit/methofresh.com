@@ -11,6 +11,90 @@ unset($currentQuery['page']);
 </div>
 
 <?php
+// Existing photos need a one-off backfill, and shared hosting gives no shell,
+// so the whole job runs from here: small batches over HTTP, progress on screen.
+$wmTotal   = count(product_image_paths());
+$wmPending = $wmTotal > 0 ? count(image_watermark_pending()) : 0;
+?>
+<?php if ($wmTotal > 0): ?>
+<script>
+window.MF_WM = <?= json_encode([
+    'pending'     => $wmPending,
+    'total'       => $wmTotal,
+    'url'         => locale_url('/mf-dashboard/products/watermark'),
+    'token'       => csrf_token(),
+    'pendingText' => trans('admin_wm_pending'),
+    'doneText'    => trans('admin_wm_done'),
+    'button'      => trans('admin_wm_button'),
+    'running'     => trans('admin_wm_running'),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+</script>
+<div x-data="watermarkPanel()" class="mb-5 rounded-2xl border border-honey-600/20 bg-white p-4 sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+            <p class="text-sm font-bold text-stone-800"><?= e(trans('admin_wm_title')) ?></p>
+            <p class="text-xs text-stone-500 mt-1" x-text="summary"></p>
+        </div>
+        <button type="button" x-show="pending > 0" @click="run()" :disabled="busy"
+                class="rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-stone-300 disabled:cursor-not-allowed text-white px-4 py-2.5 text-sm font-bold"
+                x-text="busy ? running : button"></button>
+    </div>
+    <div class="mt-3 h-2 rounded-full bg-honey-100/60 overflow-hidden" x-show="busy || progress > 0">
+        <div class="h-full bg-brand-600 transition duration-300 ease-out" :style="'width:' + progress + '%'"></div>
+    </div>
+    <p class="mt-2 text-xs text-red-600" x-show="error" x-text="error"></p>
+</div>
+<script>
+function watermarkPanel() {
+    const cfg = window.MF_WM || {};
+    return {
+        pending: Number(cfg.pending || 0),
+        total: Number(cfg.total || 0),
+        busy: false,
+        error: '',
+        button: cfg.button || '',
+        running: cfg.running || '',
+        get summary() {
+            if (this.pending <= 0) {
+                return String(cfg.doneText || '').replace('%s', this.total);
+            }
+            return String(cfg.pendingText || '').replace('%s', this.pending).replace('%s', this.total);
+        },
+        get progress() {
+            if (!this.total) return 100;
+            return Math.round(((this.total - this.pending) / this.total) * 100);
+        },
+        async run() {
+            if (this.busy) return;
+            this.busy = true;
+            this.error = '';
+            try {
+                for (let i = 0; i < 300 && this.pending > 0; i++) {
+                    const body = new FormData();
+                    body.append('_token', cfg.token || '');
+                    const res = await fetch(cfg.url, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body,
+                        credentials: 'same-origin',
+                    });
+                    const data = await res.json();
+                    if (!data.ok) throw new Error(data.message || ('HTTP ' + res.status));
+                    this.pending = Number(data.remaining);
+                    if (data.done || data.stamped === 0) break;
+                }
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.busy = false;
+            }
+        }
+    };
+}
+</script>
+<?php endif; ?>
+
+<?php
 $filters     = $filters ?? [];
 $fStatus     = (string)($filters['status'] ?? '');
 $fStock      = (string)($filters['stock'] ?? '');
