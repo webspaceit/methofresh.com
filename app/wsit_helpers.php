@@ -198,8 +198,9 @@ function image_url(?string $path, string $fallbackText = '', int $size = 400): s
     // rest follow on the next page views.
     if (str_starts_with($path, 'assets/img/') && !str_contains($path, '/wm/')) {
         $wm = image_watermark_relative($path);
-        if (!is_file(public_path($wm))) {
-            image_watermark_lazy($path);
+        $outdated = image_watermark_dir_version(public_path('assets/img/wm')) !== image_watermark_style_version();
+        if (!is_file(public_path($wm)) || $outdated) {
+            image_watermark_lazy($path, $outdated);
         }
         if (is_file(public_path($wm))) {
             $path = $wm;
@@ -282,7 +283,7 @@ function product_image_paths(): array
  * most two per request so an uncached page cannot stall, and each file is tried
  * once per request. Failed attempts simply retry on the next view.
  */
-function image_watermark_lazy(string $relPath): void
+function image_watermark_lazy(string $relPath, bool $force = false): void
 {
     static $budget = 2;
     static $tried = [];
@@ -297,7 +298,7 @@ function image_watermark_lazy(string $relPath): void
     }
 
     $budget--;
-    image_watermark_apply($relPath);
+    image_watermark_apply($relPath, $force);
 }
 
 /**
@@ -306,6 +307,9 @@ function image_watermark_lazy(string $relPath): void
  */
 function image_watermark_pending(int $limit = 0): array
 {
+    // A changed mark (position, size, opacity) invalidates every existing copy.
+    $outdated = image_watermark_dir_version(public_path('assets/img/wm')) !== image_watermark_style_version();
+
     $pending = [];
     foreach (product_image_paths() as $rel) {
         $src = public_path($rel);
@@ -313,7 +317,7 @@ function image_watermark_pending(int $limit = 0): array
             continue;
         }
         $dst = public_path(image_watermark_relative($rel));
-        if (is_file($dst) && filemtime($dst) >= filemtime($src)) {
+        if (!$outdated && is_file($dst) && filemtime($dst) >= filemtime($src)) {
             continue;
         }
         $pending[] = $rel;
@@ -323,6 +327,23 @@ function image_watermark_pending(int $limit = 0): array
     }
 
     return $pending;
+}
+
+/**
+ * Style version of the mark. Bump it whenever the watermark's look or position
+ * changes: every existing copy then counts as outdated and is re-stamped on the
+ * next page view (or by the dashboard button), with no manual cleanup.
+ */
+function image_watermark_style_version(): int
+{
+    return 3;
+}
+
+/** Version recorded in a stamp folder; 0 = copies predate versioning. */
+function image_watermark_dir_version(string $dir): int
+{
+    $file = rtrim($dir, '/\\') . '/.version';
+    return is_file($file) ? (int)trim((string)@file_get_contents($file)) : 0;
 }
 
 /** Where the stamped copy of a relative image path lives ('assets/img/x.jpg' → 'assets/img/wm/x.jpg'). */
@@ -424,18 +445,21 @@ function image_watermark_apply(string $relPath, bool $force = false): bool
         imagesavealpha($src, true);
     }
 
-    // 22% of the picture width, capped so it never covers the product; the mark
-    // sits in the bottom-right corner with a small margin.
-    $logoW = (int)max(44, min(360, (int)round($width * 0.18)));
+    // The mark sits in the middle of the photo (so a cropped or recoloured copy
+    // still carries it), at 20% of the width and never taller than 14% of the
+    // picture height.
+    $logoW = (int)max(44, min(380, (int)round($width * 0.20)));
     $logoH = (int)max(1, (int)round($logoW * imagesy($logo) / max(1, imagesx($logo))));
-    $maxH = (int)round($height * 0.12);
+    $maxH = (int)round($height * 0.14);
     if ($logoH > $maxH && $maxH > 0) {
         $logoW = (int)round($logoW * $maxH / $logoH);
         $logoH = $maxH;
     }
-    $pad = (int)max(8, (int)round($width * 0.025));
 
-    image_watermark_stamp($src, $logo, $width - $logoW - $pad, $height - $logoH - $pad, $logoW, $logoH, 0.40);
+    $markX = (int)round(($width - $logoW) / 2);
+    $markY = (int)round(($height - $logoH) / 2);
+
+    image_watermark_stamp($src, $logo, $markX, $markY, $logoW, $logoH, 0.32);
 
     $dir = dirname($dstAbs);
     if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
@@ -453,6 +477,7 @@ function image_watermark_apply(string $relPath, bool $force = false): bool
     };
 
     if ($saved && @rename($tmpAbs, $dstAbs)) {
+        @file_put_contents($dir . '/.version', (string)image_watermark_style_version());
         return true;
     }
     @unlink($tmpAbs);
