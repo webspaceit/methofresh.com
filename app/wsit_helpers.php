@@ -203,7 +203,9 @@ function image_url(?string $path, string $fallbackText = '', int $size = 400): s
             image_watermark_lazy($path, $outdated);
         }
         if (is_file(public_path($wm))) {
-            $path = $wm;
+            // Same file name, new pixels: the version query busts browser and
+            // Pagespeed caches when the mark's style changes.
+            return public_url($wm) . '?v=' . image_watermark_style_version();
         }
     }
 
