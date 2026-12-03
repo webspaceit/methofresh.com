@@ -151,11 +151,17 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
         .site-footer .ft-pay-icon img { width: 32px; height: 32px; object-fit: contain; }
         .site-footer .ft-pay-icon:hover { border-color: var(--ft-hover); }
         .site-footer .ft-pay-label { position: absolute; left: 2px; right: 2px; bottom: 4px; font-size: 11px; line-height: 1.2; color: var(--ft-text); opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        /* Phones: the payment block spans the full width and sits centred, so it
-           does not leave a half-empty cell under the two-column rows. The
-           centring stops at .ft-pay-wrap — the language switcher, when it shares
-           this column, stays left-aligned. */
+        /* Phones: brand, delivery info and payments each take a full row, while
+           "Important links" and "Contact us" share the row between them:
+             row 1  brand
+             row 2  links | contact
+             row 3  delivery info
+             row 4  payments (centred)
+           The centring stops at .ft-pay-wrap — the language switcher, when it
+           shares that column, stays left-aligned. */
         @media (max-width: 767px) {
+            .site-footer .ft-grid > .ft-col-brand,
+            .site-footer .ft-grid > .ft-col-delivery,
             .site-footer .ft-grid > .ft-col-payments { grid-column: 1 / -1; }
             .site-footer .ft-col-payments .ft-pay-wrap { text-align: center; }
             .site-footer .ft-col-payments .ft-pay-icons { max-width: 17rem; margin-left: auto; margin-right: auto; }
@@ -166,9 +172,17 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
         <div class="ft-grid">
 
             <?php foreach (footer_column_layout() as $column): ?>
-            <?php // Marks the column that carries the payment icons, so phones can
-                  // give it the whole row width (see .ft-col-payments above). ?>
-            <div class="<?= in_array('payments', $column, true) ? 'ft-col-payments' : '' ?>">
+            <?php
+            // Column markers used by the phone layout above: brand, delivery and
+            // payments take a full row; everything else shares the two columns.
+            $colClasses = [];
+            foreach (['brand' => 'ft-col-brand', 'delivery' => 'ft-col-delivery', 'payments' => 'ft-col-payments'] as $markerBlock => $markerClass) {
+                if (in_array($markerBlock, $column, true)) {
+                    $colClasses[] = $markerClass;
+                }
+            }
+            ?>
+            <div class="<?= e(implode(' ', $colClasses)) ?>">
                 <?php foreach ($column as $block): ?>
 
                 <?php if ($block === 'brand' && $showBrand): ?>
