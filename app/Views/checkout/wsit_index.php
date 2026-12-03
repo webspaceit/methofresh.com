@@ -443,9 +443,11 @@ function checkoutShip(p) {
                                     <span class="text-sm font-bold text-stone-700 whitespace-nowrap"
                                           x-text="shipLabel('<?= e($sm['id']) ?>')"><?= e($smCharge > 0 ? format_price($smCharge) : trans('shipping_free')) ?></span>
                                 </div>
-                                <p class="mt-0.5 text-[11px] leading-tight text-stone-500"
-                                   x-show="shipBreakdown('<?= e($sm['id']) ?>') !== ''"
-                                   x-text="shipBreakdown('<?= e($sm['id']) ?>')"><?= e($smBreak) ?></p>
+                                <!-- Breakdown as a soft pill: reads as a detail of
+                                     the option rather than a second paragraph. -->
+                                <span class="mt-1.5 inline-flex max-w-full flex-wrap items-center rounded-full bg-honey-100/60 px-2 py-0.5 text-xs font-medium leading-snug text-stone-700"
+                                      x-show="shipBreakdown('<?= e($sm['id']) ?>') !== ''"
+                                      x-text="shipBreakdown('<?= e($sm['id']) ?>')"><?= e($smBreak) ?></span>
                             </div>
                         </label>
                         <?php endforeach; ?>
@@ -621,21 +623,21 @@ $firstMethodKey = array_key_first($paymentMethods);
                         <!-- Quantity stepper: one line at a time, posted in the
                              background so the billing form keeps its values. -->
                         <form method="post" action="<?= e(locale_url('/cart/update')) ?>"
-                              class="mt-1 inline-flex items-center rounded-lg border border-honey-600/20 bg-cream/50 overflow-hidden">
+                              class="mt-1 inline-flex items-center rounded-lg border border-honey-600/20 bg-cream overflow-hidden">
                             <?= csrf_field() ?>
                             <input type="hidden" name="return_to" value="checkout">
                             <button type="submit" name="quantity[<?= $ck ?>]" value="<?= $cq - 1 ?>"
                                     aria-label="−"
                                     :disabled="qtyBusy || quantities['<?= $ck ?>'] <= 1"
                                     @click.prevent="setQty('<?= $ck ?>', quantities['<?= $ck ?>'] - 1)"
-                                    class="h-7 w-7 inline-flex items-center justify-center text-stone-500 hover:bg-honey-100/50 hover:text-brand-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent cursor-pointer text-base leading-none">−</button>
+                                    class="h-7 w-7 inline-flex items-center justify-center text-stone-500 hover:bg-honey-100/40 hover:text-brand-700 disabled:bg-stone-300 disabled:cursor-not-allowed cursor-pointer text-base leading-none">−</button>
                             <span class="w-7 text-center text-xs font-bold text-stone-700"
                                   x-text="fmtQty(quantities['<?= $ck ?>'])"><?= e(format_number($cq)) ?></span>
                             <button type="submit" name="quantity[<?= $ck ?>]" value="<?= $cq + 1 ?>"
                                     aria-label="+"
                                     :disabled="qtyBusy || quantities['<?= $ck ?>'] >= <?= $cStock > 0 ? $cStock : 9999 ?>"
                                     @click.prevent="setQty('<?= $ck ?>', quantities['<?= $ck ?>'] + 1)"
-                                    class="h-7 w-7 inline-flex items-center justify-center text-stone-500 hover:bg-honey-100/50 hover:text-brand-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent cursor-pointer text-base leading-none">+</button>
+                                    class="h-7 w-7 inline-flex items-center justify-center text-stone-500 hover:bg-honey-100/40 hover:text-brand-700 disabled:bg-stone-300 disabled:cursor-not-allowed cursor-pointer text-base leading-none">+</button>
                         </form>
                     </div>
                     <span class="text-sm font-bold whitespace-nowrap"
