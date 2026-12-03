@@ -63,6 +63,14 @@ $hasFilters  = $search !== '' || (int)($categoryId ?? 0) > 0
     <?php endif; ?>
 </form>
 
+<style>
+.product-actions-toggle { opacity: 0; transition: opacity .15s ease; }
+tr:hover .product-actions-toggle,
+tr:focus-within .product-actions-toggle,
+.product-actions.open .product-actions-toggle { opacity: 1; }
+@media (hover: none) { .product-actions-toggle { opacity: 1; } }
+</style>
+
 <div class="bg-card rounded-2xl border border-honey-600/15 overflow-x-auto">
     <table class="w-full text-sm admin-table">
         <thead>
@@ -133,6 +141,43 @@ $hasFilters  = $search !== '' || (int)($categoryId ?? 0) > 0
     });
     form.querySelectorAll('select').forEach(function (select) {
         select.addEventListener('change', run);
+    });
+})();
+
+(function () {
+    function closeMenus(except) {
+        document.querySelectorAll('[data-actions]').forEach(function (wrap) {
+            if (wrap === except) { return; }
+            wrap.classList.remove('open');
+            wrap.querySelector('.product-actions-menu').classList.add('hidden');
+            wrap.querySelector('.product-actions-toggle').setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    document.addEventListener('click', function (ev) {
+        const toggle = ev.target.closest('.product-actions-toggle');
+        if (!toggle) {
+            if (!ev.target.closest('.product-actions-menu')) { closeMenus(null); }
+            return;
+        }
+        const wrap = toggle.closest('[data-actions]');
+        const menu = wrap.querySelector('.product-actions-menu');
+        const open = menu.classList.contains('hidden');
+        closeMenus(wrap);
+        menu.classList.toggle('hidden', !open);
+        wrap.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            const down = (window.innerHeight - toggle.getBoundingClientRect().bottom) < menu.offsetHeight + 16;
+            menu.classList.toggle('top-full', !down);
+            menu.classList.toggle('mt-1', !down);
+            menu.classList.toggle('bottom-full', down);
+            menu.classList.toggle('mb-1', down);
+        }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { closeMenus(null); }
     });
 })();
 </script>

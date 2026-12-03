@@ -1,5 +1,5 @@
 <?php foreach ($products as $product): ?>
-<tr class="border-b border-stone-50 last:border-0 hover:bg-stone-50">
+<tr class="group border-b border-stone-50 last:border-0 hover:bg-stone-50">
     <td class="px-4 py-3">
         <img src="<?= e(image_url($product['image'] ?? '', $product['name_en'] ?? 'P', 48)) ?>"
              class="w-10 h-10 rounded-lg object-cover bg-stone-100" alt="">
@@ -41,15 +41,24 @@
         </form>
     </td>
     <td class="px-4 py-3 text-right whitespace-nowrap">
-        <form method="post" action="<?= e(locale_url('/mf-dashboard/products/' . $product['id'] . '/duplicate')) ?>" class="inline">
-            <?= csrf_field() ?>
-            <button type="submit" class="inline-block rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:border-brand-600 hover:text-brand-700">Duplicate</button>
-        </form>
-        <a href="<?= e(locale_url('/mf-dashboard/products/' . $product['id'] . '/edit')) ?>" class="inline-block rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:border-brand-600 hover:text-brand-700"><?= e(trans('admin_edit')) ?></a>
-        <form method="post" action="<?= e(locale_url('/mf-dashboard/products/' . $product['id'] . '/delete')) ?>" class="inline" data-confirm="<?= e(trans('admin_delete_confirm')) ?>">
-            <?= csrf_field() ?>
-            <button type="submit" class="rounded-lg border border-red-200 text-red-600 px-3 py-1.5 text-xs font-semibold hover:bg-red-50"><?= e(trans('admin_delete')) ?></button>
-        </form>
+        <div class="product-actions relative inline-block text-left" data-actions>
+            <button type="button" class="product-actions-toggle inline-flex items-center justify-center w-8 h-8 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    aria-haspopup="menu" aria-expanded="false" title="<?= e(trans('action')) ?>" aria-label="<?= e(trans('action')) ?>">
+                <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>
+            </button>
+            <div class="product-actions-menu hidden absolute right-0 top-full mt-1 z-20 w-40 rounded-xl border border-stone-200 bg-white shadow-lg py-1" role="menu">
+                <a href="<?= e(locale_url('/mf-dashboard/products/' . $product['id'] . '/edit')) ?>" role="menuitem"
+                   class="block px-3 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50 hover:text-brand-700"><?= e(trans('admin_edit')) ?></a>
+                <form method="post" action="<?= e(locale_url('/mf-dashboard/products/' . $product['id'] . '/duplicate')) ?>">
+                    <?= csrf_field() ?>
+                    <button type="submit" role="menuitem" class="block w-full text-left px-3 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50 hover:text-brand-700">Duplicate</button>
+                </form>
+                <form method="post" action="<?= e(locale_url('/mf-dashboard/products/' . $product['id'] . '/delete')) ?>" data-confirm="<?= e(trans('admin_delete_confirm')) ?>">
+                    <?= csrf_field() ?>
+                    <button type="submit" role="menuitem" class="block w-full text-left px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"><?= e(trans('admin_delete')) ?></button>
+                </form>
+            </div>
+        </div>
     </td>
 </tr>
 <?php endforeach; ?>
