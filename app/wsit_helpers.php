@@ -198,14 +198,11 @@ function image_url(?string $path, string $fallbackText = '', int $size = 400): s
     // rest follow on the next page views.
     if (str_starts_with($path, 'assets/img/') && !str_contains($path, '/wm/')) {
         $wm = image_watermark_relative($path);
-        $outdated = image_watermark_dir_version(public_path('assets/img/wm')) !== image_watermark_style_version();
-        if (!is_file(public_path($wm)) || $outdated) {
-            image_watermark_lazy($path, $outdated);
+        if (!is_file(public_path($wm))) {
+            image_watermark_lazy($path);
         }
         if (is_file(public_path($wm))) {
-            // Same file name, new pixels: the version query busts browser and
-            // Pagespeed caches when the mark's style changes.
-            return public_url($wm) . '?v=' . image_watermark_style_version();
+            return public_url($wm);
         }
     }
 
@@ -285,7 +282,7 @@ function product_image_paths(): array
  * most two per request so an uncached page cannot stall, and each file is tried
  * once per request. Failed attempts simply retry on the next view.
  */
-function image_watermark_lazy(string $relPath, bool $force = false): void
+function image_watermark_lazy(string $relPath): void
 {
     static $budget = 2;
     static $tried = [];
@@ -300,7 +297,7 @@ function image_watermark_lazy(string $relPath, bool $force = false): void
     }
 
     $budget--;
-    image_watermark_apply($relPath, $force);
+    image_watermark_apply($relPath);
 }
 
 /**
@@ -309,17 +306,16 @@ function image_watermark_lazy(string $relPath, bool $force = false): void
  */
 function image_watermark_pending(int $limit = 0): array
 {
-    // A changed mark (position, size, opacity) invalidates every existing copy.
-    $outdated = image_watermark_dir_version(public_path('assets/img/wm')) !== image_watermark_style_version();
-
     $pending = [];
     foreach (product_image_paths() as $rel) {
         $src = public_path($rel);
         if (!is_file($src)) {
             continue;
         }
+        // The style version is part of the path, so a new look simply means a
+        // new destination: old copies can never be mistaken for current ones.
         $dst = public_path(image_watermark_relative($rel));
-        if (!$outdated && is_file($dst) && filemtime($dst) >= filemtime($src)) {
+        if (is_file($dst) && filemtime($dst) >= filemtime($src)) {
             continue;
         }
         $pending[] = $rel;
@@ -333,27 +329,22 @@ function image_watermark_pending(int $limit = 0): array
 
 /**
  * Style version of the mark. Bump it whenever the watermark's look or position
- * changes: every existing copy then counts as outdated and is re-stamped on the
- * next page view (or by the dashboard button), with no manual cleanup.
+ * changes: the stamped copies live in a `wm/v<version>/` folder, so bumping the
+ * number makes every photo pending again, gives the new files new URLs (browser
+ * and Pagespeed caches cannot serve the old corner mark), and needs no cleanup
+ * of the previous folder.
  */
 function image_watermark_style_version(): int
 {
     return 3;
 }
 
-/** Version recorded in a stamp folder; 0 = copies predate versioning. */
-function image_watermark_dir_version(string $dir): int
-{
-    $file = rtrim($dir, '/\\') . '/.version';
-    return is_file($file) ? (int)trim((string)@file_get_contents($file)) : 0;
-}
-
-/** Where the stamped copy of a relative image path lives ('assets/img/x.jpg' → 'assets/img/wm/x.jpg'). */
+/** Where the stamped copy of a relative image path lives ('assets/img/x.jpg' → 'assets/img/wm/v3/x.jpg'). */
 function image_watermark_relative(string $relPath): string
 {
     $relPath = ltrim(str_replace('\\', '/', $relPath), '/');
     $dir = dirname($relPath);
-    return ($dir === '.' || $dir === '' ? '' : $dir . '/') . 'wm/' . basename($relPath);
+    return ($dir === '.' || $dir === '' ? '' : $dir . '/') . 'wm/v' . image_watermark_style_version() . '/' . basename($relPath);
 }
 
 /** Composite $logo onto $dst at ($dx,$dy), scaled to $w×$h, at $opacity (0-1). */
@@ -479,7 +470,6 @@ function image_watermark_apply(string $relPath, bool $force = false): bool
     };
 
     if ($saved && @rename($tmpAbs, $dstAbs)) {
-        @file_put_contents($dir . '/.version', (string)image_watermark_style_version());
         return true;
     }
     @unlink($tmpAbs);
