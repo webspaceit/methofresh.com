@@ -143,6 +143,16 @@ function checkoutShip(p) {
             const c = this.shipCharge(this._mById(id));
             return c > 0 ? this.shipFmt(c) : p.freeText;
         },
+        // The option names the customer's own district ("মানিকগঞ্জ") rather
+        // than the admin's zone label ("ঢাকা শহরের বাইরে"), which reads as a
+        // wrong address to someone ordering outside Dhaka. Until a district is
+        // chosen the zone name is the only thing there is to show.
+        shipOptionLabel(id) {
+            const city = String(this.shipCity || '').trim();
+            if (city !== '') return city;
+            const m = this._mById(id);
+            return m ? m.name : '';
+        },
         // Most specific available method for the current city: methods
         // positively targeted at a locality (areas match) win, then methods
         // filtered with exclude, then "everywhere" methods; ties keep config
@@ -307,7 +317,8 @@ function checkoutShip(p) {
                                    x-model="shipSel" <?= $sm['id'] === $shipInitialId ? 'checked' : '' ?>
                                    class="accent-brand-600 shrink-0">
                             <div class="min-w-0 flex-1 flex items-center justify-between gap-2">
-                                <p class="text-sm font-bold text-brand-800 leading-tight"><?= e($sm['name']) ?></p>
+                                <p class="min-w-0 truncate text-sm font-bold text-brand-800 leading-tight"
+                                   x-text="shipOptionLabel('<?= e($sm['id']) ?>')"><?= e($defaultCity !== '' ? $defaultCity : $sm['name']) ?></p>
                                 <span class="text-sm font-bold text-stone-700 whitespace-nowrap"
                                       x-text="shipLabel('<?= e($sm['id']) ?>')"><?= e($smCharge > 0 ? format_price($smCharge) : trans('shipping_free')) ?></span>
                             </div>
