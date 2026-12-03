@@ -151,13 +151,24 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
         .site-footer .ft-pay-icon img { width: 32px; height: 32px; object-fit: contain; }
         .site-footer .ft-pay-icon:hover { border-color: var(--ft-hover); }
         .site-footer .ft-pay-label { position: absolute; left: 2px; right: 2px; bottom: 4px; font-size: 11px; line-height: 1.2; color: var(--ft-text); opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* Phones: the payment block spans the full width and sits centred, so it
+           does not leave a half-empty cell under the two-column rows. The
+           centring stops at .ft-pay-wrap — the language switcher, when it shares
+           this column, stays left-aligned. */
+        @media (max-width: 767px) {
+            .site-footer .ft-grid > .ft-col-payments { grid-column: 1 / -1; }
+            .site-footer .ft-col-payments .ft-pay-wrap { text-align: center; }
+            .site-footer .ft-col-payments .ft-pay-icons { max-width: 17rem; margin-left: auto; margin-right: auto; }
+        }
     </style>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ft-inner">
         <div class="ft-grid">
 
             <?php foreach (footer_column_layout() as $column): ?>
-            <div>
+            <?php // Marks the column that carries the payment icons, so phones can
+                  // give it the whole row width (see .ft-col-payments above). ?>
+            <div class="<?= in_array('payments', $column, true) ? 'ft-col-payments' : '' ?>">
                 <?php foreach ($column as $block): ?>
 
                 <?php if ($block === 'brand' && $showBrand): ?>
@@ -259,8 +270,8 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
                 </div>
 
                 <?php elseif ($block === 'payments' && $showPayments && ($payments || $paymentsLabel !== '' || $paymentsText !== '')): ?>
-                <!-- Accepted payments -->
-                <div class="mb-6 last:mb-0">
+                 <!-- Accepted payments -->
+                 <div class="mb-6 last:mb-0 ft-pay-wrap">
                     <?php if ($paymentsLabel !== ''): ?>
                         <h4 class="ft-heading mb-3"><?= e($paymentsLabel) ?></h4>
                     <?php endif; ?>
