@@ -720,6 +720,33 @@ window.mfMenuFilter = function (value) {
     }
 };
 
+// Keep the menu list still across page loads. Every sidebar link reloads the
+// page, and without this the list snaps back to the top on each load — so the
+// item you just clicked jumps away from the pointer.
+(function () {
+    const nav = document.querySelector('[data-menu-nav]');
+    if (!nav) { return; }
+    const key = 'mf-nav-scroll-y';
+    const save = function () {
+        try { sessionStorage.setItem(key, String(Math.round(nav.scrollTop))); } catch (e) {}
+    };
+    let y = 0;
+    try { y = parseInt(sessionStorage.getItem(key) || '0', 10) || 0; } catch (e) { y = 0; }
+    if (y > 0) {
+        nav.scrollTop = y;
+        // The Tailwind CDN applies its styles after first paint, so the list may
+        // only become scrollable near the end of the load. Restore again there.
+        window.addEventListener('load', function () {
+            if (nav.scrollTop === 0) { nav.scrollTop = y; }
+        });
+    }
+    nav.addEventListener('scroll', save, { passive: true });
+    window.addEventListener('pagehide', save);
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('[data-menu-nav] a[href]')) { save(); }
+    }, true);
+})();
+
 // Collapse/expand a sidebar submenu (Homepage Design).
 document.addEventListener('click', (event) => {
     const toggle = event.target.closest('[data-menu-toggle]');
