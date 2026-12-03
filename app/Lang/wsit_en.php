@@ -233,7 +233,7 @@ return [
     'admin_coupon_invalid'      => 'Enter a coupon code and a discount between 1 and 100%.',
 
     // Shipping methods (conditional by locality + product weight)
-    'delivery_method'            => 'Delivery method',
+    'delivery_method'            => 'Delivery Charge',
     'delivery_method_none'       => 'No delivery option matches this address — check the city field.',
     'shipping_method_invalid'    => 'The selected delivery method is not available for this address.',
     'shipping_unavailable'       => 'We do not deliver to this address yet. Please check the city or contact us.',
