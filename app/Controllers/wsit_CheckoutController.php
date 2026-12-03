@@ -196,7 +196,7 @@ class wsit_CheckoutController extends wsit_Controller
 
         // Shipping — authoritative server-side recomputation from the admin
         // config: the submitted method must be active AND serve the entered
-        // city; the charge is base + per_kg × cart weight (free threshold
+        // city; the charge is first-kg base + per_kg × each extra kg (free
         // applied). The client-side preview is never trusted.
         $shipCfg = shipping_config();
         $shipping = 0.0;

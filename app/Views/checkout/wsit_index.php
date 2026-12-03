@@ -22,7 +22,7 @@ $cities = checkout_cities(); // [] (cleared in dashboard) = text-input fallback
 
 // ---- Delivery methods (conditional by locality + cart weight) -------------
 // The payload below drives a client-side preview (availability per city,
-// charge = base + per_kg × weight); the POST handler recomputes everything
+// charge = first kg + per_kg × extra kg); the POST handler recomputes everything
 // server-side and is authoritative.
 $shippingCfg = $shippingCfg ?? shipping_config();
 $shippingWeight = $shippingWeight ?? cart_total_weight();
@@ -124,7 +124,7 @@ function checkoutShip(p) {
         shipCharge(m) {
             if (!m) return 0;
             if (p.freeOver > 0 && p.subtotal >= p.freeOver) return 0;
-            const v = Math.round((Number(m.base) + Number(m.perKg) * Number(p.weight)) * 100) / 100;
+            const v = Math.round((Number(m.base) + Number(m.perKg) * Math.max(0, Number(p.weight) - 1)) * 100) / 100;
             return v < 0 ? 0 : v;
         },
         shipFmt(v) {
@@ -290,7 +290,7 @@ function checkoutShip(p) {
                             $smFreeOver = (float)$shippingCfg['free_over'];
                             $smCharge = ($smFreeOver > 0 && (float)$subtotal >= $smFreeOver)
                                 ? 0.0
-                                : round(max(0.0, (float)$sm['base'] + (float)$sm['perKg'] * (float)$shippingWeight), 2);
+                                : round(max(0.0, (float)$sm['base'] + (float)$sm['perKg'] * max(0.0, (float)$shippingWeight - 1)), 2);
                         ?>
                         <label @click="shipSel = '<?= e($sm['id']) ?>'"
                                <?php if (!$smAlways): ?>x-show="shipAvail('<?= e($sm['id']) ?>')" <?php endif; ?>
@@ -464,7 +464,9 @@ $firstMethodKey = array_key_first($paymentMethods);
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-semibold text-stone-800 line-clamp-1"><?= e($item['name']) ?></p>
-                        <p class="text-xs text-stone-500"><?= e(format_price((float)$item['current_price'])) ?></p>
+                        <p class="text-xs text-stone-500">
+                            <?= e(format_price((float)$item['current_price'])) ?><?php if ((int)$item['quantity'] > 1): ?> × <?= e(format_number((int)$item['quantity'])) ?><?php endif; ?>
+                        </p>
                     </div>
                     <span class="text-sm font-bold"><?= e(format_price((float)$item['current_price'] * (int)$item['quantity'])) ?></span>
                 </div>

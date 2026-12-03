@@ -62,7 +62,7 @@ $shipRowHtml = static function (int $key, array $row): string {
                     <div>
                         <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_shipping_base')) ?></label>
                         <input type="number" name="methods[<?= $key ?>][base]" min="0" step="0.01"
-                               value="<?= e($baseVal) ?>" placeholder="60" class="<?= $inputCls ?>">
+                               value="<?= e($baseVal) ?>" placeholder="120" class="<?= $inputCls ?>">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_shipping_per_kg')) ?></label>

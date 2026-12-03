@@ -1696,7 +1696,7 @@ function payment_method_label(string $key, string|null $locale = null): string
  *   free_over — subtotal at/above which every method charges 0 (0 = never)
  *   methods   — list of {id, name_en, name_bn, enabled, base, per_kg,
  *                areas, exclude}
- *                 base/per_kg  → charge = base + per_kg × cart weight (kg)
+ *                 base/per_kg  → charge = base (first kg) + per_kg × extra kg
  *                 areas        — comma keywords; when set, the method is only
  *                                offered when the entered city matches one
  *                 exclude      — comma keywords; the method is skipped when
@@ -1710,16 +1710,26 @@ function shipping_config(): array
 {
     $default = [
         'enabled'   => true,
-        'free_over' => 500.0,
+        'free_over' => 0.0,
         'methods'   => [
             [
-                'id'      => 'std',
-                'name_en' => 'Standard Delivery',
-                'name_bn' => 'স্ট্যান্ডার্ড ডেলিভারি',
+                'id'      => 'dhaka',
+                'name_en' => 'Inside Dhaka',
+                'name_bn' => 'ঢাকা ও আশেপাশে',
                 'enabled' => true,
-                'base'    => 60.0,
-                'per_kg'  => 0.0,
-                'areas'   => '',
+                'base'    => 120.0,
+                'per_kg'  => 20.0,
+                'areas'   => 'dhaka, ঢাকা, gazipur, গাজীপুর, narayanganj, নারায়ণগঞ্জ, savar, সাভার, keraniganj, কেরানীগঞ্জ, munshiganj, মুন্সিগঞ্জ, narsingdi, নরসিংদী, manikganj, মানিকগঞ্জ',
+                'exclude' => '',
+            ],
+            [
+                'id'      => 'hill',
+                'name_en' => 'Chattogram Hill Tracts',
+                'name_bn' => 'পার্বত্য চট্টগ্রাম',
+                'enabled' => true,
+                'base'    => 135.0,
+                'per_kg'  => 20.0,
+                'areas'   => 'bandarban, বান্দরবান, rangamati, রাঙ্গামাটি, রাঙামাটি, khagrachhari, খাগড়াছড়ি, khagrachari',
                 'exclude' => '',
             ],
         ],
@@ -1988,14 +1998,18 @@ function shipping_available_methods(?string $city = null): array
     return $available;
 }
 
-/** Charge for one method: base + per_kg × weight, 0 when the subtotal is at/above the free threshold. */
+/**
+ * Charge for one method: `base` covers the first kg, `per_kg` is added for
+ * every kg after it (a cart with no weight costs just `base`). 0 when the
+ * subtotal is at/above the free-delivery threshold.
+ */
 function shipping_method_charge(array $method, float $subtotal, float $weight, float|null $freeOver = null): float
 {
     $freeOver = $freeOver ?? shipping_config()['free_over'];
     if ($freeOver > 0 && $subtotal >= $freeOver) {
         return 0.0;
     }
-    return round(max(0.0, (float)$method['base'] + (float)$method['per_kg'] * max(0.0, $weight)), 2);
+    return round(max(0.0, (float)$method['base'] + (float)$method['per_kg'] * max(0.0, $weight - 1.0)), 2);
 }
 
 /** Total weight (kg) of the guest cart — items carry `weight` after hydration. */
