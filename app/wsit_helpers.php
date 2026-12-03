@@ -1702,11 +1702,11 @@ function payment_method_label(string $key, string|null $locale = null): string
  *                 exclude      — comma keywords; the method is skipped when
  *                                the city matches one
  *
- * Factory default = the shop's published tariff: nationwide ৳120 for the
- * first kg and ৳20 for every extra kg, except the Chattogram Hill Tracts
- * (Bandarban / Rangamati / Khagrachhari) where the first kg is ৳135. No
- * free-delivery threshold, so the tariff applies to every order until the
- * admin saves a different configuration.
+ * Factory default = the shop's published tariff: ৳120 for the first kg
+ * inside Dhaka and ৳135 for the first kg everywhere else in Bangladesh,
+ * with ৳20 for every extra kg in both cases. No free-delivery threshold,
+ * so the tariff applies to every order until the admin saves a different
+ * configuration.
  */
 function shipping_config(): array
 {
@@ -1715,24 +1715,24 @@ function shipping_config(): array
         'free_over' => 0.0,
         'methods'   => [
             [
-                'id'      => 'nationwide',
-                'name_en' => 'Nationwide Delivery',
-                'name_bn' => 'সারাদেশে ডেলিভারি',
+                'id'      => 'dhaka',
+                'name_en' => 'Inside Dhaka',
+                'name_bn' => 'ঢাকার ভিতরে',
                 'enabled' => true,
                 'base'    => 120.0,
                 'per_kg'  => 20.0,
-                'areas'   => '',
-                'exclude' => 'bandarban, বান্দরবান, rangamati, রাঙ্গামাটি, রাঙামাটি, khagrachhari, খাগড়াছড়ি, khagrachari',
+                'areas'   => 'ঢাকা, dhaka',
+                'exclude' => '',
             ],
             [
-                'id'      => 'hill',
-                'name_en' => 'Chattogram Hill Tracts',
-                'name_bn' => 'পার্বত্য চট্টগ্রাম',
+                'id'      => 'outside',
+                'name_en' => 'Outside Dhaka',
+                'name_bn' => 'ঢাকা ছাড়া সারা বাংলাদেশ',
                 'enabled' => true,
                 'base'    => 135.0,
                 'per_kg'  => 20.0,
-                'areas'   => 'bandarban, বান্দরবান, rangamati, রাঙ্গামাটি, রাঙামাটি, khagrachhari, খাগড়াছড়ি, khagrachari',
-                'exclude' => '',
+                'areas'   => '',
+                'exclude' => 'ঢাকা, dhaka',
             ],
         ],
     ];
