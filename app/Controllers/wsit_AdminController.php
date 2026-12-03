@@ -1579,6 +1579,15 @@ class wsit_AdminController extends wsit_Controller
 
     private function translateText(string $text, string $source, string $target): string
     {
+        // Successful translations are cached for 30 days, keyed by the exact
+        // text. The free APIs limit per client IP and a shared server IP is
+        // what runs out first, so caching is what keeps a repeated product /
+        // heading / payment label from spending the daily allowance again.
+        $cached = $this->translationCacheGet($text, $source, $target);
+        if ($cached !== null) {
+            return $cached;
+        }
+
         // Protect placeholder tokens such as {year} / {site_name} from the
         // translator (Google turns "{year}" into "{বছর}"). Each token is
         // swapped for a numbered marker that survives translation, then the
@@ -1597,7 +1606,13 @@ class wsit_AdminController extends wsit_Controller
             $tokens = [];
         }
 
+        // Provider chain: Google's keyless endpoints first (two hosts), then
+        // MyMemory. Every provider fails silently, so one blocked or
+        // rate-limited API cannot break the translate button.
         $result = $this->googleTranslate($masked, $source, $target);
+        if ($result === '') {
+            $result = $this->googleTranslateBatch($masked, $source, $target);
+        }
         if ($result === '') {
             $result = $this->mymemoryTranslate($masked, $source, $target);
         }
@@ -1606,7 +1621,10 @@ class wsit_AdminController extends wsit_Controller
             return '';
         }
 
-        return $tokens ? $this->restorePlaceholders($result, $tokens) : $result;
+        $result = $tokens ? $this->restorePlaceholders($result, $tokens) : $result;
+        $this->translationCachePut($text, $source, $target, $result);
+
+        return $result;
     }
 
     /**
@@ -1632,13 +1650,17 @@ class wsit_AdminController extends wsit_Controller
         );
     }
 
-    private function googleTranslate(string $text, string $source, string $target): string
+    /**
+     * Google's keyless gtx endpoint. $host may be translate.googleapis.com or
+     * translate.google.com; both answer with the same JSON shape.
+     */
+    private function googleTranslate(string $text, string $source, string $target, string $host = 'translate.googleapis.com'): string
     {
         if (!function_exists('curl_init')) {
             return '';
         }
 
-        $url = 'https://translate.googleapis.com/translate_a/single'
+        $url = 'https://' . $host . '/translate_a/single'
             . '?client=gtx&sl=' . urlencode($source)
             . '&tl=' . urlencode($target)
             . '&dt=t&q=' . urlencode($text);
@@ -1674,9 +1696,87 @@ class wsit_AdminController extends wsit_Controller
                 $out .= $segment[0];
             }
         }
-        return trim($out);
+        $out = trim($out);
+
+        return $this->isRealTranslation($out) ? $out : '';
     }
 
+    /**
+     * Second keyless Google endpoint (the one the Chrome translation helper
+     * uses). It answers with a flat list of translated strings instead of the
+     * nested translate_a/single shape, so it is parsed separately.
+     */
+    private function googleTranslateBatch(string $text, string $source, string $target): string
+    {
+        if (!function_exists('curl_init')) {
+            return '';
+        }
+
+        $url = 'https://clients5.google.com/translate_a/t'
+            . '?client=dict-chrome-ex&sl=' . urlencode($source)
+            . '&tl=' . urlencode($target)
+            . '&q=' . urlencode($text);
+
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_TIMEOUT        => 10,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_USERAGENT      => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+            CURLOPT_HTTPHEADER     => [
+                'Accept: application/json',
+                'Accept-Language: en-US,en;q=0.9',
+            ],
+        ]);
+        $response = curl_exec($ch);
+
+        if (!is_string($response) || $response === '') {
+            return '';
+        }
+
+        $data = json_decode($response, true);
+        if (!is_array($data)) {
+            return '';
+        }
+
+        $lines = [];
+        foreach ($data as $line) {
+            if (is_string($line) && trim($line) !== '') {
+                $lines[] = trim($line);
+            }
+        }
+        $out = implode("\n", $lines);
+
+        return $this->isRealTranslation($out) ? $out : '';
+    }
+
+    /**
+     * Free endpoints signal quota exhaustion or a rejected request by
+     * returning a notice as the "translation" (MyMemory: "MYMEMORY WARNING:
+     * YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY..."). Pasting such a
+     * notice into an editor field is worse than a plain failure, so it counts
+     * as "no translation" and the next provider is tried instead.
+     */
+    private function isRealTranslation(string $text): bool
+    {
+        if ($text === '') {
+            return false;
+        }
+
+        return !preg_match(
+            '/(MYMEMORY\s+WARNING|ALL\s+AVAILABLE\s+FREE\s+TRANSLATIONS|QUOTA|INVALID\s+EMAIL|NO\s+QUERY\s+SPECIFIED|QUERY\s+LENGTH\s+LIMIT|PLEASE\s+SELECT\s+TWO\s+DISTINCT\s+LANGUAGES)/i',
+            $text
+        );
+    }
+
+    /**
+     * MyMemory free fallback. Its daily allowance is per client IP, not per
+     * site, so shared hosting traffic can spend it; a registered email raises
+     * it (set MF_MYMEMORY_EMAIL in .env to send it as "de").
+     */
     private function mymemoryTranslate(string $text, string $source, string $target): string
     {
         if (!function_exists('curl_init')) {
@@ -1686,6 +1786,11 @@ class wsit_AdminController extends wsit_Controller
         $url = 'https://api.mymemory.translated.net/get'
             . '?q=' . urlencode($text)
             . '&langpair=' . urlencode($source . '|' . $target);
+
+        $email = trim((string)(getenv('MF_MYMEMORY_EMAIL') ?: ''));
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $url .= '&de=' . urlencode($email);
+        }
 
         $ch = curl_init($url);
         curl_setopt_array($ch, [
@@ -1708,7 +1813,60 @@ class wsit_AdminController extends wsit_Controller
             return '';
         }
 
-        return trim((string) $data['responseData']['translatedText']);
+        $status = (int)($data['responseStatus'] ?? 0);
+        $out    = trim((string)$data['responseData']['translatedText']);
+
+        if ($status !== 200 || !$this->isRealTranslation($out)) {
+            return '';
+        }
+
+        return $out;
+    }
+
+    private function translationCacheGet(string $text, string $source, string $target): ?string
+    {
+        $file = $this->translationCacheFile($text, $source, $target);
+        if ($file === '' || !is_file($file)) {
+            return null;
+        }
+
+        // Expired entries are dropped so an old translation never wins over a
+        // re-worded source text.
+        if ((int)@filemtime($file) < time() - 30 * 86400) {
+            @unlink($file);
+            return null;
+        }
+
+        $json  = @file_get_contents($file);
+        $data  = is_string($json) ? json_decode($json, true) : null;
+        $value = is_array($data) ? trim((string)($data['t'] ?? '')) : '';
+
+        return $value !== '' ? $value : null;
+    }
+
+    private function translationCachePut(string $text, string $source, string $target, string $translated): void
+    {
+        $file = $this->translationCacheFile($text, $source, $target);
+        if ($file === '') {
+            return;
+        }
+
+        $dir = dirname($file);
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            return;
+        }
+
+        @file_put_contents($file, json_encode(['t' => $translated], JSON_UNESCAPED_UNICODE), LOCK_EX);
+    }
+
+    private function translationCacheFile(string $text, string $source, string $target): string
+    {
+        if ($text === '') {
+            return '';
+        }
+
+        return base_path('storage/cache/translate') . DIRECTORY_SEPARATOR
+            . hash('sha1', $source . '|' . $target . '|' . $text) . '.json';
     }
 
     public function paymentMethods(): string
