@@ -129,7 +129,15 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
         .site-footer a { color: var(--ft-link); text-decoration: none; transition: color .2s ease; }
         .site-footer a:hover { color: var(--ft-hover); }
         .site-footer .ft-muted { opacity: .78; }
-        .site-footer .ft-grid { display: grid; gap: 2.25rem; grid-template-columns: 1fr; }
+        /* Phones: two columns so the half-empty single-column stack is gone.
+           Rows keep a wider gap than the columns so blocks stay grouped. */
+        .site-footer .ft-grid { display: grid; gap: 2rem 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .site-footer .ft-grid > div { min-width: 0; }
+        /* Contact rows (long e-mail address) must wrap instead of pushing the
+           second column off-screen. */
+        .site-footer .ft-list li, .site-footer .ft-list a { min-width: 0; overflow-wrap: anywhere; }
+        /* Very narrow phones (~320px) drop back to one column. */
+        @media (max-width: 359px) { .site-footer .ft-grid { grid-template-columns: 1fr; } }
         @media (min-width: 768px) { .site-footer .ft-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } }
         .site-footer .ft-list { list-style: none; margin: 0; padding: 0; }
         .site-footer .ft-list li + li { margin-top: .5rem; }
@@ -199,7 +207,8 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
                         <?php if ($footerEmail !== ''): ?>
                             <li class="flex items-center gap-2">
                                 <svg class="ft-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><?= $ftIcon('mail') ?></svg>
-                                <a href="mailto:<?= e($footerEmail) ?>"><?= e($footerEmail) ?></a>
+                                <?php // <wbr> lets a long address wrap after the "@" instead of mid-word. ?>
+                                <a href="mailto:<?= e($footerEmail) ?>"><?= str_replace('@', '@<wbr>', e($footerEmail)) ?></a>
                             </li>
                         <?php endif; ?>
                         <?php if ($footerAddress !== ''): ?>
