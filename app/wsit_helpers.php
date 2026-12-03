@@ -190,7 +190,179 @@ function image_url(?string $path, string $fallbackText = '', int $size = 400): s
     if (!str_starts_with($path, 'assets/')) {
         $path = 'assets/img/' . basename($path);
     }
+
+    // Serve the watermarked copy when one exists (see image_watermark_apply()).
+    if (str_starts_with($path, 'assets/img/') && !str_contains($path, '/wm/')) {
+        $wm = image_watermark_relative($path);
+        if (is_file(public_path($wm))) {
+            $path = $wm;
+        }
+    }
+
     return public_url($path);
+}
+
+/**
+ * Product-photo watermarking.
+ *
+ * Uploaded product photos are a shop's most copied asset, so every product
+ * image gets a semi-transparent copy of the site logo in the bottom-right
+ * corner. The original file is never modified: the stamped copy is written to
+ * a sibling `wm/` folder (`assets/img/wm/prod_123.jpg`) and image_url() serves
+ * that copy whenever it exists. That keeps the pipeline re-runnable (`--force`),
+ * lets the watermark change later without touching originals, and means a
+ * failed stamp can never destroy a customer's photo.
+ *
+ * CLI: php bin/watermark-images.php [--all] [--force] [--dry-run]
+ */
+
+/** Absolute path of the logo used for stamping ('' logo setting = none). */
+function image_watermark_logo_file(): ?string
+{
+    $setting = trim((string)site_setting('site_logo', ''));
+    if ($setting !== '') {
+        $abs = str_starts_with($setting, 'assets/')
+            ? public_path($setting)
+            : public_path('assets/img/' . basename($setting));
+        if (is_file($abs)) {
+            return $abs;
+        }
+    }
+
+    $candidates = glob(public_path('assets/img/uploads/*logo*.{png,webp,jpg,jpeg}'), GLOB_BRACE) ?: [];
+    if ($candidates === []) {
+        return null;
+    }
+    usort($candidates, static fn($a, $b) => filemtime($b) <=> filemtime($a));
+    return $candidates[0];
+}
+
+/** Where the stamped copy of a relative image path lives ('assets/img/x.jpg' → 'assets/img/wm/x.jpg'). */
+function image_watermark_relative(string $relPath): string
+{
+    $relPath = ltrim(str_replace('\\', '/', $relPath), '/');
+    $dir = dirname($relPath);
+    return ($dir === '.' || $dir === '' ? '' : $dir . '/') . 'wm/' . basename($relPath);
+}
+
+/** Composite $logo onto $dst at ($dx,$dy), scaled to $w×$h, at $opacity (0-1). */
+function image_watermark_stamp($dst, $logo, int $dx, int $dy, int $w, int $h, float $opacity): void
+{
+    if ($w < 1 || $h < 1) {
+        return;
+    }
+
+    $layer = imagecreatetruecolor($w, $h);
+    imagesavealpha($layer, true);
+    imagealphablending($layer, false);
+    imagefilledrectangle($layer, 0, 0, $w, $h, imagecolorallocatealpha($layer, 0, 0, 0, 127));
+    imagealphablending($layer, true);
+    imagecopyresampled($layer, $logo, 0, 0, 0, 0, $w, $h, imagesx($logo), imagesy($logo));
+
+    // GD has no per-image opacity, so scale the alpha channel of every pixel.
+    // The logo is small (~300px wide), so this loop is cheap.
+    imagealphablending($layer, false);
+    for ($x = 0; $x < $w; $x++) {
+        for ($y = 0; $y < $h; $y++) {
+            $rgba = imagecolorat($layer, $x, $y);
+            $alpha = ($rgba >> 24) & 0x7F;
+            $alpha = 127 - (int)round((127 - $alpha) * $opacity);
+            imagesetpixel($layer, $x, $y, ($alpha << 24) | ($rgba & 0xFFFFFF));
+        }
+    }
+
+    imagealphablending($dst, true);
+    imagecopy($dst, $layer, $dx, $dy, 0, 0, $w, $h);
+}
+
+/**
+ * Stamp the logo onto a relative image path. Returns true when a stamped copy
+ * exists afterwards (freshly written or already up to date).
+ */
+function image_watermark_apply(string $relPath, bool $force = false): bool
+{
+    $relPath = ltrim(str_replace('\\', '/', $relPath), '/');
+    if ($relPath === '' || !str_starts_with($relPath, 'assets/img/') || str_contains($relPath, '/wm/')) {
+        return false;
+    }
+
+    $srcAbs = public_path($relPath);
+    if (!is_file($srcAbs)) {
+        return false;
+    }
+    $ext = strtolower(pathinfo($srcAbs, PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+        return false;
+    }
+    // Never stamp the brand logo, favicons or payment-provider marks.
+    if (stripos(basename($srcAbs), 'logo') !== false || str_contains($relPath, 'payment-methods/')) {
+        return false;
+    }
+
+    $logoAbs = image_watermark_logo_file();
+    if ($logoAbs === null || realpath($logoAbs) === realpath($srcAbs)) {
+        return false;
+    }
+
+    $dstAbs = public_path(image_watermark_relative($relPath));
+    if (!$force && is_file($dstAbs) && filemtime($dstAbs) >= filemtime($srcAbs)) {
+        return true;
+    }
+
+    $info = @getimagesize($srcAbs);
+    if ($info === false) {
+        return false;
+    }
+    [$width, $height] = [(int)$info[0], (int)$info[1]];
+    if ($width < 160 || $height < 160 || ($width * $height) > 40000000) {
+        return false; // icons / oversized originals are left alone
+    }
+
+    $src = match ($ext) {
+        'jpg', 'jpeg' => @imagecreatefromjpeg($srcAbs),
+        'png'         => @imagecreatefrompng($srcAbs),
+        'webp'        => @imagecreatefromwebp($srcAbs),
+        default       => null,
+    };
+    $logo = @imagecreatefrompng($logoAbs);
+    if (!$src instanceof \GdImage || !$logo instanceof \GdImage) {
+        return false;
+    }
+
+    if (!imageistruecolor($src)) {
+        imagepalettetotruecolor($src);
+    }
+    if ($ext === 'png' || $ext === 'webp') {
+        imagesavealpha($src, true);
+    }
+
+    // 22% of the picture width, capped so it never covers the product; the mark
+    // sits in the bottom-right corner with a small margin.
+    $logoW = (int)max(44, min(360, (int)round($width * 0.18)));
+    $logoH = (int)max(1, (int)round($logoW * imagesy($logo) / max(1, imagesx($logo))));
+    $maxH = (int)round($height * 0.12);
+    if ($logoH > $maxH && $maxH > 0) {
+        $logoW = (int)round($logoW * $maxH / $logoH);
+        $logoH = $maxH;
+    }
+    $pad = (int)max(8, (int)round($width * 0.025));
+
+    image_watermark_stamp($src, $logo, $width - $logoW - $pad, $height - $logoH - $pad, $logoW, $logoH, 0.45);
+
+    $dir = dirname($dstAbs);
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+        return false;
+    }
+
+    $saved = match ($ext) {
+        'jpg', 'jpeg' => imagejpeg($src, $dstAbs, 88),
+        'png'         => imagepng($src, $dstAbs, 7),
+        'webp'        => imagewebp($src, $dstAbs, 86),
+        default       => false,
+    };
+
+
+    return (bool)$saved;
 }
 
 /**

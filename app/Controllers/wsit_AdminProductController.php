@@ -304,6 +304,8 @@ class wsit_AdminProductController extends wsit_Controller
         if (!move_uploaded_file($tmpName, $target)) {
             return null;
         }
+        // Write the watermarked copy straight away; image_url() then serves it.
+        image_watermark_apply('assets/img/' . $name);
         return 'assets/img/' . $name;
     }
 }

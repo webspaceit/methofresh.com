@@ -151,20 +151,24 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
         .site-footer .ft-pay-icon img { width: 32px; height: 32px; object-fit: contain; }
         .site-footer .ft-pay-icon:hover { border-color: var(--ft-hover); }
         .site-footer .ft-pay-label { position: absolute; left: 2px; right: 2px; bottom: 4px; font-size: 11px; line-height: 1.2; color: var(--ft-text); opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        /* Phones: brand, delivery info and payments each take a full row, while
-           "Important links" and "Contact us" share the row between them:
+        /* Phones: the column wrappers stop being boxes (display: contents) so
+           every block can be placed on its own line or share one:
              row 1  brand
              row 2  links | contact
-             row 3  delivery info
-             row 4  payments (centred)
-           The centring stops at .ft-pay-wrap — the language switcher, when it
-           shares that column, stays left-aligned. */
+             row 3  delivery info | follow us
+             row 4  payments (full width, centred)
+           Desktop keeps the column layout from the dashboard. */
         @media (max-width: 767px) {
-            .site-footer .ft-grid > .ft-col-brand,
-            .site-footer .ft-grid > .ft-col-delivery,
-            .site-footer .ft-grid > .ft-col-payments { grid-column: 1 / -1; }
-            .site-footer .ft-col-payments .ft-pay-wrap { text-align: center; }
-            .site-footer .ft-col-payments .ft-pay-icons { max-width: 17rem; margin-left: auto; margin-right: auto; }
+            .site-footer .ft-grid > div { display: contents; }
+            .site-footer .ft-block { margin-bottom: 0; }
+            .site-footer .ft-block-brand { grid-column: 1 / -1; order: 1; }
+            .site-footer .ft-block-links { order: 2; }
+            .site-footer .ft-block-contact { order: 3; }
+            .site-footer .ft-block-delivery { order: 4; }
+            .site-footer .ft-block-social { order: 5; }
+            .site-footer .ft-block-payments { grid-column: 1 / -1; order: 6; text-align: center; }
+            .site-footer .ft-block-payments .ft-pay-icons { max-width: 17rem; margin-left: auto; margin-right: auto; }
+            .site-footer .ft-block-lang { order: 7; }
         }
     </style>
 
@@ -172,22 +176,12 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
         <div class="ft-grid">
 
             <?php foreach (footer_column_layout() as $column): ?>
-            <?php
-            // Column markers used by the phone layout above: brand, delivery and
-            // payments take a full row; everything else shares the two columns.
-            $colClasses = [];
-            foreach (['brand' => 'ft-col-brand', 'delivery' => 'ft-col-delivery', 'payments' => 'ft-col-payments'] as $markerBlock => $markerClass) {
-                if (in_array($markerBlock, $column, true)) {
-                    $colClasses[] = $markerClass;
-                }
-            }
-            ?>
-            <div class="<?= e(implode(' ', $colClasses)) ?>">
+            <div>
                 <?php foreach ($column as $block): ?>
 
                 <?php if ($block === 'brand' && $showBrand): ?>
                 <!-- Brand -->
-                <div class="mb-6 last:mb-0">
+                <div class="ft-block ft-block-brand mb-6 last:mb-0">
                     <div class="flex items-center gap-2.5">
                         <?php $logo = site_logo_url(); ?>
                         <?php if ($logo !== ''): ?>
@@ -206,7 +200,7 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
 
                 <?php elseif ($block === 'links' && $showLinks): ?>
                 <!-- Important Links -->
-                <div class="mb-6 last:mb-0">
+                <div class="ft-block ft-block-links mb-6 last:mb-0">
                     <h4 class="ft-heading mb-3"><?= e($headingLinks) ?></h4>
                     <ul class="ft-list">
                         <?php foreach ($quickLinks as $link): ?>
@@ -220,7 +214,7 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
 
                 <?php elseif ($block === 'contact' && $showContact): ?>
                 <!-- Contact -->
-                <div class="mb-6 last:mb-0">
+                <div class="ft-block ft-block-contact mb-6 last:mb-0">
                     <h4 class="ft-heading mb-3"><?= e($headingContact) ?></h4>
                     <ul class="ft-list">
                         <?php if ($footerPhone !== ''): ?>
@@ -247,7 +241,7 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
 
                 <?php elseif ($block === 'social' && $showSocial && $socials): ?>
                 <!-- Social -->
-                <div class="mb-6 last:mb-0">
+                <div class="ft-block ft-block-social mb-6 last:mb-0">
                     <?php if ($headingSocial !== ''): ?>
                         <h4 class="ft-heading mb-3"><?= e($headingSocial) ?></h4>
                     <?php endif; ?>
@@ -265,7 +259,7 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
 
                 <?php elseif ($block === 'delivery' && $showDelivery): ?>
                 <!-- Delivery -->
-                <div class="mb-6 last:mb-0">
+                <div class="ft-block ft-block-delivery mb-6 last:mb-0">
                     <h4 class="ft-heading mb-3"><?= e($headingDelivery) ?></h4>
                     <?php if ($deliveryText !== ''): ?>
                         <p class="ft-muted leading-relaxed"><?= nl2br(e($deliveryText)) ?></p>
@@ -274,7 +268,7 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
 
                 <?php elseif ($block === 'lang' && $showLang): ?>
                 <!-- Language switcher -->
-                <div class="mb-6 last:mb-0">
+                <div class="ft-block ft-block-lang mb-6 last:mb-0">
                     <div class="inline-flex items-center rounded-lg border border-[var(--ft-border)] p-0.5 text-xs font-semibold">
                         <a href="<?= e(locale_url_for('en', '/' . $path)) ?>?lang=en"
                            class="px-2.5 py-1 rounded-md transition <?= $locale === 'en' ? 'bg-amber-500 text-stone-900' : 'text-[var(--ft-link)] hover:text-[var(--ft-hover)]' ?>">EN</a>
@@ -285,7 +279,7 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
 
                 <?php elseif ($block === 'payments' && $showPayments && ($payments || $paymentsLabel !== '' || $paymentsText !== '')): ?>
                  <!-- Accepted payments -->
-                 <div class="mb-6 last:mb-0 ft-pay-wrap">
+                 <div class="ft-block ft-block-payments mb-6 last:mb-0 ft-pay-wrap">
                     <?php if ($paymentsLabel !== ''): ?>
                         <h4 class="ft-heading mb-3"><?= e($paymentsLabel) ?></h4>
                     <?php endif; ?>
