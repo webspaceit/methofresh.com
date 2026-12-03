@@ -15,10 +15,17 @@ $defaultName = $pendingVal('name') !== ''
 $defaultEmail = $user['email'] ?? '';
 $defaultPhone = $pendingVal('phone') !== '' ? $pendingVal('phone') : (string)($user['phone'] ?? '');
 $defaultAddress = $pendingVal('address') !== '' ? $pendingVal('address') : (string)($user['address'] ?? '');
-$defaultCity = $pendingVal('city') !== '' ? $pendingVal('city') : (string)($user['city'] ?? '');
 $defaultPostal = $pendingVal('postal_code') !== '' ? $pendingVal('postal_code') : (string)($user['postal_code'] ?? '');
 $defaultNotes = $pendingVal('notes');
 $cities = checkout_cities(); // [] (cleared in dashboard) = text-input fallback
+
+// The saved city is stored in the spelling the customer used last time, while
+// the <select> options follow the current locale. Translate "Dhaka" ↔ "ঢাকা"
+// before matching, otherwise the stored English value is appended to a Bengali
+// list as a second, Latin option (and shipped options/handlers had to guess).
+$defaultCity = checkout_city_label(
+    $pendingVal('city') !== '' ? $pendingVal('city') : (string)($user['city'] ?? '')
+);
 
 // ---- Delivery methods (conditional by locality + cart weight) -------------
 // The payload below drives a client-side preview (availability per city,

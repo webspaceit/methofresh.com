@@ -1890,6 +1890,39 @@ function checkout_cities(): array
     }
 }
 
+/**
+ * The current locale's spelling of a saved/typed city.
+ *
+ * Profile and order addresses keep whatever spelling the customer used
+ * ("Dhaka" from the English checkout, "ঢাকা" from the Bengali one). The city
+ * <select> is built from the locale's spellings, so a Bengali page showing a
+ * stored "Dhaka" would not find it among the options and used to append it as
+ * a second, Latin entry at the bottom of the list. Mapping the value to the
+ * locale first keeps one option per district; a city that is not in the list
+ * at all (free-text entry) is returned unchanged.
+ */
+function checkout_city_label(string $city): string
+{
+    $city = trim($city);
+    if ($city === '') {
+        return '';
+    }
+
+    foreach (checkout_cities() as $c) {
+        $bn = trim((string)($c['name_bn'] ?? ''));
+        $en = trim((string)($c['name_en'] ?? ''));
+        $hit = ($bn !== '' && $bn === $city)
+            || ($en !== '' && strcasecmp($en, $city) === 0);
+        if (!$hit) {
+            continue;
+        }
+        $label = app_locale() === 'bn' ? $bn : $en;
+        return $label !== '' ? $label : $city;
+    }
+
+    return $city;
+}
+
 /** Dropdown value → every spelling of that district ([bn, en]) — for the JS preview. */
 function checkout_city_alts(): array
 {
