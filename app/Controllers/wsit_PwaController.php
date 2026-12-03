@@ -8,8 +8,8 @@ use App\Core\wsit_Controller;
  * Progressive Web App endpoints.
  *
  * These three responses (manifest, service worker and offline page) are what
- * turn the storefront into an installable "mobile app": Android/Chrome uses
- * the manifest for the icon, name and standalone window, iOS uses the
+ * keep the storefront a normal website on a phone: browsers use
+ * the manifest for the icon, name and theme colour, iOS uses the
  * apple-touch-icon + apple-mobile-web-app meta tags, and the service worker
  * keeps already-visited pages and the CSS/JS bundle working offline.
  *
@@ -54,8 +54,8 @@ class wsit_PwaController extends wsit_Controller
             'short_name'       => mb_substr($name, 0, 12),
             'start_url'        => locale_url('/'),
             'scope'            => public_url('/'),
-            'display'          => 'standalone',
-            'display_override' => ['standalone', 'minimal-ui'],
+            'display'          => 'browser',   // "browser" stops Chrome from offering "Install app"
+            'display_override' => [], // empty, so the manifest stays non-installable
             'orientation'      => 'portrait',
             'theme_color'      => $theme,
             'background_color' => '#ffffff',
