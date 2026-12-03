@@ -53,6 +53,22 @@ if (!empty($shippingCfg['enabled'])) {
         ];
     }
 }
+// Per-line state for the quantity steppers in the order summary: the price and
+// unit weight of each cart line let the preview recompute subtotal and cart
+// weight after a quantity change without reloading (which would throw away
+// whatever the customer already typed into the form).
+$lineQuantities = [];
+$linePrices = [];
+$lineWeights = [];
+$lineStocks = [];
+foreach ((array)$cart as $cartKey => $cartItem) {
+    $k = (string)($cartItem['key'] ?? $cartKey);
+    $lineQuantities[$k] = max(1, (int)($cartItem['quantity'] ?? 1));
+    $linePrices[$k] = (float)($cartItem['current_price'] ?? 0);
+    $lineWeights[$k] = (float)($cartItem['weight'] ?? 0);
+    $lineStocks[$k] = (int)($cartItem['stock'] ?? 0);
+}
+
 $shipPayload = [
     'enabled'     => $shipJsMethods !== [],
     'methods'     => $shipJsMethods,
@@ -65,6 +81,16 @@ $shipPayload = [
     'cityAlts'    => checkout_city_alts(),
     'isBn'        => app_locale() === 'bn',
     'freeText'    => trans('shipping_free'),
+    // Breakdown wording + the pieces the summary needs to stay in sync.
+    'firstKg'       => trans('ship_first_kg'),
+    'kgUnit'        => trans('ship_kg'),
+    'discountRatio' => (float)$subtotal > 0 ? round((float)$discount / (float)$subtotal, 6) : 0.0,
+    'quantities'    => $lineQuantities,
+    'itemPrices'    => $linePrices,
+    'itemWeights'   => $lineWeights,
+    'itemStocks'    => $lineStocks,
+    'updateUrl'     => locale_url('/cart/update'),
+    'csrf'          => csrf_token(),
 ];
 $shipJson = json_encode($shipPayload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 $shipSection = $shipJsMethods !== [];
@@ -102,6 +128,11 @@ function checkoutShip(p) {
         shipCity: p.initialCity || '',
         shipSel: p.initialId || '',
         shipNone: false,
+        // Order-summary state: quantity per cart line, plus the money it feeds.
+        quantities: Object.assign({}, p.quantities || {}),
+        subtotal: Number(p.subtotal) || 0,
+        discount: Number(p.discount) || 0,
+        qtyBusy: false,
         init() {
             // A city change re-picks the best method for the new locality;
             // manual radio clicks keep their choice until the city changes.
@@ -128,10 +159,91 @@ function checkoutShip(p) {
             if (excl.length && excl.some(k => hay.indexOf(k) !== -1)) return false;
             return true;
         },
+        // Cart weight from the live quantities — mirrors cart_total_weight():
+        // unit weight × quantity, a line counting at least once.
+        weightKg() {
+            let w = 0;
+            for (const key in this.quantities) {
+                const unit = Number((p.itemWeights && p.itemWeights[key]) || 0);
+                const qty = Math.max(1, Number(this.quantities[key]) || 1);
+                w += unit * qty;
+            }
+            return Math.round(w * 1000) / 1000;
+        },
+        lineTotal(key) {
+            const price = Number((p.itemPrices && p.itemPrices[key]) || 0);
+            return Math.round(price * (Number(this.quantities[key]) || 0) * 100) / 100;
+        },
+        // Plain number in the current locale's digits (no currency).
+        fmtQty(v) {
+            const s = String(Math.round(Number(v) * 100) / 100);
+            return p.isBn ? s.replace(/[0-9]/g, (d) => bnDigits[Number(d)]) : s;
+        },
+        // Currency for the breakdown line — "১২০ টাকা" / "৳120", matching
+        // shipping_breakdown() on the server.
+        shipMoney(v) {
+            const s = String(Math.round(Number(v) * 100) / 100);
+            return p.isBn ? this.fmtQty(v) + ' টাকা' : '৳' + s;
+        },
+        // "প্রথম কেজি ১২০ টাকা + ৩ কেজি × ২০ টাকা" — why the option costs what
+        // it costs. Empty when the free-delivery threshold applies.
+        shipBreakdown(id) {
+            const m = this._mById(id);
+            if (!m) return '';
+            if (p.freeOver > 0 && this.subtotal >= p.freeOver) return '';
+            let out = p.firstKg + ' ' + this.shipMoney(m.base);
+            const extra = Math.max(0, this.weightKg() - 1);
+            if (extra > 0) {
+                out += ' + ' + this.fmtQty(extra) + ' ' + p.kgUnit + ' × ' + this.shipMoney(m.perKg);
+            }
+            return out;
+        },
+        // Quantity stepper: posts one line's new quantity and keeps the page
+        // (and everything already typed into the form) in place. The plain form
+        // submit is the no-JS fallback, so the markup works either way.
+        setQty(key, qty) {
+            qty = Math.max(1, Math.round(Number(qty) || 1));
+            const stock = Number((p.itemStocks && p.itemStocks[key]) || 0);
+            if (stock > 0) qty = Math.min(qty, stock);
+            if (this.qtyBusy || qty === Number(this.quantities[key] || 0)) return;
+            this.qtyBusy = true;
+
+            const body = new FormData();
+            body.append('_token', p.csrf || '');
+            body.append('return_to', 'checkout');
+            body.append('quantity[' + key + ']', String(qty));
+
+            fetch(p.updateUrl, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body,
+                credentials: 'same-origin',
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (!data || !data.ok) return;
+                    this.applyCart(data.cart);
+                })
+                .catch(() => {})
+                .finally(() => { this.qtyBusy = false; });
+        },
+        applyCart(cart) {
+            if (!cart) return;
+            const next = {};
+            (cart.items || []).forEach((it) => { next[it.key] = Number(it.quantity) || 1; });
+            this.quantities = next;
+            this.subtotal = Number(cart.subtotal) || 0;
+            this.discount = Math.round(this.subtotal * Number(p.discountRatio || 0) * 100) / 100;
+            this.shipRecalc(true);
+            // Header badge / drawer live in the page-wide store component.
+            if (window.Alpine && typeof window.Alpine.$data === 'function') {
+                try { window.Alpine.$data(document.body).applyCart(cart); } catch (e) {}
+            }
+        },
         shipCharge(m) {
             if (!m) return 0;
-            if (p.freeOver > 0 && p.subtotal >= p.freeOver) return 0;
-            const v = Math.round((Number(m.base) + Number(m.perKg) * Math.max(0, Number(p.weight) - 1)) * 100) / 100;
+            if (p.freeOver > 0 && this.subtotal >= p.freeOver) return 0;
+            const v = Math.round((Number(m.base) + Number(m.perKg) * Math.max(0, this.weightKg() - 1)) * 100) / 100;
             return v < 0 ? 0 : v;
         },
         shipFmt(v) {
@@ -193,7 +305,7 @@ function checkoutShip(p) {
             }
             const totalEl = document.getElementById('sum-total');
             if (totalEl) {
-                totalEl.textContent = this.shipFmt(p.subtotal - p.discount + charge);
+                totalEl.textContent = this.shipFmt(this.subtotal - this.discount + charge);
             }
         }
     };
@@ -210,10 +322,12 @@ function checkoutShip(p) {
 
     <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-800 mb-6"><?= e(trans('checkout')) ?></h1>
 
-    <div class="grid lg:grid-cols-[1fr,380px] gap-8 items-start">
+    <!-- One Alpine component spans the form and the summary, so the quantity
+         steppers can recompute the totals and the delivery charge in place. -->
+    <div class="grid lg:grid-cols-[1fr,380px] gap-8 items-start" x-data='checkoutShip(<?= $shipJson ?>)'>
 
         <!-- Billing form -->
-        <form method="post" action="<?= e(locale_url('/checkout')) ?>" x-data='checkoutShip(<?= $shipJson ?>)' @submit="loading = true" class="bg-card rounded-2xl border border-honey-600/15 p-5 sm:p-6">
+        <form method="post" action="<?= e(locale_url('/checkout')) ?>" @submit="loading = true" class="bg-card rounded-2xl border border-honey-600/15 p-5 sm:p-6">
             <?= csrf_field() ?>
 
             <h2 class="font-bold text-lg mb-4"><?= e(trans('billing_details')) ?></h2>
@@ -308,6 +422,12 @@ function checkoutShip(p) {
                             $smCharge = ($smFreeOver > 0 && (float)$subtotal >= $smFreeOver)
                                 ? 0.0
                                 : round(max(0.0, (float)$sm['base'] + (float)$sm['perKg'] * max(0.0, (float)$shippingWeight - 1)), 2);
+                            $smBreak = shipping_breakdown(
+                                ['base' => $sm['base'], 'per_kg' => $sm['perKg']],
+                                (float)$shippingWeight,
+                                (float)$subtotal,
+                                $smFreeOver
+                            );
                         ?>
                         <label @click="shipSel = '<?= e($sm['id']) ?>'"
                                <?php if (!$smAlways): ?>x-show="shipAvail('<?= e($sm['id']) ?>')" <?php endif; ?>
@@ -316,11 +436,16 @@ function checkoutShip(p) {
                             <input type="radio" name="shipping_method" value="<?= e($sm['id']) ?>"
                                    x-model="shipSel" <?= $sm['id'] === $shipInitialId ? 'checked' : '' ?>
                                    class="accent-brand-600 shrink-0">
-                            <div class="min-w-0 flex-1 flex items-center justify-between gap-2">
-                                <p class="min-w-0 truncate text-sm font-bold text-brand-800 leading-tight"
-                                   x-text="shipOptionLabel('<?= e($sm['id']) ?>')"><?= e($defaultCity !== '' ? $defaultCity : $sm['name']) ?></p>
-                                <span class="text-sm font-bold text-stone-700 whitespace-nowrap"
-                                      x-text="shipLabel('<?= e($sm['id']) ?>')"><?= e($smCharge > 0 ? format_price($smCharge) : trans('shipping_free')) ?></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="min-w-0 truncate text-sm font-bold text-brand-800 leading-tight"
+                                       x-text="shipOptionLabel('<?= e($sm['id']) ?>')"><?= e($defaultCity !== '' ? $defaultCity : $sm['name']) ?></p>
+                                    <span class="text-sm font-bold text-stone-700 whitespace-nowrap"
+                                          x-text="shipLabel('<?= e($sm['id']) ?>')"><?= e($smCharge > 0 ? format_price($smCharge) : trans('shipping_free')) ?></span>
+                                </div>
+                                <p class="mt-0.5 text-[11px] leading-tight text-stone-500"
+                                   x-show="shipBreakdown('<?= e($sm['id']) ?>') !== ''"
+                                   x-text="shipBreakdown('<?= e($sm['id']) ?>')"><?= e($smBreak) ?></p>
                             </div>
                         </label>
                         <?php endforeach; ?>
@@ -474,28 +599,57 @@ $firstMethodKey = array_key_first($paymentMethods);
         <aside class="bg-card rounded-2xl border border-honey-600/15 p-5 lg:sticky lg:top-24">
             <h2 class="font-bold text-lg mb-4"><?= e(trans('order_summary')) ?></h2>
             <div class="space-y-3 max-h-[40vh] overflow-y-auto pr-1">
-                <?php foreach ($cart as $item): ?>
+                <?php foreach ($cart as $cartKey => $item):
+                    $ck = e((string)($item['key'] ?? $cartKey));
+                    $cq = max(1, (int)$item['quantity']);
+                    $cStock = (int)($item['stock'] ?? 0);
+                ?>
                 <div class="flex items-center gap-3">
                     <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-honey-100/40 shrink-0">
                         <img src="<?= e(image_url($item['image'] ?? '', $item['name'] ?? '', 100)) ?>" alt="" class="w-full h-full object-cover">
-                        <span class="absolute -top-0 -right-0 inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-white text-[9px] font-bold"><?= e(format_number((int)$item['quantity'])) ?></span>
+                        <span class="absolute -top-0 -right-0 inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-white text-[9px] font-bold"
+                              x-text="fmtQty(quantities['<?= $ck ?>'])"><?= e(format_number($cq)) ?></span>
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-semibold text-stone-800 line-clamp-1"><?= e($item['name']) ?></p>
                         <p class="text-xs text-stone-500">
-                            <?= e(format_price((float)$item['current_price'])) ?><?php if ((int)$item['quantity'] > 1): ?> × <?= e(format_number((int)$item['quantity'])) ?><?php endif; ?>
+                            <?= e(format_price((float)$item['current_price'])) ?><span
+                                x-show="quantities['<?= $ck ?>'] > 1"
+                                x-text="' × ' + fmtQty(quantities['<?= $ck ?>'])"
+                                <?= $cq > 1 ? '' : 'x-cloak' ?>></span>
                         </p>
+                        <!-- Quantity stepper: one line at a time, posted in the
+                             background so the billing form keeps its values. -->
+                        <form method="post" action="<?= e(locale_url('/cart/update')) ?>"
+                              class="mt-1 inline-flex items-center rounded-lg border border-honey-600/20 bg-cream/50 overflow-hidden">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="return_to" value="checkout">
+                            <button type="submit" name="quantity[<?= $ck ?>]" value="<?= $cq - 1 ?>"
+                                    aria-label="−"
+                                    :disabled="qtyBusy || quantities['<?= $ck ?>'] <= 1"
+                                    @click.prevent="setQty('<?= $ck ?>', quantities['<?= $ck ?>'] - 1)"
+                                    class="h-7 w-7 inline-flex items-center justify-center text-stone-500 hover:bg-honey-100/50 hover:text-brand-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent cursor-pointer text-base leading-none">−</button>
+                            <span class="w-7 text-center text-xs font-bold text-stone-700"
+                                  x-text="fmtQty(quantities['<?= $ck ?>'])"><?= e(format_number($cq)) ?></span>
+                            <button type="submit" name="quantity[<?= $ck ?>]" value="<?= $cq + 1 ?>"
+                                    aria-label="+"
+                                    :disabled="qtyBusy || quantities['<?= $ck ?>'] >= <?= $cStock > 0 ? $cStock : 9999 ?>"
+                                    @click.prevent="setQty('<?= $ck ?>', quantities['<?= $ck ?>'] + 1)"
+                                    class="h-7 w-7 inline-flex items-center justify-center text-stone-500 hover:bg-honey-100/50 hover:text-brand-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent cursor-pointer text-base leading-none">+</button>
+                        </form>
                     </div>
-                    <span class="text-sm font-bold"><?= e(format_price((float)$item['current_price'] * (int)$item['quantity'])) ?></span>
+                    <span class="text-sm font-bold whitespace-nowrap"
+                          x-text="shipFmt(lineTotal('<?= $ck ?>'))"><?= e(format_price((float)$item['current_price'] * $cq)) ?></span>
                 </div>
                 <?php endforeach; ?>
             </div>
 
             <div class="space-y-2 text-sm border-t border-honey-600/15 mt-4 pt-4">
-                <div class="flex justify-between"><span class="text-stone-500"><?= e(trans('subtotal')) ?></span><span class="font-semibold"><?= e(format_price($subtotal)) ?></span></div>
-                <?php if ($discount > 0): ?>
-                <div class="flex justify-between"><span class="text-green-600"><?= e(trans('discount')) ?></span><span class="font-semibold text-green-600">-<?= e(format_price($discount)) ?></span></div>
-                <?php endif; ?>
+                <div class="flex justify-between"><span class="text-stone-500"><?= e(trans('subtotal')) ?></span><span class="font-semibold" id="sum-sub" x-text="shipFmt(subtotal)"><?= e(format_price($subtotal)) ?></span></div>
+                <div class="flex justify-between" x-show="discount > 0" <?= $discount > 0 ? '' : 'x-cloak' ?>>
+                    <span class="text-green-600"><?= e(trans('discount')) ?></span>
+                    <span class="font-semibold text-green-600" x-text="'-' + shipFmt(discount)">-<?= e(format_price($discount)) ?></span>
+                </div>
                 <div class="flex justify-between">
                     <span class="text-stone-500"><?= e(trans('shipping')) ?></span>
                     <?php if ($shipping > 0): ?>

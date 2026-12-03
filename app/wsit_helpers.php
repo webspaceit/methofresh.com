@@ -2047,6 +2047,40 @@ function shipping_method_charge(array $method, float $subtotal, float $weight, f
     return round(max(0.0, (float)$method['base'] + (float)$method['per_kg'] * max(0.0, $weight - 1.0)), 2);
 }
 
+/**
+ * Human-readable breakdown of a delivery charge, shown under the option at
+ * checkout — "প্রথম কেজি ১২০ টাকা + ৩ কেজি × ২০ টাকা" / "First kg ৳120 + 3 kg
+ * × ৳20". Values mirror shipping_method_charge() exactly, so the line always
+ * adds up to the price beside it. Empty when the free-delivery threshold
+ * zeroes the charge (there is nothing to break down).
+ */
+function shipping_breakdown(array $method, float $weight, float $subtotal = 0.0, float|null $freeOver = null): string
+{
+    $freeOver = $freeOver ?? shipping_config()['free_over'];
+    if ($freeOver > 0 && $subtotal >= $freeOver) {
+        return '';
+    }
+
+    $plain = static function (float $value): string {
+        $out = rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
+        return $out === '' ? '0' : $out;
+    };
+    $money = static function (float $value) use ($plain): string {
+        return app_locale() === 'bn'
+            ? format_number($plain($value)) . ' টাকা'
+            : '৳' . $plain($value);
+    };
+
+    $out = trans('ship_first_kg') . ' ' . $money((float)($method['base'] ?? 0));
+    $extra = max(0.0, $weight - 1.0);
+    if ($extra > 0) {
+        $out .= ' + ' . format_number($plain($extra)) . ' ' . trans('ship_kg')
+            . ' × ' . $money((float)($method['per_kg'] ?? 0));
+    }
+
+    return $out;
+}
+
 /** Total weight (kg) of the guest cart — items carry `weight` after hydration. */
 function cart_total_weight(): float
 {

@@ -147,7 +147,9 @@ class wsit_CartController extends wsit_Controller
             $this->cartJsonResponse(trans('cart_updated'));
         }
         $this->flash('success', trans('cart_updated'));
-        $this->redirect('/cart');
+        // The checkout summary's steppers post here; without JS they must come
+        // back to checkout (with the billing details) instead of the cart page.
+        $this->redirect((string)$request->input('return_to', '') === 'checkout' ? '/checkout' : '/cart');
     }
 
     public function remove(wsit_Request $request): void

@@ -234,6 +234,8 @@ return [
 
     // Shipping methods (conditional by locality + product weight)
     'delivery_method'            => 'Delivery Charge',
+    'ship_first_kg'              => 'First kg',
+    'ship_kg'                    => 'kg',
     'delivery_method_none'       => 'No delivery option matches this address — check the city field.',
     'shipping_method_invalid'    => 'The selected delivery method is not available for this address.',
     'shipping_unavailable'       => 'We do not deliver to this address yet. Please check the city or contact us.',
