@@ -126,7 +126,7 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
                 <?php if ($logo !== ''): ?>
                     <img src="<?= e($logo) ?>" alt="<?= e(trans('site_name')) ?>"
                          style="<?= e(site_logo_style()) ?>"
-                         class="object-contain max-w-[200px]">
+                         class="object-contain max-w-[130px] sm:max-w-[200px] max-h-9 sm:max-h-none">
                 <?php else: ?>
                     <div class="w-10 h-10 rounded-full bg-brand-700 flex items-center justify-center text-amber-400 font-bold text-xl shadow-inner">
                         <?= e(mb_substr(trans('site_name'), 0, 1)) ?>
@@ -206,7 +206,7 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
                     </div>
                 </div>
                 <?php else: ?>
-                <a href="<?= e(locale_url('/login')) ?>" class="hd-icon hidden sm:flex flex-col items-center text-stone-300 hover:text-white transition">
+                 <a href="<?= e(locale_url('/login')) ?>" class="hd-icon flex flex-col items-center text-stone-300 hover:text-white transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                     <span class="hd-label text-[11px] mt-0.5"><?= e(trans('nav_login')) ?></span>
                 </a>
