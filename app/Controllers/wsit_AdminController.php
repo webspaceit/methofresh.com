@@ -1572,8 +1572,12 @@ class wsit_AdminController extends wsit_Controller
         $text   = trim((string)$request->input('text', ''));
         $target = trim((string)$request->input('target', 'bn'));
 
-        if ($text === '' || mb_strlen($text) > 4000) {
+        if ($text === '') {
             $this->json(['ok' => false, 'error' => trans('admin_translate_empty')]);
+        }
+
+        if (mb_strlen($text) > 4000) {
+            $this->json(['ok' => false, 'error' => trans('admin_translate_failed')]);
         }
 
         if (!is_locale($target)) {
@@ -1778,8 +1782,11 @@ class wsit_AdminController extends wsit_Controller
             return false;
         }
 
+        // MyMemory delivers the quota notice with a 200 status, so it can only
+        // be caught by its text. Longer queries / invalid requests come back
+        // with a 403 status, which the callers check separately.
         return !preg_match(
-            '/(MYMEMORY\s+WARNING|ALL\s+AVAILABLE\s+FREE\s+TRANSLATIONS|QUOTA|INVALID\s+EMAIL|NO\s+QUERY\s+SPECIFIED|QUERY\s+LENGTH\s+LIMIT|PLEASE\s+SELECT\s+TWO\s+DISTINCT\s+LANGUAGES)/i',
+            '/MYMEMORY\s+WARNING|ALL\s+AVAILABLE\s+FREE\s+TRANSLATIONS/i',
             $text
         );
     }
@@ -1787,7 +1794,8 @@ class wsit_AdminController extends wsit_Controller
     /**
      * MyMemory free fallback. Its daily allowance is per client IP, not per
      * site, so shared hosting traffic can spend it; a registered email raises
-     * it (set MF_MYMEMORY_EMAIL in .env to send it as "de").
+     * it (set the MF_MYMEMORY_EMAIL server environment variable, like the
+     * existing MF_MESSAGING_* ones, to send the email as "de").
      */
     private function mymemoryTranslate(string $text, string $source, string $target): string
     {
@@ -1826,9 +1834,10 @@ class wsit_AdminController extends wsit_Controller
         }
 
         $status = (int)($data['responseStatus'] ?? 0);
+        $quota  = !empty($data['quotaFinished']);
         $out    = trim((string)$data['responseData']['translatedText']);
 
-        if ($status !== 200 || !$this->isRealTranslation($out)) {
+        if ($status !== 200 || $quota || !$this->isRealTranslation($out)) {
             return '';
         }
 
