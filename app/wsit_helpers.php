@@ -362,7 +362,7 @@ function image_watermark_pending(int $limit = 0): array
  */
 function image_watermark_style_version(): int
 {
-    return 4;
+    return 5;
 }
 
 /** Where the stamped copy of a relative image path lives ('assets/img/x.jpg' → 'assets/img/wm/v3/x.jpg'). */
@@ -469,11 +469,11 @@ function image_watermark_apply(string $relPath, bool $force = false): bool
     }
 
     // The mark sits in the middle of the photo (so a cropped or recoloured copy
-    // still carries it), at 20% of the width and never taller than 14% of the
-    // picture height.
-    $logoW = (int)max(44, min(380, (int)round($width * 0.20)));
+    // still carries it), at 40% of the width and never taller than 28% of the
+    // picture height — twice the earlier 20% / 14% footprint.
+    $logoW = (int)max(88, min(760, (int)round($width * 0.40)));
     $logoH = (int)max(1, (int)round($logoW * imagesy($logo) / max(1, imagesx($logo))));
-    $maxH = (int)round($height * 0.14);
+    $maxH = (int)round($height * 0.28);
     if ($logoH > $maxH && $maxH > 0) {
         $logoW = (int)round($logoW * $maxH / $logoH);
         $logoH = $maxH;
