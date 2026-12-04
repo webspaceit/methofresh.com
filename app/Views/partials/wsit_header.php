@@ -101,11 +101,11 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
                 <?= e(trans('ann_help')) ?>: <?= e($headerPhone) ?>
             </span>
             <!-- Mobile only: language switcher sits in the same row as the phone number -->
-            <div class="lg:hidden flex items-center rounded-lg border border-white/25 p-0.5 text-[11px] font-semibold">
+            <div class="lg:hidden flex items-center rounded-lg border border-white/25 p-0.5 text-xs font-semibold">
                 <a href="<?= e(locale_url_for('en', '/' . $path)) ?>?lang=en"
-                   class="px-1.5 py-0.5 rounded-md transition <?= $locale === 'en' ? 'bg-amber-500 text-stone-900' : 'hd-icon hover:text-white' ?>">EN</a>
+                   class="px-2.5 py-1 rounded-md transition <?= $locale === 'en' ? 'bg-amber-500 text-stone-900' : 'hd-icon hover:text-white' ?>">EN</a>
                 <a href="<?= e(locale_url_for('bn', '/' . $path)) ?>?lang=bn"
-                   class="px-1.5 py-0.5 rounded-md transition font-bengali <?= $locale === 'bn' ? 'bg-amber-500 text-stone-900' : 'hd-icon hover:text-white' ?>">বাংলা</a>
+                   class="px-2.5 py-1 rounded-md transition font-bengali <?= $locale === 'bn' ? 'bg-amber-500 text-stone-900' : 'hd-icon hover:text-white' ?>">বাংলা</a>
             </div>
             <span class="hidden sm:inline">|</span>
             <span class="hidden sm:inline"><?= e(trans('ann_cod')) ?></span>
@@ -116,7 +116,7 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
 <!-- END: AnnouncementBar -->
 <!-- BEGIN: MainHeader -->
 <header class="hd-bar bg-[#142e1c] border-b border-white/15 top-0 z-50 shadow-sm" data-purpose="primary-header">
-    <div class="hd-bar-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+    <div class="hd-bar-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 lg:py-3.5">
         <div class="flex items-center justify-between gap-4">
 
             <!-- Mobile hamburger -->
@@ -242,7 +242,7 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
     <?php if ($showNav): ?>
     <nav class="hd-nav border-t border-white/10 bg-[#142e1c]" data-purpose="main-navigation">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <ul class="hd-nav-inner flex items-center justify-start lg:justify-center space-x-6 sm:space-x-8 overflow-x-auto lg:overflow-x-visible py-2.5 text-sm font-medium text-stone-200 scrollbar-none whitespace-nowrap">
+            <ul class="hd-nav-inner flex items-center justify-start lg:justify-center space-x-6 sm:space-x-8 overflow-x-auto lg:overflow-x-visible py-1.5 lg:py-2.5 text-sm font-medium text-stone-200 scrollbar-none whitespace-nowrap">
                 <li><a class="hd-nav-link <?= $pathIsHome ? 'hd-nav-active text-amber-400 font-semibold border-b-2 border-amber-400 pb-1' : 'hover:text-amber-400' ?>" href="<?= e(locale_url('/')) ?>"><?= e(trans('nav_home')) ?></a></li>
                 <!-- On a touch device :hover does not exist, so the dropdown
                      is opened by tapping. On a hover-capable device the
