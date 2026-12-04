@@ -409,7 +409,7 @@ return [
     'admin_total_customers' => 'Customers',
     'admin_recent_orders' => 'Recent Orders',
     'admin_add_product'  => 'Add Product',
-    'admin_wm_title'     => 'Product photo watermark',
+    'admin_wm_title'     => 'Photo watermark (products & categories)',
     'admin_wm_pending'   => '%s of %s photos have no watermark yet',
     'admin_wm_done'      => 'All %s photos are watermarked',
     'admin_wm_button'    => 'Watermark all photos',

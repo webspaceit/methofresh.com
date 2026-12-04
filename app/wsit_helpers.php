@@ -318,7 +318,9 @@ function image_watermark_lazy(string $relPath): void
     }
     $tried[$relPath] = true;
 
-    if (!in_array($relPath, product_image_paths(), true)) {
+    // Category images are stamped too: the dashboard shows them at 80px and the
+    // storefront at ~400px, and a copied category photo is just as exposed.
+    if (!in_array($relPath, watermarkable_image_paths(), true)) {
         return;
     }
 
@@ -326,14 +328,55 @@ function image_watermark_lazy(string $relPath): void
     image_watermark_apply($relPath);
 }
 
+/** Relative paths of category images that can be stamped (SVG and GIF are skipped). */
+function category_image_paths(): array
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+
+    $db = wsit_App::get('db');
+    if ($db === null) {
+        return [];
+    }
+
+    $out = [];
+    try {
+        $rows = $db->fetchAll('SELECT `image` FROM ' . table('categories') . " WHERE `image` IS NOT NULL AND `image` <> ''");
+    } catch (\Throwable $e) {
+        return $cache = [];
+    }
+    foreach ($rows as $row) {
+        $path = trim((string)($row['image'] ?? ''));
+        if ($path === '' || preg_match('#^[a-z][a-z0-9+.-]*://#i', $path)) {
+            continue;
+        }
+        $rel = str_starts_with($path, 'assets/') ? $path : 'assets/img/' . basename($path);
+        if (!in_array(strtolower(pathinfo($rel, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            continue;
+        }
+        $out[strtolower($rel)] = $rel;
+    }
+
+    $cache = array_values($out);
+    return $cache;
+}
+
+/** Every photo the watermarker may stamp: product photos plus category images. */
+function watermarkable_image_paths(): array
+{
+    return array_values(array_unique(array_merge(product_image_paths(), category_image_paths())));
+}
+
 /**
- * Product photos that still need a stamped copy ($limit = 0 → all of them).
+ * Photos that still need a stamped copy ($limit = 0 → all of them).
  * Used by the dashboard batch button and by bin/watermark-images.php.
  */
 function image_watermark_pending(int $limit = 0): array
 {
     $pending = [];
-    foreach (product_image_paths() as $rel) {
+    foreach (watermarkable_image_paths() as $rel) {
         $src = public_path($rel);
         if (!is_file($src)) {
             continue;

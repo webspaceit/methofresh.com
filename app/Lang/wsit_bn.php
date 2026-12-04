@@ -412,7 +412,7 @@ return [
     'admin_total_customers' => 'গ্রাহক',
     'admin_recent_orders' => 'সাম্প্রতিক অর্ডার',
     'admin_add_product'  => 'পণ্য যোগ করুন',
-    'admin_wm_title'     => 'প্রোডাক্ট ছবির ওয়াটারমার্ক',
+    'admin_wm_title'     => 'ছবির ওয়াটারমার্ক (প্রোডাক্ট ও ক্যাটাগরি)',
     'admin_wm_pending'   => '%s / %s ছবিতে এখনো ওয়াটারমার্ক বসানো হয়নি',
     'admin_wm_done'      => 'সব %sটি ছবিতে ওয়াটারমার্ক বসানো আছে',
     'admin_wm_button'    => 'সব ছবিতে ওয়াটারমার্ক বসান',

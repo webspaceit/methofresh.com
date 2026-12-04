@@ -61,21 +61,8 @@ function watermark_collect_paths(bool $all): array
         return $out;
     }
 
-    $db   = wsit_App::get('db');
-    $rows = $db->fetchAll('SELECT `image` FROM ' . table('products') . " WHERE `image` IS NOT NULL AND `image` <> ''");
-    $out  = [];
-    foreach ($rows as $row) {
-        $path = trim((string)($row['image'] ?? ''));
-        if ($path === '' || preg_match('#^[a-z][a-z0-9+.-]*://#i', $path)) {
-            continue;
-        }
-        $rel = str_starts_with($path, 'assets/') ? $path : 'assets/img/' . basename($path);
-        // SVG placeholders and GIFs cannot be stamped — leave them out of the run.
-        if (in_array(strtolower(pathinfo($rel, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)) {
-            $out[] = $rel;
-        }
-    }
-    return array_values(array_unique($out));
+    // Products and categories: both carry photos on the storefront.
+    return watermarkable_image_paths();
 }
 
 $paths = $explicit !== [] ? $explicit : watermark_collect_paths($all);
