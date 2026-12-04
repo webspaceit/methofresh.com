@@ -188,9 +188,9 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
                        class="px-2 py-1 rounded-md transition font-bengali <?= $locale === 'bn' ? 'bg-amber-500 text-stone-900' : 'hd-icon text-stone-300 hover:text-white' ?>">বাংলা</a>
                 </div>
 
-                <!-- Account -->
-                <?php if ($currentUser): ?>
-                <div x-data="{ openAccount: false }" class="relative hidden sm:block">
+                 <!-- Account -->
+                 <?php if ($currentUser): ?>
+                 <div x-data="{ openAccount: false }" class="relative">
                     <button @click="openAccount = !openAccount" @click.outside="openAccount = false"
                             class="hd-icon flex flex-col items-center text-stone-300 hover:text-white transition">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
