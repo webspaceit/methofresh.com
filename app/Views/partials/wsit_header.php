@@ -76,8 +76,8 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
 <!-- BEGIN: AnnouncementBar -->
 <?php if ($showAnn): ?>
 <div class="hd-ann bg-brand-800 text-white text-xs sm:text-sm py-2 px-4" data-purpose="announcement-bar">
-    <div class="max-w-7xl mx-auto flex flex-col gap-2">
-        <div class="w-full flex justify-center md:justify-start h-6 overflow-hidden"
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
+        <div class="w-full md:w-auto md:flex-1 md:pr-6 min-w-0 h-6 overflow-hidden"
              x-data="{ i: 0, n: <?= count($annSlides) ?>, t: null }"
              x-init="n > 1 && (t = setInterval(() => i = (i + 1) % n, 4500))"
              @mouseenter="if (t) { clearInterval(t); t = null; }"
@@ -95,13 +95,13 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
                 <?php endforeach; ?>
             </div>
         </div>
-        <div class="flex flex-col md:flex-row items-center justify-center md:justify-end gap-2 md:gap-6 text-xs text-stone-300">
+        <div class="flex items-center space-x-6 text-xs text-stone-300 shrink-0">
             <span class="flex items-center gap-1">
                 <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
                 <?= e(trans('ann_help')) ?>: <?= e($headerPhone) ?>
             </span>
-            <span class="hidden md:inline">|</span>
-            <span class="hidden md:inline"><?= e(trans('ann_cod')) ?></span>
+            <span class="hidden sm:inline">|</span>
+            <span class="hidden sm:inline"><?= e(trans('ann_cod')) ?></span>
         </div>
     </div>
 </div>
@@ -179,14 +179,6 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
 
             <!-- Action Items -->
             <div class="flex items-center space-x-2 sm:space-x-4">
- 
-                <!-- Mobile Language & Phone (visible on mobile, hidden on sm+) -->
-                <div class="flex lg:hidden items-center space-x-2 text-xs text-stone-300 border-r border-white/15 pr-2">
-                    <span class="flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-                        <?= e($headerPhone) ?>
-                    </span>
-                </div>
 
                 <!-- Language switcher -->
                 <div class="flex items-center rounded-lg border border-white/25 p-0.5 text-xs font-semibold" x-data>
