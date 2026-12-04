@@ -213,6 +213,8 @@ class wsit_AdminCategoryController extends wsit_Controller
         if (!move_uploaded_file($file['tmp_name'], $target)) {
             return null;
         }
+        // Apply watermark immediately, same as product uploads.
+        image_watermark_apply('assets/img/' . $name);
         return 'assets/img/' . $name;
     }
 }
