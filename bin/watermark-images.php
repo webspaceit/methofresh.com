@@ -50,7 +50,7 @@ function watermark_collect_paths(bool $all): array
                 continue;
             }
             $rel = str_replace('\\', '/', substr($file->getPathname(), strlen(public_path(''))));
-            if (str_contains($rel, '/wm/') || str_contains($rel, 'payment-methods/')) {
+            if (str_contains($rel, '/wm/') || str_contains($rel, 'payment-methods/') || str_contains($rel, 'brand/')) {
                 continue;
             }
             if (in_array(strtolower($file->getExtension()), ['jpg', 'jpeg', 'png', 'webp'], true)) {

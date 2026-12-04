@@ -213,8 +213,10 @@ function image_url(?string $path, string $fallbackText = '', int $size = 400): s
  * Product-photo watermarking.
  *
  * Uploaded product photos are a shop's most copied asset, so every product
- * image gets a semi-transparent copy of the site logo in the bottom-right
- * corner. The original file is never modified: the stamped copy is written to
+ * image gets a semi-transparent copy of the brand mark in the middle of the
+ * photo. The artwork is assets/img/brand/watermark-logo.png (see
+ * image_watermark_logo_file()); swapping that one file re-brands every future
+ * stamp. The original file is never modified: the stamped copy is written to
  * a sibling `wm/` folder (`assets/img/wm/prod_123.jpg`) and image_url() serves
  * that copy whenever it exists. That keeps the pipeline re-runnable (`--force`),
  * lets the watermark change later without touching originals, and means a
@@ -223,14 +225,38 @@ function image_url(?string $path, string $fallbackText = '', int $size = 400): s
  * CLI: php bin/watermark-images.php [--all] [--force] [--dry-run]
  */
 
-/** Absolute path of the logo used for stamping ('' logo setting = none). */
+/**
+ * Absolute path of the artwork used for stamping (null = no watermark).
+ *
+ * Resolution order: explicit `watermark_image` setting → the artwork bundled at
+ * assets/img/brand/watermark-logo.png → the site logo → the newest uploaded
+ * *logo* file. The bundled mark wins over site_logo on purpose: the header logo
+ * and the photo stamp can be changed independently.
+ */
 function image_watermark_logo_file(): ?string
 {
-    $setting = trim((string)site_setting('site_logo', ''));
+    $setting = trim((string)site_setting('watermark_image', ''));
     if ($setting !== '') {
         $abs = str_starts_with($setting, 'assets/')
             ? public_path($setting)
             : public_path('assets/img/' . basename($setting));
+        if (is_file($abs)) {
+            return $abs;
+        }
+    }
+
+    foreach (['png', 'webp', 'jpg', 'jpeg'] as $ext) {
+        $abs = public_path('assets/img/brand/watermark-logo.' . $ext);
+        if (is_file($abs)) {
+            return $abs;
+        }
+    }
+
+    $logo = trim((string)site_setting('site_logo', ''));
+    if ($logo !== '') {
+        $abs = str_starts_with($logo, 'assets/')
+            ? public_path($logo)
+            : public_path('assets/img/' . basename($logo));
         if (is_file($abs)) {
             return $abs;
         }
@@ -336,7 +362,7 @@ function image_watermark_pending(int $limit = 0): array
  */
 function image_watermark_style_version(): int
 {
-    return 3;
+    return 4;
 }
 
 /** Where the stamped copy of a relative image path lives ('assets/img/x.jpg' → 'assets/img/wm/v3/x.jpg'). */
@@ -426,7 +452,11 @@ function image_watermark_apply(string $relPath, bool $force = false): bool
         'webp'        => @imagecreatefromwebp($srcAbs),
         default       => null,
     };
-    $logo = @imagecreatefrompng($logoAbs);
+    $logo = match (strtolower(pathinfo($logoAbs, PATHINFO_EXTENSION))) {
+        'jpg', 'jpeg' => @imagecreatefromjpeg($logoAbs),
+        'webp'        => @imagecreatefromwebp($logoAbs),
+        default       => @imagecreatefrompng($logoAbs),
+    };
     if (!$src instanceof \GdImage || !$logo instanceof \GdImage) {
         return false;
     }
