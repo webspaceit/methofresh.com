@@ -22,7 +22,8 @@ $ftNum = static function (string $val, int $min, int $max, int $fallback): int {
 };
 
 // --- Content -------------------------------------------------------------
-$footerPages   = \App\Models\wsit_Page::activeMenu();
+// Only pages ticked "Show in bottom bar" in Dashboard → Pages.
+$footerPages   = \App\Models\wsit_Page::footerBarPages();
 $brandName     = site_setting('footer_brand_' . $locale) ?: trans('site_name');
 $footerAbout   = site_setting('footer_about_' . $locale) ?: site_setting('footer_about_en');
 $footerEmail   = site_setting('footer_email', 'support@methofresh.com');

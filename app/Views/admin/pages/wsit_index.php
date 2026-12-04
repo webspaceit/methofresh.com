@@ -17,6 +17,7 @@
                 <th class="px-4 py-3 font-semibold"><?= e(trans('admin_title')) ?></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('admin_slug')) ?></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('admin_menu')) ?></th>
+                <th class="px-4 py-3 font-semibold"><?= e(trans('admin_page_bottom_bar_short')) ?></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('admin_active')) ?></th>
                 <th class="px-4 py-3 font-semibold text-right"><?= e(trans('action')) ?></th>
             </tr>
@@ -36,6 +37,12 @@
                 </td>
                 <td class="px-4 py-3 text-stone-600 font-mono text-xs"><?= e($page['slug']) ?></td>
                 <td class="px-4 py-3"><span class="inline-block rounded-full bg-stone-100 text-stone-700 px-2.5 py-1 text-[11px] font-bold"><?= e(format_number((int)$page['menu_order'])) ?></span></td>
+                <td class="px-4 py-3">
+                    <?php $inBar = (int)($page['show_in_footer_bar'] ?? 1) === 1; ?>
+                    <span class="inline-block rounded-full px-2.5 py-1 text-[11px] font-bold <?= $inBar ? 'bg-brand-50 text-brand-700' : 'bg-stone-100 text-stone-400' ?>">
+                        <?= $inBar ? e(trans('admin_yes')) : e(trans('admin_no')) ?>
+                    </span>
+                </td>
                 <td class="px-4 py-3">
                     <form method="post" action="<?= e(locale_url('/mf-dashboard/pages/' . $page['id'] . '/toggle')) ?>">
                         <?= csrf_field() ?>

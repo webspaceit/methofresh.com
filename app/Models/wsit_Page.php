@@ -98,4 +98,42 @@ class wsit_Page extends wsit_Model
             return [];
         }
     }
+
+    /**
+     * Whether the pages table already has the show_in_footer_bar column.
+     *
+     * Lets the dashboard keep saving pages on a database where
+     * 2026-12-04_page_footer_bar.sql has not been run yet, instead of failing
+     * with "Unknown column". Result is cached per request.
+     */
+    public function hasFooterBarColumn(): bool
+    {
+        static $has = null;
+        if ($has !== null) {
+            return $has;
+        }
+        $has = false;
+        try {
+            $has = $this->fetch("SHOW COLUMNS FROM {$this->table} LIKE 'show_in_footer_bar'") !== null;
+        } catch (\Throwable $e) {
+            $has = false;
+        }
+        return $has;
+    }
+
+    /**
+     * Active pages that the admin ticked for the bottom (copyright) bar.
+     *
+     * A page row always carries the flag once the 2026-12-04 migration ran;
+     * rows without the key (migration not applied yet) are treated as visible
+     * so the bar never loses its links because of a missing column.
+     */
+    public static function footerBarPages(): array
+    {
+        $pages = self::activeMenu();
+        return array_values(array_filter($pages, static function (array $page): bool {
+            return !array_key_exists('show_in_footer_bar', $page)
+                || (int) $page['show_in_footer_bar'] === 1;
+        }));
+    }
 }

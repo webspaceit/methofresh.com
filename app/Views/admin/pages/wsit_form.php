@@ -76,6 +76,11 @@ $formAction = $isEdit
                 <input type="checkbox" name="active" value="1" class="accent-brand-600" <?= $isEdit && (int)$p['active'] === 0 ? '' : 'checked' ?>>
                 <?= e(trans('admin_active')) ?>
             </label>
+            <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                <input type="checkbox" name="show_in_footer_bar" value="1" class="accent-brand-600"
+                       <?= !$isEdit || (int)($p['show_in_footer_bar'] ?? 1) === 1 ? 'checked' : '' ?>>
+                <?= e(trans('admin_page_bottom_bar')) ?>
+            </label>
             <div class="flex items-center gap-3">
                 <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_page_image')) ?></label>
                 <input type="file" name="image" accept="image/*" class="text-xs">
@@ -84,6 +89,7 @@ $formAction = $isEdit
                 <?php endif; ?>
             </div>
         </div>
+        <p class="text-xs text-stone-400 -mt-2"><?= e(trans('admin_page_bottom_bar_hint')) ?></p>
         <p class="text-xs text-stone-400 -mt-2"><?= e(trans('admin_page_image_hint')) ?></p>
 
         <div class="flex gap-3 pt-2">

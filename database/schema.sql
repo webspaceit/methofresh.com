@@ -226,6 +226,8 @@ CREATE TABLE IF NOT EXISTS wsit_pages (
     image          VARCHAR(255) DEFAULT NULL,
     menu_order     INT NOT NULL DEFAULT 0,
     active         TINYINT(1) NOT NULL DEFAULT 1,
+    -- 1 = also linked in the bottom (copyright) bar beside About Us / Contact Us
+    show_in_footer_bar TINYINT(1) NOT NULL DEFAULT 1,
     created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_pages_active (active, menu_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

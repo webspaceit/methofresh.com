@@ -735,6 +735,9 @@ return [
     'admin_menu_order'      => 'Menu order',
     'admin_menu_order_hint' => '(1 = first in the header menu)',
     'admin_page_image'      => 'Banner image',
+    'admin_page_bottom_bar' => 'Show in bottom bar (copyright section)',
+    'admin_page_bottom_bar_short' => 'Bottom bar',
+    'admin_page_bottom_bar_hint' => 'Ticked: this page is linked beside About Us / Contact Us in the bottom bar of every storefront page. Unticked: the page still works at its own URL but is left out of that bar. Position follows the menu order above.',
     'admin_page_image_hint' => 'Optional. Shown as a faded banner behind the page heading. Leave blank for a plain green banner.',
     'admin_view'            => 'View',
 

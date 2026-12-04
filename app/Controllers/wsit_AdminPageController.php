@@ -114,7 +114,7 @@ class wsit_AdminPageController extends wsit_Controller
     private function collectData(wsit_Request $request): array
     {
         $active = $request->input('active');
-        return [
+        $data = [
             'slug'       => slugify($request->input('slug', $request->input('title_en'))),
             'title_en'   => $request->input('title_en'),
             'title_bn'   => $request->input('title_bn', $request->input('title_en')),
@@ -122,7 +122,17 @@ class wsit_AdminPageController extends wsit_Controller
             'content_bn' => $request->input('content_bn'),
             'menu_order' => max(0, (int)$request->input('menu_order', 0)),
             'active'     => $active === '1' ? 1 : 0,
+            // Unchecked boxes are absent from the request.
+            'show_in_footer_bar' => $request->input('show_in_footer_bar') === '1' ? 1 : 0,
         ];
+
+        // Skip the column when the migration has not run yet, so saving a page
+        // never fails with "Unknown column 'show_in_footer_bar'".
+        if (!$this->pageModel->hasFooterBarColumn()) {
+            unset($data['show_in_footer_bar']);
+        }
+
+        return $data;
     }
 
     private function uniqueSlug(string $slug, int|null $ignoreId = null): string
