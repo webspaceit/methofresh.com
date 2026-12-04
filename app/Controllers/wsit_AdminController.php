@@ -1292,9 +1292,21 @@ class wsit_AdminController extends wsit_Controller
             'footer_delivery_text_en', 'footer_delivery_text_bn',
             'footer_payments_label_en', 'footer_payments_label_bn',
             'footer_payments_text_en', 'footer_payments_text_bn',
+            'footer_app_title_en', 'footer_app_title_bn',
+            'footer_app_desc_en', 'footer_app_desc_bn',
         ];
         foreach ($keys as $key) {
             $this->settingModel->set($key, trim((string)$request->input($key, '')));
+        }
+
+        // Mobile app store listings — only http(s) URLs are stored, so a
+        // pasted "javascript:" value can never reach the storefront link.
+        foreach (['footer_app_play_url', 'footer_app_ios_url'] as $key) {
+            $url = trim((string)$request->input($key, ''));
+            if ($url !== '' && !preg_match('#^https?://#i', $url)) {
+                $url = '';
+            }
+            $this->settingModel->set($key, $url);
         }
 
         // Appearance — colours accept only a hex value; sizes are clamped.
@@ -1325,7 +1337,7 @@ class wsit_AdminController extends wsit_Controller
         foreach ([
             'footer_show_brand', 'footer_show_links', 'footer_show_contact',
             'footer_show_delivery', 'footer_show_lang', 'footer_show_social', 'footer_show_payments',
-            'footer_show_pages_bar', 'footer_show_brand_name',
+            'footer_show_app', 'footer_show_pages_bar', 'footer_show_brand_name',
         ] as $key) {
             $this->settingModel->set($key, $request->input($key) ? '1' : '0');
         }

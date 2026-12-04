@@ -775,7 +775,7 @@ function footer_quick_links(): array
  */
 function footer_block_keys(): array
 {
-    return ['brand', 'links', 'contact', 'social', 'delivery', 'lang', 'payments'];
+    return ['brand', 'app', 'links', 'contact', 'social', 'delivery', 'lang', 'payments'];
 }
 
 /**
@@ -786,7 +786,7 @@ function footer_block_keys(): array
 function footer_column_layout(): array
 {
     $known = footer_block_keys();
-    $default = [['brand'], ['links'], ['contact', 'social'], ['delivery'], ['payments']];
+    $default = [['brand', 'app'], ['links'], ['contact', 'social'], ['delivery'], ['payments']];
     
     $db = wsit_App::get('db');
     if ($db !== null) {
@@ -812,15 +812,33 @@ function footer_column_layout(): array
                             $layout[] = $validColumn;
                         }
                     }
-                    // Add any missing blocks to the last column
+                    // Add any missing blocks to the last column. The app block
+                    // is the exception: it belongs right under the brand blurb,
+                    // so layouts saved before it existed do not push it to the
+                    // very bottom of the footer.
                     foreach ($known as $key) {
-                        if (!in_array($key, $usedKeys, true)) {
-                            if (empty($layout)) {
-                                $layout[] = [$key];
-                            } else {
-                                $layout[count($layout) - 1][] = $key;
+                        if (in_array($key, $usedKeys, true)) {
+                            continue;
+                        }
+                        if (empty($layout)) {
+                            $layout[] = [$key];
+                            continue;
+                        }
+                        if ($key === 'app') {
+                            $placed = false;
+                            foreach ($layout as $columnIndex => $column) {
+                                $brandIndex = array_search('brand', $column, true);
+                                if ($brandIndex !== false) {
+                                    array_splice($layout[$columnIndex], $brandIndex + 1, 0, [$key]);
+                                    $placed = true;
+                                    break;
+                                }
+                            }
+                            if ($placed) {
+                                continue;
                             }
                         }
+                        $layout[count($layout) - 1][] = $key;
                     }
                     if (!empty($layout)) {
                         return $layout;

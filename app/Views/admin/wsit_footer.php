@@ -24,6 +24,12 @@ $footer = [
     'payments_label_bn'   => site_setting('footer_payments_label_bn'),
     'payments_text_en'    => site_setting('footer_payments_text_en'),
     'payments_text_bn'    => site_setting('footer_payments_text_bn'),
+    'app_title_en'        => site_setting('footer_app_title_en'),
+    'app_title_bn'        => site_setting('footer_app_title_bn'),
+    'app_desc_en'         => site_setting('footer_app_desc_en'),
+    'app_desc_bn'         => site_setting('footer_app_desc_bn'),
+    'app_play_url'        => site_setting('footer_app_play_url'),
+    'app_ios_url'         => site_setting('footer_app_ios_url'),
 ];
 
 // Colour fields: only a 6-digit hex can be shown in <input type="color">.
@@ -56,6 +62,7 @@ $toggles = [
     'footer_show_lang'       => site_setting('footer_show_lang', '1'),
     'footer_show_social'     => site_setting('footer_show_social', '1'),
     'footer_show_payments'   => site_setting('footer_show_payments', '1'),
+    'footer_show_app'        => site_setting('footer_show_app', '1'),
     'footer_show_pages_bar'  => site_setting('footer_show_pages_bar', '1'),
     'footer_show_brand_name' => site_setting('footer_show_brand_name', site_logo_url() !== '' ? '0' : '1'),
 ];
@@ -239,6 +246,44 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
                         <?php $source = '[name=footer_payments_text_en]'; $target = '[name=footer_payments_text_bn]'; include views_path('admin/partials/wsit_translate_btn.php'); ?>
                     </div>
                     <input type="text" name="footer_payments_text_bn" value="<?= e($footer['payments_text_bn']) ?>" class="<?= $inputCls ?> mt-1">
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ Mobile app ============ -->
+        <section class="pt-2 border-t border-stone-100">
+            <h2 class="text-sm font-bold text-stone-800 mb-1 mt-4"><?= e(trans('admin_footer_app_section')) ?></h2>
+            <p class="text-xs text-stone-400 mb-3"><?= e(trans('admin_footer_app_hint')) ?></p>
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_footer_app_title')) ?> (EN)</label>
+                    <input type="text" name="footer_app_title_en" value="<?= e($footer['app_title_en']) ?>" placeholder="<?= e(trans('footer_app_title')) ?>" class="<?= $inputCls ?> mt-1">
+                </div>
+                <div>
+                    <div class="flex items-center">
+                        <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_footer_app_title')) ?> (BN)</label>
+                        <?php $source = '[name=footer_app_title_en]'; $target = '[name=footer_app_title_bn]'; include views_path('admin/partials/wsit_translate_btn.php'); ?>
+                    </div>
+                    <input type="text" name="footer_app_title_bn" value="<?= e($footer['app_title_bn']) ?>" class="<?= $inputCls ?> mt-1">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_footer_app_desc')) ?> (EN)</label>
+                    <textarea name="footer_app_desc_en" rows="3" class="<?= $inputCls ?> mt-1"><?= e($footer['app_desc_en']) ?></textarea>
+                </div>
+                <div>
+                    <div class="flex items-center">
+                        <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_footer_app_desc')) ?> (BN)</label>
+                        <?php $source = '[name=footer_app_desc_en]'; $target = '[name=footer_app_desc_bn]'; include views_path('admin/partials/wsit_translate_btn.php'); ?>
+                    </div>
+                    <textarea name="footer_app_desc_bn" rows="3" class="<?= $inputCls ?> mt-1"><?= e($footer['app_desc_bn']) ?></textarea>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_footer_app_play_url')) ?></label>
+                    <input type="url" name="footer_app_play_url" value="<?= e($footer['app_play_url']) ?>" placeholder="https://play.google.com/store/apps/details?id=..." class="<?= $inputCls ?> mt-1">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_footer_app_ios_url')) ?></label>
+                    <input type="url" name="footer_app_ios_url" value="<?= e($footer['app_ios_url']) ?>" placeholder="https://apps.apple.com/app/id..." class="<?= $inputCls ?> mt-1">
                 </div>
             </div>
         </section>
@@ -430,6 +475,7 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
                     'footer_show_lang'      => 'admin_footer_show_lang',
                     'footer_show_social'    => 'admin_footer_show_social',
                     'footer_show_payments'  => 'admin_footer_show_payments',
+                    'footer_show_app'       => 'admin_footer_show_app',
                     'footer_show_pages_bar' => 'admin_footer_show_pages_bar',
                     'footer_show_brand_name' => 'admin_footer_show_brand_name',
                 ];

@@ -41,6 +41,21 @@ $paymentsText  = site_setting('footer_payments_text_' . $locale)  ?: trans('foot
 $customTitle   = site_setting('footer_custom_title_' . $locale)   ?: trans('footer_custom_title');
 $customDesc    = site_setting('footer_custom_desc_' . $locale)    ?: trans('footer_custom_desc');
 
+// --- Mobile app (installable PWA) ----------------------------------------
+// Optional store listings: when the shop is later published to Google Play /
+// the App Store the admin can paste the URLs in Dashboard → Footer and the
+// buttons become plain download links. Until then the buttons trigger the
+// browser's own install prompt (Chrome/Edge/Android) and fall back to
+// step-by-step instructions (iOS Safari, in-app browsers).
+$appTitle    = site_setting('footer_app_title_' . $locale) ?: trans('footer_app_title');
+$appDesc     = site_setting('footer_app_desc_' . $locale)  ?: trans('footer_app_desc');
+$storeUrl    = static function (string $url): string {
+    $url = trim($url);
+    return preg_match('#^https?://#i', $url) ? $url : '';
+};
+$appPlayUrl  = $storeUrl(site_setting('footer_app_play_url'));
+$appIosUrl   = $storeUrl(site_setting('footer_app_ios_url'));
+
 $copyright = site_setting('copyright_' . $locale) ?: site_setting('copyright_en');
 // {year} is the documented token; {বছর} is accepted too because the built-in
 // translator may have localised the token before this guard existed.
@@ -62,6 +77,7 @@ $showLang      = site_setting('footer_show_lang', '1') !== '0';
 $showSocial    = site_setting('footer_show_social', '1') !== '0';
 $showPayments  = site_setting('footer_show_payments', '1') !== '0';
 $showPagesBar  = site_setting('footer_show_pages_bar', '1') !== '0';
+$showApp       = site_setting('footer_show_app', '1') !== '0';
 
 $path = current_page_path();
 
@@ -150,6 +166,65 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
         .site-footer .ft-pay-icon { position: relative; display: flex; align-items: center; justify-content: center; min-height: 4.5rem; padding: 0.35rem; border-radius: 8px; border: 1px solid var(--ft-border); background: rgba(255,255,255,0.05); text-align: center; }
         .site-footer .ft-pay-icon img { width: 32px; height: 32px; object-fit: contain; }
         .site-footer .ft-pay-icon:hover { border-color: var(--ft-hover); }
+        /* Mobile app download buttons */
+        .site-footer .ft-app-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .site-footer .ft-app-btn {
+            display: inline-flex; align-items: center; gap: .6rem;
+            padding: .5rem .85rem; border-radius: .7rem;
+            border: 1px solid var(--ft-border); background: rgba(255, 255, 255, .06);
+            color: var(--ft-heading); text-align: left; line-height: 1.15;
+            font: inherit; cursor: pointer; text-decoration: none;
+            transition: background .2s ease, border-color .2s ease, transform .2s ease;
+        }
+        .site-footer .ft-app-btn:hover,
+        .site-footer .ft-app-btn:focus-visible {
+            background: rgba(255, 255, 255, .13);
+            border-color: var(--ft-hover);
+            color: var(--ft-heading);
+            transform: translateY(-1px);
+        }
+        .site-footer .ft-app-btn[hidden] { display: none !important; }
+        .site-footer .ft-app-btn svg { width: 1.3rem; height: 1.3rem; flex: none; }
+        .site-footer .ft-app-btn small { display: block; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .72; }
+        .site-footer .ft-app-btn strong { display: block; font-size: .8125rem; font-weight: 700; }
+        .site-footer .ft-app-hint { margin-top: .5rem; font-size: .7rem; line-height: 1.4; opacity: .68; max-width: 20rem; }
+        .site-footer .ft-app-installed { margin-top: .6rem; font-size: .75rem; opacity: .8; }
+        .site-footer .ft-app-installed[hidden] { display: none; }
+        /* Install instructions dialog (lives outside <footer>, so unscoped) */
+        .mf-app-modal {
+            position: fixed; inset: 0; z-index: 120; display: flex;
+            align-items: center; justify-content: center; padding: 1rem;
+            background: rgba(9, 20, 14, .62);
+        }
+        .mf-app-modal[hidden] { display: none !important; }
+        .mf-app-modal__card {
+            width: 100%; max-width: 24rem; max-height: 86vh; overflow-y: auto;
+            border-radius: 1rem; background: #ffffff; color: #1c1917;
+            padding: 1.25rem 1.25rem 1.35rem;
+            box-shadow: 0 26px 60px rgba(0, 0, 0, .38);
+        }
+        .mf-app-modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+        .mf-app-modal__title { margin: 0; font-size: 1.05rem; font-weight: 800; color: #142e1c; }
+        .mf-app-modal__close {
+            flex: none; width: 2rem; height: 2rem; border: 0; border-radius: .5rem;
+            background: #f5f5f4; color: #57534e; font-size: 1.1rem; line-height: 1;
+            cursor: pointer;
+        }
+        .mf-app-modal__close:hover { background: #e7e5e4; color: #1c1917; }
+        .mf-app-modal__intro { margin: .5rem 0 .9rem; font-size: .8125rem; line-height: 1.55; color: #57534e; }
+        .mf-app-steps { display: none; }
+        .mf-app-steps ol { margin: 0; padding-left: 1.15rem; font-size: .8125rem; line-height: 1.6; color: #44403c; }
+        .mf-app-steps li + li { margin-top: .35rem; }
+        .mf-app-steps strong { color: #142e1c; }
+        .mf-app-modal[data-platform="android"] .mf-app-steps[data-for="android"],
+        .mf-app-modal[data-platform="ios"] .mf-app-steps[data-for="ios"],
+        .mf-app-modal[data-platform="desktop"] .mf-app-steps[data-for="desktop"],
+        .mf-app-modal[data-platform="webview"] .mf-app-steps[data-for="webview"],
+        .mf-app-modal:not([data-platform]) .mf-app-steps[data-for="any"] { display: block; }
+        .mf-app-modal__note {
+            margin: 1rem 0 0; padding-top: .8rem; border-top: 1px solid #e7e5e4;
+            font-size: .75rem; line-height: 1.5; color: #78716c;
+        }
         .site-footer .ft-pay-label { position: absolute; left: 2px; right: 2px; bottom: 4px; font-size: 11px; line-height: 1.2; color: var(--ft-text); opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         /* Phones: the column wrappers stop being boxes (display: contents) so
            every block can be placed on its own line or share one:
@@ -169,6 +244,7 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
             .site-footer .ft-block-payments { grid-column: 1 / -1; order: 6; text-align: center; }
             .site-footer .ft-block-payments .ft-pay-icons { max-width: 17rem; margin-left: auto; margin-right: auto; }
             .site-footer .ft-block-lang { order: 7; }
+            .site-footer .ft-block-app { grid-column: 1 / -1; order: 8; }
         }
     </style>
 
@@ -196,6 +272,45 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
                     <?php if ($footerAbout !== ''): ?>
                         <p class="ft-muted mt-3 leading-relaxed"><?= e($footerAbout) ?></p>
                     <?php endif; ?>
+                </div>
+
+                <?php elseif ($block === 'app' && $showApp): ?>
+                <!-- Mobile app download / install -->
+                <div class="ft-block ft-block-app mb-6 last:mb-0" data-purpose="footer-app">
+                    <?php if ($appTitle !== ''): ?>
+                        <h4 class="ft-heading mb-3"><?= e($appTitle) ?></h4>
+                    <?php endif; ?>
+                    <?php if ($appDesc !== ''): ?>
+                        <p class="ft-muted mb-3 leading-relaxed"><?= e($appDesc) ?></p>
+                    <?php endif; ?>
+                    <div class="ft-app-row">
+                        <?php if ($appPlayUrl !== ''): ?>
+                        <a class="ft-app-btn" href="<?= e($appPlayUrl) ?>" target="_blank" rel="noopener noreferrer">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.5 11.5 0 0 0-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+                            <span><small><?= e(trans('app_download_for')) ?></small><strong>Google Play</strong></span>
+                        </a>
+                        <?php else: ?>
+                        <button type="button" class="ft-app-btn" data-mf-app-install>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.5 11.5 0 0 0-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+                            <span><small><?= e(trans('app_download_for')) ?></small><strong><?= e(trans('app_android')) ?></strong></span>
+                        </button>
+                        <?php endif; ?>
+                        <?php if ($appIosUrl !== ''): ?>
+                        <a class="ft-app-btn" href="<?= e($appIosUrl) ?>" target="_blank" rel="noopener noreferrer">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 1.43c0 1.14-.42 2.2-1.26 3.06-.9.94-2.02 1.48-3.06 1.4-.03-.14-.05-.28-.05-.43 0-1.1.48-2.2 1.29-3.01.42-.42.96-.77 1.56-1.02.6-.25 1.16-.38 1.7-.4.02.14.02.27.02.4zM20.9 17.2c-.5 1.16-.74 1.68-1.38 2.7-.9 1.43-2.17 3.2-3.74 3.22-1.4.01-1.76-.92-3.66-.9-1.9.01-2.3.92-3.7.9-1.57-.02-2.77-1.62-3.67-3.04-2.5-3.97-2.77-8.63-1.22-11.1 1.1-1.76 2.84-2.79 4.47-2.79 1.66 0 2.7.92 4.07.92 1.33 0 2.14-.92 4.06-.92 1.45 0 2.98.79 4.08 2.16-3.59 1.98-3.02 7.13.69 8.85z"/></svg>
+                            <span><small><?= e(trans('app_download_for')) ?></small><strong>App Store</strong></span>
+                        </a>
+                        <?php else: ?>
+                        <button type="button" class="ft-app-btn" data-mf-app-install>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 1.43c0 1.14-.42 2.2-1.26 3.06-.9.94-2.02 1.48-3.06 1.4-.03-.14-.05-.28-.05-.43 0-1.1.48-2.2 1.29-3.01.42-.42.96-.77 1.56-1.02.6-.25 1.16-.38 1.7-.4.02.14.02.27.02.4zM20.9 17.2c-.5 1.16-.74 1.68-1.38 2.7-.9 1.43-2.17 3.2-3.74 3.22-1.4.01-1.76-.92-3.66-.9-1.9.01-2.3.92-3.7.9-1.57-.02-2.77-1.62-3.67-3.04-2.5-3.97-2.77-8.63-1.22-11.1 1.1-1.76 2.84-2.79 4.47-2.79 1.66 0 2.7.92 4.07.92 1.33 0 2.14-.92 4.06-.92 1.45 0 2.98.79 4.08 2.16-3.59 1.98-3.02 7.13.69 8.85z"/></svg>
+                            <span><small><?= e(trans('app_download_for')) ?></small><strong><?= e(trans('app_ios')) ?></strong></span>
+                        </button>
+                        <?php endif; ?>
+                    </div>
+                    <p class="ft-app-installed" data-mf-app-installed hidden>
+                        ✓ <?= e(trans('app_installed_note')) ?>
+                    </p>
+                    <p class="ft-app-hint"><?= e(trans('app_hint')) ?></p>
                 </div>
 
                 <?php elseif ($block === 'links' && $showLinks): ?>
@@ -342,6 +457,91 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
     </div>
 </footer>
 <!-- END: MainFooter -->
+
+<!-- Install instructions: opened by the footer app buttons whenever the
+     browser has no native install prompt (iOS, Firefox, in-app browsers). -->
+<div id="mf-app-help" class="mf-app-modal" role="dialog" aria-modal="true"
+     aria-labelledby="mf-app-help-title" hidden>
+    <div class="mf-app-modal__card">
+        <div class="mf-app-modal__head">
+            <h3 class="mf-app-modal__title" id="mf-app-help-title"><?= e(trans('app_help_title')) ?></h3>
+            <button type="button" class="mf-app-modal__close" data-mf-app-close
+                    aria-label="<?= e(trans('close')) ?>">&times;</button>
+        </div>
+        <p class="mf-app-modal__intro"><?= e(trans('app_help_intro')) ?></p>
+
+        <div class="mf-app-steps" data-for="android">
+            <ol>
+                <li><?= safe_inline_html(trans('app_help_android_1')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_android_2')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_android_3')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_android_4')) ?></li>
+            </ol>
+        </div>
+        <div class="mf-app-steps" data-for="ios">
+            <ol>
+                <li><?= safe_inline_html(trans('app_help_ios_1')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_ios_2')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_ios_3')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_ios_4')) ?></li>
+            </ol>
+        </div>
+        <div class="mf-app-steps" data-for="desktop">
+            <ol>
+                <li><?= safe_inline_html(trans('app_help_desktop_1')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_desktop_2')) ?></li>
+            </ol>
+        </div>
+        <div class="mf-app-steps" data-for="webview">
+            <ol>
+                <li><?= safe_inline_html(trans('app_help_webview_1')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_webview_2')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_webview_3')) ?></li>
+            </ol>
+        </div>
+        <div class="mf-app-steps" data-for="any">
+            <ol>
+                <li><?= safe_inline_html(trans('app_help_android_2')) ?></li>
+                <li><?= safe_inline_html(trans('app_help_android_3')) ?></li>
+            </ol>
+        </div>
+
+        <p class="mf-app-modal__note"><?= e(trans('app_help_note')) ?></p>
+    </div>
+</div>
+
+<script>
+/* Safety net for the app buttons: if assets/js/app.js is still a stale copy
+   (service-worker update in flight) window.MFPwa is missing, and the buttons
+   would otherwise do nothing. This keeps the instructions reachable. */
+document.addEventListener('click', function (event) {
+    if (window.MFPwa || !event.target || !event.target.closest) {
+        return;
+    }
+    var dialog = document.getElementById('mf-app-help');
+    if (!dialog) {
+        return;
+    }
+    if (event.target.closest('[data-mf-app-install]')) {
+        event.preventDefault();
+        var ua = navigator.userAgent || '';
+        var platform = (/iPhone|iPad|iPod/i.test(ua)
+            || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua))) ? 'ios'
+            : (/Android/i.test(ua) ? 'android' : 'desktop');
+        if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|; wv\)/i.test(ua)) {
+            platform = 'webview';
+        }
+        dialog.setAttribute('data-platform', platform);
+        dialog.hidden = false;
+        document.body.style.overflow = 'hidden';
+        return;
+    }
+    if (event.target.closest('[data-mf-app-close]') || event.target === dialog) {
+        dialog.hidden = true;
+        document.body.style.overflow = '';
+    }
+});
+</script>
 
 <!-- Floating back-to-top (inline SVG, no webfont) -->
 <button type="button"

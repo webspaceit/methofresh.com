@@ -314,6 +314,204 @@
     }
     window.liveSearch = liveSearch;
 
+    // -----------------------------------------------------------------------
+    // Mobile app (PWA) install controller
+    //
+    // Chrome/Edge/Android fire `beforeinstallprompt` only when the page is
+    // served over HTTPS with a service worker and an *installable* manifest
+    // (display: standalone). The event is held so the footer button can open
+    // the real install dialog later. Safari/iOS never fires it, so those
+    // visitors get the "Share → Add to Home Screen" instructions instead.
+    // -----------------------------------------------------------------------
+    var deferredPrompt = null;
+    var didInstall = false;
+
+    function isStandalone() {
+        try {
+            if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+                return true;
+            }
+            if (window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) {
+                return true;
+            }
+        } catch (e) { /* older browsers */ }
+        return window.navigator.standalone === true;
+    }
+
+    function appPlatform() {
+        var ua = navigator.userAgent || '';
+        if (/iPhone|iPad|iPod/i.test(ua)) {
+            return 'ios';
+        }
+        if (/Android/i.test(ua)) {
+            return 'android';
+        }
+        // iPadOS 13+ reports a desktop Safari user agent.
+        if (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua)) {
+            return 'ios';
+        }
+        return 'desktop';
+    }
+
+    function inAppBrowser() {
+        // Facebook, Instagram, Messenger, Line, WeChat and generic Android
+        // WebViews cannot install a PWA — the visitor has to reopen the shop
+        // in Chrome or Safari first.
+        return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|; wv\)|WebView/i.test(navigator.userAgent || '');
+    }
+
+    function emit(name) {
+        try {
+            document.dispatchEvent(new CustomEvent(name));
+        } catch (e) { /* very old browsers */ }
+    }
+
+    var MFPwa = {
+        platform: appPlatform,
+        inAppBrowser: inAppBrowser,
+        isStandalone: isStandalone,
+        isInstalled() {
+            return didInstall || isStandalone();
+        },
+        canPrompt() {
+            return !!deferredPrompt;
+        },
+        /**
+         * Resolves to 'installed' | 'dismissed' | 'manual'.
+         * 'manual' means no install dialog is available, so the caller should
+         * show the platform instructions.
+         */
+        install() {
+            if (this.isInstalled()) {
+                return Promise.resolve('installed');
+            }
+            if (!deferredPrompt) {
+                return Promise.resolve('manual');
+            }
+            var promptEvent = deferredPrompt;
+            deferredPrompt = null;
+            emit('mf:pwa-prompt-used');
+            try {
+                promptEvent.prompt();
+            } catch (e) {
+                return Promise.resolve('manual');
+            }
+            var choice = promptEvent.userChoice;
+            if (!choice || typeof choice.then !== 'function') {
+                return Promise.resolve('manual');
+            }
+            return choice.then(function (result) {
+                var accepted = result && result.outcome === 'accepted';
+                if (accepted) {
+                    didInstall = true;
+                    emit('mf:pwa-installed');
+                }
+                return accepted ? 'installed' : 'dismissed';
+            }).catch(function () {
+                return 'manual';
+            });
+        },
+        /** Open the "how to install" dialog rendered by the footer partial. */
+        openHelp() {
+            var dialog = document.getElementById('mf-app-help');
+            if (!dialog) {
+                return;
+            }
+            var platform = appPlatform();
+            dialog.setAttribute('data-platform', inAppBrowser() ? 'webview' : platform);
+            dialog.hidden = false;
+            dialog.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            var close = dialog.querySelector('[data-mf-app-close]');
+            if (close) {
+                close.focus();
+            }
+        },
+        closeHelp() {
+            var dialog = document.getElementById('mf-app-help');
+            if (!dialog) {
+                return;
+            }
+            dialog.hidden = true;
+            dialog.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+    };
+    window.MFPwa = MFPwa;
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        deferredPrompt = event;
+        emit('mf:pwa-ready');
+    });
+
+    window.addEventListener('appinstalled', function () {
+        didInstall = true;
+        deferredPrompt = null;
+        emit('mf:pwa-installed');
+    });
+
+    // Footer buttons: try the native install dialog, otherwise explain how.
+    document.addEventListener('click', function (event) {
+        var trigger = event.target && event.target.closest ? event.target.closest('[data-mf-app-install]') : null;
+        if (trigger) {
+            event.preventDefault();
+            MFPwa.install().then(function (result) {
+                if (result === 'manual') {
+                    MFPwa.openHelp();
+                }
+            });
+            return;
+        }
+        if (event.target && event.target.closest && event.target.closest('[data-mf-app-close]')) {
+            event.preventDefault();
+            MFPwa.closeHelp();
+            return;
+        }
+        var dialog = document.getElementById('mf-app-help');
+        if (dialog && !dialog.hidden && event.target === dialog) {
+            MFPwa.closeHelp();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') {
+            return;
+        }
+        var dialog = document.getElementById('mf-app-help');
+        if (dialog && !dialog.hidden) {
+            MFPwa.closeHelp();
+        }
+    });
+
+    function syncInstallUi() {
+        var installed = MFPwa.isInstalled();
+        var nodes = document.querySelectorAll('[data-mf-app-install]');
+        for (var i = 0; i < nodes.length; i++) {
+            var node = nodes[i];
+            var defaultLabel = node.getAttribute('data-mf-app-label') || '';
+            var readyLabel = node.getAttribute('data-mf-app-ready-label') || defaultLabel;
+            node.hidden = installed;
+            var label = node.querySelector('[data-mf-app-label-target]');
+            if (label) {
+                label.textContent = MFPwa.canPrompt() ? readyLabel : defaultLabel;
+            }
+        }
+        var installedNotes = document.querySelectorAll('[data-mf-app-installed]');
+        for (var j = 0; j < installedNotes.length; j++) {
+            installedNotes[j].hidden = !installed;
+        }
+    }
+
+    document.addEventListener('mf:pwa-ready', syncInstallUi);
+    document.addEventListener('mf:pwa-installed', syncInstallUi);
+    document.addEventListener('mf:pwa-prompt-used', syncInstallUi);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncInstallUi);
+    } else {
+        syncInstallUi();
+    }
+
     document.addEventListener('alpine:init', () => {
         if (window.Alpine) {
             Alpine.data('liveSearch', liveSearch);

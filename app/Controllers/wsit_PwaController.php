@@ -7,9 +7,9 @@ use App\Core\wsit_Controller;
 /**
  * Progressive Web App endpoints.
  *
- * These three responses (manifest, service worker and offline page) are what
- * keep the storefront a normal website on a phone: browsers use
- * the manifest for the icon, name and theme colour, iOS uses the
+ * These three responses (manifest, service worker and offline page) turn the
+ * storefront into an installable app on a phone: browsers use the manifest for
+ * the icon, name, theme colour and standalone display mode, iOS uses the
  * apple-touch-icon + apple-mobile-web-app meta tags, and the service worker
  * keeps already-visited pages and the CSS/JS bundle working offline.
  *
@@ -36,6 +36,8 @@ class wsit_PwaController extends wsit_Controller
 
         // A favicon uploaded from Settings → Branding is a better match for the
         // installed-app icon than the bundled artwork, so prefer it when set.
+        // Chrome's install criteria are met either way: the 192px and 512px
+        // PNGs below stay in the list as the declared-size fallbacks.
         $favicon = site_favicon_url();
         if ($favicon !== '') {
             array_unshift($icons, [
@@ -54,14 +56,22 @@ class wsit_PwaController extends wsit_Controller
             'short_name'       => mb_substr($name, 0, 12),
             'start_url'        => locale_url('/'),
             'scope'            => public_url('/'),
-            'display'          => 'browser',   // "browser" stops Chrome from offering "Install app"
-            'display_override' => [], // empty, so the manifest stays non-installable
+            // "standalone" is what makes the site installable: Chrome only
+            // shows its "Install app" prompt (and fires beforeinstallprompt)
+            // for a manifest whose display mode is standalone, minimal-ui or
+            // fullscreen. "browser" (the previous value) silently disabled
+            // every download/install path on Chrome. display_override is listed
+            // first because browsers honour it before `display`.
+            'display'          => 'standalone',
+            'display_override' => ['standalone', 'minimal-ui'],
             'orientation'      => 'portrait',
             'theme_color'      => $theme,
             'background_color' => '#ffffff',
             'lang'             => app_locale(),
             'dir'              => 'ltr',
             'categories'       => ['shopping', 'food'],
+            // The shop is a web app, not a wrapper around a store listing.
+            'prefer_related_applications' => false,
             'icons'            => $icons,
             'shortcuts'        => [
                 [
@@ -174,8 +184,15 @@ self.addEventListener('fetch', (event) => {
     // Static assets (CSS/JS/fonts/images): serve the cached copy instantly and
     // refresh it in the background.
     if (/\.(?:css|js|woff2?|ttf|png|jpe?g|webp|gif|svg|ico|avif)$/i.test(url.pathname)) {
+        // CSS/JS are requested with ?v=<mtime>, which is the only cache-buster
+        // after a deploy. Matching them with ignoreSearch would keep returning
+        // the previous bundle, so a freshly shipped app.js would never run.
+        const versioned = /\.(?:css|js)$/i.test(url.pathname);
+        const cachedMatch = versioned
+            ? caches.match(request)
+            : caches.match(request, { ignoreSearch: true });
         event.respondWith(
-            caches.match(request, { ignoreSearch: true }).then((cached) => {
+            cachedMatch.then((cached) => {
                 const network = fetch(request)
                     .then((response) => {
                         putInCache(request, response);
