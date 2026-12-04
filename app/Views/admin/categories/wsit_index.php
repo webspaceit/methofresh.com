@@ -26,7 +26,12 @@
             <?php foreach ($categories as $category): ?>
             <tr class="border-b border-stone-50 last:border-0 hover:bg-stone-50">
                 <td class="px-4 py-3">
+                    <?php if (!empty($category['image'])): ?>
+                    <img src="<?= e(image_url($category['image'], $category['name_en'], 80)) ?>" alt=""
+                         class="h-10 w-10 rounded-lg border border-stone-200 bg-stone-50 object-contain">
+                    <?php else: ?>
                     <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-lg">🥦</span>
+                    <?php endif; ?>
                 </td>
                 <td class="px-4 py-3">
                     <p class="font-semibold text-stone-800"><?= e($category['name_en']) ?></p>

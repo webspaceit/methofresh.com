@@ -51,6 +51,27 @@ $formAction = $isEdit
             </div>
         </div>
 
+        <div>
+            <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_cat_image')) ?></label>
+            <div class="mt-1 flex items-start gap-4">
+                <?php if (!empty($c['image'])): ?>
+                <img src="<?= e(image_url($c['image'], $c['name_en'] ?? '', 120)) ?>" alt=""
+                     class="h-20 w-20 shrink-0 rounded-xl border border-stone-200 bg-stone-50 object-contain p-1">
+                <?php endif; ?>
+                <div class="min-w-0 flex-1">
+                    <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"
+                           class="block w-full text-sm text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                    <p class="mt-1 text-xs text-stone-400"><?= e(trans('admin_cat_image_hint')) ?></p>
+                    <?php if (!empty($c['image'])): ?>
+                    <label class="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-red-600 cursor-pointer">
+                        <input type="checkbox" name="remove_image" value="1" class="accent-red-500">
+                        <?= e(trans('admin_cat_image_remove')) ?>
+                    </label>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+
         <div class="flex items-center gap-6 flex-wrap">
             <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
                 <input type="checkbox" name="active" value="1" class="accent-brand-600" <?= $isEdit && (int)$c['active'] === 0 ? '' : 'checked' ?>>

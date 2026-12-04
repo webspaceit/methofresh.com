@@ -111,6 +111,9 @@ class wsit_AdminCategoryController extends wsit_Controller
         $image = $this->handleUpload($request);
         if ($image !== null) {
             $data['image'] = $image;
+        } elseif ($request->input('remove_image') === '1') {
+            // Cleared on purpose: the card falls back to the category icon.
+            $data['image'] = null;
         }
         $this->categoryModel->update($id, $data);
         $this->flash('success', trans('admin_category_saved'));
@@ -194,7 +197,13 @@ class wsit_AdminCategoryController extends wsit_Controller
         }
 
         $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
-        $type = $file['type'] ?? '';
+        $tmpName = (string)($file['tmp_name'] ?? '');
+        if ($tmpName === '' || (int)($file['size'] ?? 0) > 4 * 1024 * 1024) {
+            return null;
+        }
+        // Sniff the bytes, never the client-supplied MIME type.
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $type  = $finfo->file($tmpName) ?: '';
         if (!isset($allowed[$type])) {
             return null;
         }
