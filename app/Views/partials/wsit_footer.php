@@ -545,7 +545,7 @@ document.addEventListener('click', function (event) {
 </script>
 
 <!-- Floating back-to-top (inline SVG, no webfont) -->
-<button type="button"
+<button type="button" id="mf-back-to-top"
         x-data="{ show: false }"
         x-init="show = window.scrollY > 400"
         @scroll.window="show = window.scrollY > 400"

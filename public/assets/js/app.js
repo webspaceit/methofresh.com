@@ -366,6 +366,36 @@
         } catch (e) { /* very old browsers */ }
     }
 
+    // -----------------------------------------------------------------------
+    // Bottom "Install the app" notification
+    //
+    // Same pattern as the native prompt: card above the bottom edge with the
+    // icon, one line of copy, Install and a close button. Shown a few seconds
+    // after the page settles, hidden for two weeks once dismissed, and never
+    // shown on checkout (it would sit on top of the place-order button).
+    // -----------------------------------------------------------------------
+    var BANNER_KEY = 'mf-app-banner-dismissed';
+    var BANNER_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+
+    function bannerAllowed() {
+        if (!document.getElementById('mf-app-banner')) {
+            return false;
+        }
+        if (isStandalone() || didInstall) {
+            return false;
+        }
+        if (/\/checkout(\/|$)/.test(window.location.pathname)) {
+            return false;
+        }
+        try {
+            var dismissedAt = parseInt(window.localStorage.getItem(BANNER_KEY) || '0', 10);
+            if (dismissedAt && (Date.now() - dismissedAt) < BANNER_SNOOZE_MS) {
+                return false;
+            }
+        } catch (e) { /* storage blocked — still allowed */ }
+        return true;
+    }
+
     var MFPwa = {
         platform: appPlatform,
         inAppBrowser: inAppBrowser,
@@ -411,8 +441,46 @@
                 return 'manual';
             });
         },
+        /** Bottom notification: show/hide without persisting a dismissal. */
+        showBanner() {
+            var banner = document.getElementById('mf-app-banner');
+            if (!banner || !bannerAllowed()) {
+                return;
+            }
+            banner.hidden = false;
+            // Next frame so the transition runs instead of snapping in.
+            window.requestAnimationFrame(function () {
+                banner.classList.add('is-visible');
+            });
+            document.body.classList.add('mf-app-banner-open');
+        },
+        hideBanner(persist) {
+            var banner = document.getElementById('mf-app-banner');
+            if (!banner) {
+                return;
+            }
+            banner.classList.remove('is-visible');
+            document.body.classList.remove('mf-app-banner-open');
+            window.setTimeout(function () {
+                if (!banner.classList.contains('is-visible')) {
+                    banner.hidden = true;
+                }
+            }, 320);
+            if (persist) {
+                try {
+                    window.localStorage.setItem(BANNER_KEY, String(Date.now()));
+                } catch (e) { /* storage blocked */ }
+            }
+        },
+        /** Close button: hide and stay quiet for BANNER_SNOOZE_MS. */
+        dismissBanner() {
+            this.hideBanner(true);
+        },
+
         /** Open the "how to install" dialog rendered by the footer partial. */
         openHelp() {
+            // The instruction dialog replaces the notification.
+            this.hideBanner(false);
             var dialog = document.getElementById('mf-app-help');
             if (!dialog) {
                 return;
@@ -463,6 +531,11 @@
             });
             return;
         }
+        if (event.target && event.target.closest && event.target.closest('[data-mf-app-banner-close]')) {
+            event.preventDefault();
+            MFPwa.dismissBanner();
+            return;
+        }
         if (event.target && event.target.closest && event.target.closest('[data-mf-app-close]')) {
             event.preventDefault();
             MFPwa.closeHelp();
@@ -501,15 +574,33 @@
         for (var j = 0; j < installedNotes.length; j++) {
             installedNotes[j].hidden = !installed;
         }
+        if (installed) {
+            MFPwa.hideBanner(true);
+        }
+    }
+
+    // Let the page settle, then raise the bottom notification.
+    function scheduleBanner() {
+        if (!bannerAllowed()) {
+            return;
+        }
+        window.setTimeout(function () {
+            MFPwa.showBanner();
+        }, 3000);
+    }
+
+    function bootInstallUi() {
+        syncInstallUi();
+        scheduleBanner();
     }
 
     document.addEventListener('mf:pwa-ready', syncInstallUi);
     document.addEventListener('mf:pwa-installed', syncInstallUi);
     document.addEventListener('mf:pwa-prompt-used', syncInstallUi);
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', syncInstallUi);
+        document.addEventListener('DOMContentLoaded', bootInstallUi);
     } else {
-        syncInstallUi();
+        bootInstallUi();
     }
 
     document.addEventListener('alpine:init', () => {
