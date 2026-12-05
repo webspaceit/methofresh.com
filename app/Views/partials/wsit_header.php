@@ -84,6 +84,12 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
         .site-header .hd-ann-slide { justify-content: center; }
         .site-header .hd-ann-msg { text-align: center; }
     }
+    /* Phones: pull the login/cart icons in from the right edge and space the
+       two of them apart so the icon labels do not crowd each other. */
+    @media (max-width: 767.98px) {
+        .site-header .hd-actions { padding-right: 14px; }
+        .site-header .hd-actions > * + * { margin-left: 14px !important; }
+    }
 </style>
 <!-- BEGIN: AnnouncementBar -->
 <?php if ($showAnn): ?>
@@ -197,7 +203,7 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
             </div>
 
             <!-- Action Items -->
-            <div class="flex items-center space-x-2 sm:space-x-4">
+            <div class="hd-actions flex items-center space-x-2 sm:space-x-4">
 
                 <!-- Language switcher (mobile copy lives in the phone row of the announcement bar) -->
                 <div class="hidden lg:flex items-center rounded-lg border border-white/25 p-0.5 text-xs font-semibold" x-data>
