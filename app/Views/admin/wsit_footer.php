@@ -423,11 +423,12 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
             <div class="mt-5 pt-4 border-t border-stone-100">
                 <h3 class="text-xs font-bold text-stone-700 uppercase tracking-wide mb-1"><?= e(trans('admin_copyright_menu')) ?></h3>
                 <p class="text-xs text-stone-400 mb-3"><?= e(trans('admin_copyright_menu_desc')) ?></p>
-                <div class="space-y-4" id="copyright-menu">
+                <div class="space-y-2 bg-stone-50 rounded-xl p-4 border border-stone-200" id="copyright-menu">
                     <?php foreach (copyright_bar_links() as $cmKey => $cm): $cmNum = (int) $cmKey + 1; ?>
-                    <div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
-                            <span class="text-xs font-bold text-stone-500 uppercase tracking-wide"><?= e(trans('admin_nav_link')) ?> <?= $cmNum ?></span>
+                    <div class="draggable-item rounded-lg border border-stone-200 bg-white p-3 cursor-move hover:border-brand-300 hover:shadow-sm transition" data-key="<?= $cmKey ?>">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-stone-400 text-sm leading-none" title="Drag to reorder">⋮⋮</span>
+                            <span class="text-xs font-bold text-stone-500 uppercase tracking-wide flex-1"><?= e(trans('admin_nav_link')) ?> <?= $cmNum ?></span>
                             <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
                                 <input type="checkbox" name="copyright_menu[<?= $cmKey ?>][enabled]" value="1"
                                        class="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500" <?= !empty($cm['enabled']) ? 'checked' : '' ?>>
@@ -438,12 +439,7 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
                                        class="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500" <?= !empty($cm['target']) ? 'checked' : '' ?>>
                                 <?= e(trans('admin_nav_new_tab')) ?>
                             </label>
-                            <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
-                                <?= e(trans('admin_nav_order')) ?>
-                                <input type="number" name="copyright_menu[<?= $cmKey ?>][order]" value="<?= (int) $cm['order'] ?>" min="0"
-                                       class="w-16 rounded-lg border border-stone-200 px-2 py-1 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                            </label>
-                            <label class="flex items-center gap-2 text-xs font-medium text-red-500 ml-auto">
+                            <label class="flex items-center gap-2 text-xs font-medium text-red-500">
                                 <input type="checkbox" name="copyright_menu_remove[<?= $cmKey ?>]" value="1"
                                        class="h-4 w-4 rounded border-red-300 text-red-500 focus:ring-red-400">
                                 <?= e(trans('admin_nav_remove')) ?>
@@ -466,6 +462,7 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
                                        placeholder="<?= e(trans('admin_nav_url_hint')) ?>" class="<?= $inputCls ?>">
                             </div>
                         </div>
+                        <input type="hidden" name="copyright_menu[<?= $cmKey ?>][order]" value="<?= (int) $cm['order'] ?>" class="order-input">
                     </div>
                     <?php endforeach; ?>
                 </div>
@@ -581,9 +578,10 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
 <?php $quickLinkTemplate = ob_get_clean(); ?>
 
 <?php ob_start(); ?>
-<div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
-        <span class="text-xs font-bold text-stone-500 uppercase tracking-wide"><?= e(trans('admin_nav_link')) ?> {{KEYNUM}}</span>
+<div class="draggable-item rounded-lg border border-stone-200 bg-white p-3 cursor-move hover:border-brand-300 hover:shadow-sm transition" data-key="{{KEY}}">
+    <div class="flex items-center gap-3 mb-2">
+        <span class="text-stone-400 text-sm leading-none" title="Drag to reorder">⋮⋮</span>
+        <span class="text-xs font-bold text-stone-500 uppercase tracking-wide flex-1"><?= e(trans('admin_nav_link')) ?> {{KEYNUM}}</span>
         <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
             <input type="checkbox" name="copyright_menu[{{KEY}}][enabled]" value="1" checked class="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500">
             <?= e(trans('admin_nav_enabled')) ?>
@@ -592,11 +590,7 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
             <input type="checkbox" name="copyright_menu[{{KEY}}][target]" value="1" class="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500">
             <?= e(trans('admin_nav_new_tab')) ?>
         </label>
-        <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
-            <?= e(trans('admin_nav_order')) ?>
-            <input type="number" name="copyright_menu[{{KEY}}][order]" value="0" min="0" class="w-16 rounded-lg border border-stone-200 px-2 py-1 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
-        </label>
-        <label class="flex items-center gap-2 text-xs font-medium text-red-500 ml-auto">
+        <label class="flex items-center gap-2 text-xs font-medium text-red-500">
             <input type="checkbox" name="copyright_menu_remove[{{KEY}}]" value="1" class="h-4 w-4 rounded border-red-300 text-red-500 focus:ring-red-400">
             <?= e(trans('admin_nav_remove')) ?>
         </label>
@@ -615,6 +609,7 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
             <input type="text" name="copyright_menu[{{KEY}}][url]" value="" placeholder="<?= e(trans('admin_nav_url_hint')) ?>" class="<?= $inputCls ?>">
         </div>
     </div>
+    <input type="hidden" name="copyright_menu[{{KEY}}][order]" value="0" class="order-input">
 </div>
 <?php $copyrightMenuTemplate = ob_get_clean(); ?>
 
@@ -669,7 +664,59 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
         cmBtn.addEventListener('click', function () {
             const key = cmContainer.children.length;
             cmContainer.insertAdjacentHTML('beforeend', cmTpl.replaceAll('{{KEY}}', String(key)).replaceAll('{{KEYNUM}}', String(key + 1)));
+            initCopyrightMenuDragDrop();
         });
+    }
+
+    // Drag-and-drop for copyright menu
+    function initCopyrightMenuDragDrop() {
+        const container = document.getElementById('copyright-menu');
+        const items = container.querySelectorAll('.draggable-item');
+        let draggedItem = null;
+
+        items.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                draggedItem = item;
+                item.style.opacity = '0.5';
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            item.addEventListener('dragend', (e) => {
+                item.style.opacity = '1';
+                draggedItem = null;
+                updateMenuOrder();
+            });
+
+            item.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                if (draggedItem && item !== draggedItem) {
+                    const rect = item.getBoundingClientRect();
+                    if (e.clientY < rect.top + rect.height / 2) {
+                        item.parentNode.insertBefore(draggedItem, item);
+                    } else {
+                        item.parentNode.insertBefore(draggedItem, item.nextSibling);
+                    }
+                }
+            });
+
+            item.setAttribute('draggable', 'true');
+        });
+
+        function updateMenuOrder() {
+            const items = container.querySelectorAll('.draggable-item');
+            items.forEach((item, index) => {
+                const orderInput = item.querySelector('.order-input');
+                if (orderInput) {
+                    orderInput.value = index;
+                }
+            });
+        }
+    }
+
+    // Initialize drag-drop on page load
+    if (cmContainer) {
+        initCopyrightMenuDragDrop();
     }
 
     const slContainer = document.getElementById('social-links');
