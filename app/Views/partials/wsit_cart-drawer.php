@@ -3,7 +3,8 @@
     <!-- Backdrop -->
     <div x-show="cartOpen" x-transition.opacity.duration.200ms
          @click="closeCart()"
-         class="fixed inset-0 z-[70] bg-black/40"></div>
+         class="fixed inset-0 z-[70] bg-black/40 pointer-events-none"
+         :class="cartOpen && 'pointer-events-auto'"></div>
 
     <!-- Slide-in panel -->
     <aside x-show="cartOpen"
