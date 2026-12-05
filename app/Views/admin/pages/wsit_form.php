@@ -71,6 +71,15 @@ $formAction = $isEdit
             </div>
         </div>
 
+        <div class="flex items-center gap-3">
+            <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_page_image')) ?></label>
+            <input type="file" name="image" accept="image/*" class="text-xs">
+            <?php if ($isEdit && !empty($p['image'])): ?>
+            <img src="<?= e(image_url($p['image'])) ?>" alt="" class="h-10 w-16 rounded-lg object-cover border border-stone-200">
+            <?php endif; ?>
+        </div>
+        <p class="text-xs text-stone-400 -mt-2"><?= e(trans('admin_page_image_hint')) ?></p>
+
         <div class="flex flex-wrap items-center gap-6">
             <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
                 <input type="checkbox" name="active" value="1" class="accent-brand-600" <?= $isEdit && (int)$p['active'] === 0 ? '' : 'checked' ?>>
@@ -81,16 +90,8 @@ $formAction = $isEdit
                        <?= !$isEdit || (int)($p['show_in_footer_bar'] ?? 1) === 1 ? 'checked' : '' ?>>
                 <?= e(trans('admin_page_bottom_bar')) ?>
             </label>
-            <div class="flex items-center gap-3">
-                <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_page_image')) ?></label>
-                <input type="file" name="image" accept="image/*" class="text-xs">
-                <?php if ($isEdit && !empty($p['image'])): ?>
-                <img src="<?= e(image_url($p['image'])) ?>" alt="" class="h-10 w-16 rounded-lg object-cover border border-stone-200">
-                <?php endif; ?>
-            </div>
         </div>
         <p class="text-xs text-stone-400 -mt-2"><?= e(trans('admin_page_bottom_bar_hint')) ?></p>
-        <p class="text-xs text-stone-400 -mt-2"><?= e(trans('admin_page_image_hint')) ?></p>
 
         <div class="flex gap-3 pt-2">
             <button type="submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 text-sm font-bold"><?= e(trans('admin_save')) ?></button>
