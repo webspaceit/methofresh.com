@@ -419,6 +419,61 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
                 </div>
             </div>
             <p class="text-xs text-stone-400 mt-2"><?= e(trans('admin_copyright_hint')) ?></p>
+
+            <div class="mt-5 pt-4 border-t border-stone-100">
+                <h3 class="text-xs font-bold text-stone-700 uppercase tracking-wide mb-1"><?= e(trans('admin_copyright_menu')) ?></h3>
+                <p class="text-xs text-stone-400 mb-3"><?= e(trans('admin_copyright_menu_desc')) ?></p>
+                <div class="space-y-4" id="copyright-menu">
+                    <?php foreach (copyright_bar_links() as $cmKey => $cm): $cmNum = (int) $cmKey + 1; ?>
+                    <div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
+                            <span class="text-xs font-bold text-stone-500 uppercase tracking-wide"><?= e(trans('admin_nav_link')) ?> <?= $cmNum ?></span>
+                            <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
+                                <input type="checkbox" name="copyright_menu[<?= $cmKey ?>][enabled]" value="1"
+                                       class="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500" <?= !empty($cm['enabled']) ? 'checked' : '' ?>>
+                                <?= e(trans('admin_nav_enabled')) ?>
+                            </label>
+                            <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
+                                <input type="checkbox" name="copyright_menu[<?= $cmKey ?>][target]" value="1"
+                                       class="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500" <?= !empty($cm['target']) ? 'checked' : '' ?>>
+                                <?= e(trans('admin_nav_new_tab')) ?>
+                            </label>
+                            <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
+                                <?= e(trans('admin_nav_order')) ?>
+                                <input type="number" name="copyright_menu[<?= $cmKey ?>][order]" value="<?= (int) $cm['order'] ?>" min="0"
+                                       class="w-16 rounded-lg border border-stone-200 px-2 py-1 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            </label>
+                            <label class="flex items-center gap-2 text-xs font-medium text-red-500 ml-auto">
+                                <input type="checkbox" name="copyright_menu_remove[<?= $cmKey ?>]" value="1"
+                                       class="h-4 w-4 rounded border-red-300 text-red-500 focus:ring-red-400">
+                                <?= e(trans('admin_nav_remove')) ?>
+                            </label>
+                        </div>
+                        <div class="grid sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_nav_label')) ?> (EN)</label>
+                                <input type="text" name="copyright_menu[<?= $cmKey ?>][label_en]" value="<?= e($cm['label_en'] ?? '') ?>"
+                                       placeholder="e.g. Privacy" class="<?= $inputCls ?>">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_nav_label')) ?> (BN)</label>
+                                <input type="text" name="copyright_menu[<?= $cmKey ?>][label_bn]" value="<?= e($cm['label_bn'] ?? '') ?>"
+                                       placeholder="e.g. প্রাইভেসি" class="<?= $inputCls ?>">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_nav_url')) ?></label>
+                                <input type="text" name="copyright_menu[<?= $cmKey ?>][url]" value="<?= e($cm['url'] ?? '') ?>"
+                                       placeholder="<?= e(trans('admin_nav_url_hint')) ?>" class="<?= $inputCls ?>">
+                            </div>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" id="add-copyright-menu"
+                        class="mt-4 inline-flex items-center gap-2 rounded-xl border-2 border-dashed border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-500 hover:border-brand-500 hover:text-brand-600 transition">
+                    <span class="text-lg leading-none">+</span> <?= e(trans('admin_footer_add_link')) ?>
+                </button>
+            </div>
         </section>
 
         <!-- ============ Appearance ============ -->
@@ -528,6 +583,44 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
 <?php ob_start(); ?>
 <div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
+        <span class="text-xs font-bold text-stone-500 uppercase tracking-wide"><?= e(trans('admin_nav_link')) ?> {{KEYNUM}}</span>
+        <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
+            <input type="checkbox" name="copyright_menu[{{KEY}}][enabled]" value="1" checked class="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500">
+            <?= e(trans('admin_nav_enabled')) ?>
+        </label>
+        <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
+            <input type="checkbox" name="copyright_menu[{{KEY}}][target]" value="1" class="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500">
+            <?= e(trans('admin_nav_new_tab')) ?>
+        </label>
+        <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
+            <?= e(trans('admin_nav_order')) ?>
+            <input type="number" name="copyright_menu[{{KEY}}][order]" value="0" min="0" class="w-16 rounded-lg border border-stone-200 px-2 py-1 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
+        </label>
+        <label class="flex items-center gap-2 text-xs font-medium text-red-500 ml-auto">
+            <input type="checkbox" name="copyright_menu_remove[{{KEY}}]" value="1" class="h-4 w-4 rounded border-red-300 text-red-500 focus:ring-red-400">
+            <?= e(trans('admin_nav_remove')) ?>
+        </label>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-3">
+        <div>
+            <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_nav_label')) ?> (EN)</label>
+            <input type="text" name="copyright_menu[{{KEY}}][label_en]" value="" placeholder="e.g. Privacy" class="<?= $inputCls ?>">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_nav_label')) ?> (BN)</label>
+            <input type="text" name="copyright_menu[{{KEY}}][label_bn]" value="" placeholder="e.g. প্রাইভেসি" class="<?= $inputCls ?>">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-stone-500 mb-1"><?= e(trans('admin_nav_url')) ?></label>
+            <input type="text" name="copyright_menu[{{KEY}}][url]" value="" placeholder="<?= e(trans('admin_nav_url_hint')) ?>" class="<?= $inputCls ?>">
+        </div>
+    </div>
+</div>
+<?php $copyrightMenuTemplate = ob_get_clean(); ?>
+
+<?php ob_start(); ?>
+<div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
         <span class="text-xs font-bold text-stone-500 uppercase tracking-wide"><?= e(trans('admin_ql_link')) ?> {{KEYNUM}}</span>
         <label class="flex items-center gap-2 text-xs font-medium text-stone-600">
             <input type="checkbox" name="social_links[{{KEY}}][enabled]" value="1" checked class="h-4 w-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500">
@@ -565,6 +658,17 @@ $inputCls = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm foc
         qlBtn.addEventListener('click', function () {
             const key = qlContainer.children.length;
             qlContainer.insertAdjacentHTML('beforeend', qlTpl.replaceAll('{{KEY}}', String(key)).replaceAll('{{KEYNUM}}', String(key + 1)));
+        });
+    }
+
+    const cmContainer = document.getElementById('copyright-menu');
+    const cmBtn = document.getElementById('add-copyright-menu');
+    const cmTpl = <?= json_encode($copyrightMenuTemplate) ?>;
+
+    if (cmBtn && cmContainer && cmTpl) {
+        cmBtn.addEventListener('click', function () {
+            const key = cmContainer.children.length;
+            cmContainer.insertAdjacentHTML('beforeend', cmTpl.replaceAll('{{KEY}}', String(key)).replaceAll('{{KEYNUM}}', String(key + 1)));
         });
     }
 

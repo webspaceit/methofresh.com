@@ -136,6 +136,25 @@ $ftIcon = static function (string $name): string {
 };
 
 $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !empty($l['enabled'])));
+
+// Custom links for the copyright bar (Dashboard → Footer → Copyright bar menu).
+$barLinks = [];
+foreach (copyright_bar_links() as $barLink) {
+    if (empty($barLink['enabled'])) {
+        continue;
+    }
+    $barLabel = trim((string) ($locale === 'bn' ? $barLink['label_bn'] : '')) !== ''
+        ? $barLink['label_bn']
+        : $barLink['label_en'];
+    if (trim((string) $barLabel) === '' || trim((string) $barLink['url']) === '') {
+        continue;
+    }
+    $barLinks[] = [
+        'label'  => $barLabel,
+        'url'    => nav_menu_url((string) $barLink['url']),
+        'target' => !empty($barLink['target']),
+    ];
+}
 ?>
 <!-- BEGIN: MainFooter -->
 <footer class="site-footer" data-purpose="site-footer" style="<?= e($ftVars) ?>">
@@ -446,10 +465,13 @@ $quickLinks = array_values(array_filter(footer_quick_links(), static fn($l) => !
         <!-- Copyright -->
         <div class="mt-9 pt-5 flex flex-col sm:flex-row justify-between items-center gap-3" style="border-top:1px solid var(--ft-border)">
             <p class="ft-muted"><?= safe_inline_html($copyright) ?></p>
-            <?php if ($showPagesBar && $footerPages): ?>
+            <?php if ($showPagesBar && ($footerPages || $barLinks)): ?>
             <div class="flex flex-wrap gap-4">
                 <?php foreach ($footerPages as $page): ?>
                     <a href="<?= e(locale_url('/pages/' . $page['slug'])) ?>"><?= e($page['title']) ?></a>
+                <?php endforeach; ?>
+                <?php foreach ($barLinks as $barLink): ?>
+                    <a href="<?= e($barLink['url']) ?>"<?= $barLink['target'] ? ' target="_blank" rel="noopener"' : '' ?>><?= e($barLink['label']) ?></a>
                 <?php endforeach; ?>
             </div>
             <?php endif; ?>

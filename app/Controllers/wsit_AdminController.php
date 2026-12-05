@@ -1345,6 +1345,7 @@ class wsit_AdminController extends wsit_Controller
         $this->saveFooterBlockOrder($request);
         $this->saveFooterQuickLinks($request);
         $this->saveFooterSocialLinks($request);
+        $this->saveCopyrightBarMenu($request);
 
         $this->flash('success', trans('admin_saved'));
         $this->redirect('/mf-dashboard/footer');
@@ -1459,6 +1460,44 @@ class wsit_AdminController extends wsit_Controller
         }
 
         $this->settingModel->set('footer_quick_links', json_encode($links, JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * Links for the bottom (copyright) bar, managed in Dashboard → Footer.
+     * New rows, edits and removals all arrive with the footer form.
+     */
+    private function saveCopyrightBarMenu(wsit_Request $request): void
+    {
+        $raw     = $request->inputArray('copyright_menu', []);
+        $removes = $request->inputArray('copyright_menu_remove', []);
+        $items   = [];
+
+        foreach ($raw as $key => $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            if (!empty($removes[$key])) {
+                continue;
+            }
+            $labelEn = trim((string)($item['label_en'] ?? ''));
+            $labelBn = trim((string)($item['label_bn'] ?? ''));
+            $url     = trim((string)($item['url'] ?? ''));
+            if ($labelEn === '' && $labelBn === '' && $url === '') {
+                continue;
+            }
+            $items[] = [
+                'label_en' => $labelEn,
+                'label_bn' => $labelBn,
+                'url'      => $url,
+                'target'   => empty($item['target']) ? 0 : 1,
+                'enabled'  => empty($item['enabled']) ? 0 : 1,
+                'order'    => max(0, (int)($item['order'] ?? 0)),
+            ];
+        }
+
+        usort($items, static fn(array $a, array $b): int => $a['order'] <=> $b['order']);
+
+        $this->settingModel->set('copyright_menu', json_encode($items, JSON_UNESCAPED_UNICODE));
     }
 
     private function saveFooterBlockOrder(wsit_Request $request): void

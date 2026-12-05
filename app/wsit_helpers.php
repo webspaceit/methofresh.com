@@ -812,6 +812,40 @@ function footer_quick_links(): array
 }
 
 /**
+ * Custom links for the bottom (copyright) bar, managed in Dashboard → Footer.
+ * Sorted by the admin-set order number; empty until the admin saves items.
+ */
+function copyright_bar_links(): array
+{
+    $items = [];
+    $db = wsit_App::get('db');
+    if ($db !== null) {
+        try {
+            $setting = new \App\Models\wsit_Setting();
+            $raw = $setting->get('copyright_menu', '');
+            if ($raw !== '') {
+                $decoded = json_decode($raw, true);
+                if (is_array($decoded)) {
+                    $items = $decoded;
+                }
+            }
+        } catch (\Throwable $e) {
+            // DB unavailable — no custom links.
+        }
+    }
+
+    $template = ['label_en' => '', 'label_bn' => '', 'url' => '', 'target' => 0, 'enabled' => true, 'order' => 0];
+    $items = array_values(array_filter($items, 'is_array'));
+    foreach ($items as &$item) {
+        $item = array_merge($template, $item);
+    }
+    unset($item);
+    usort($items, static fn(array $a, array $b): int => (int) $a['order'] <=> (int) $b['order']);
+
+    return $items;
+}
+
+/**
  * The footer columns that can be shown and reordered from the Footer editor.
  * Order here is the default order; the admin can drag them into any order and
  * the result is stored as JSON under the `footer_block_order` setting.
