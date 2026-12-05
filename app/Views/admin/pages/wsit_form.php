@@ -59,26 +59,31 @@ $formAction = $isEdit
             <div>
                 <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_content_en')) ?></label>
                 <textarea name="content_en" id="contentEnInput" class="hidden"><?= e($p['content_en'] ?? '') ?></textarea>
-                <div id="editor-en" class="mt-1"></div>
+                <div id="editor-en" class="mt-2 rounded-xl border border-stone-200 overflow-hidden bg-white"></div>
             </div>
             <div>
-                <div class="flex items-center">
+                <div class="flex items-center justify-between mb-2">
                     <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_content_bn')) ?></label>
                     <?php $source = '#editor-en'; $target = '#editor-bn'; include views_path('admin/partials/wsit_translate_btn.php'); ?>
                 </div>
                 <textarea name="content_bn" id="contentBnInput" class="hidden"><?= e($p['content_bn'] ?? '') ?></textarea>
-                <div id="editor-bn" class="mt-1"></div>
+                <div id="editor-bn" class="mt-2 rounded-xl border border-stone-200 overflow-hidden bg-white"></div>
             </div>
         </div>
 
-        <div class="flex items-center gap-3">
-            <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_page_image')) ?></label>
-            <input type="file" name="image" accept="image/*" class="text-xs">
-            <?php if ($isEdit && !empty($p['image'])): ?>
-            <img src="<?= e(image_url($p['image'])) ?>" alt="" class="h-10 w-16 rounded-lg object-cover border border-stone-200">
-            <?php endif; ?>
+        <div class="grid sm:grid-cols-2 gap-4 mt-6">
+            <div>
+                <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_page_image')) ?></label>
+                <input type="file" name="image" accept="image/*" class="mt-2 w-full">
+                <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_page_image_hint')) ?></p>
+            </div>
+            <div>
+                <?php if ($isEdit && !empty($p['image'])): ?>
+                <label class="text-xs font-semibold text-stone-500 block mb-2">Current Image</label>
+                <img src="<?= e(image_url($p['image'])) ?>" alt="" class="h-32 rounded-xl object-cover border border-stone-200">
+                <?php endif; ?>
+            </div>
         </div>
-        <p class="text-xs text-stone-400 -mt-2"><?= e(trans('admin_page_image_hint')) ?></p>
 
         <div class="flex flex-wrap items-center gap-6">
             <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
@@ -101,6 +106,29 @@ $formAction = $isEdit
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.js"></script>
+<style>
+    #editor-en, #editor-bn {
+        height: 300px;
+        font-size: 0.95rem;
+    }
+    .ql-toolbar {
+        border: none !important;
+        border-bottom: 1px solid #e7e5e4 !important;
+        background: #f5f5f4 !important;
+    }
+    .ql-container {
+        border: none !important;
+        font-family: inherit;
+    }
+    .ql-editor {
+        padding: 1rem;
+        line-height: 1.6;
+    }
+    .ql-editor.ql-blank::before {
+        color: #d6d3d1;
+        font-size: 0.9rem;
+    }
+</style>
 <script>
     (function () {
         const enInput = document.getElementById('contentEnInput');
