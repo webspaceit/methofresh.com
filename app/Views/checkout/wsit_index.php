@@ -23,9 +23,15 @@ $cities = checkout_cities(); // [] (cleared in dashboard) = text-input fallback
 // the <select> options follow the current locale. Translate "Dhaka" ↔ "ঢাকা"
 // before matching, otherwise the stored English value is appended to a Bengali
 // list as a second, Latin option (and shipped options/handlers had to guess).
-$defaultCity = checkout_city_label(
-    $pendingVal('city') !== '' ? $pendingVal('city') : (string)($user['city'] ?? '')
-);
+//
+// Priority: an in-progress form value beats everything (the customer is mid
+// correction), then the saved profile city, then a best-effort guess from the
+// visitor's IP so a first-time customer lands on their own district.
+$enteredCity = $pendingVal('city') !== '' ? $pendingVal('city') : (string)($user['city'] ?? '');
+if ($enteredCity === '') {
+    $enteredCity = checkout_city_from_ip();
+}
+$defaultCity = checkout_city_label($enteredCity);
 
 // ---- Delivery methods (conditional by locality + cart weight) -------------
 // The payload below drives a client-side preview (availability per city,

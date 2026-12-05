@@ -27,3 +27,7 @@ app/config/wsit_config.production.php
 *.sql.zip
 .freebuff/
 .cloud-attachments/
+
+# IP-geo response cache (rebuilt on demand)
+var-cache/
+

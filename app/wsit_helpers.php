@@ -2300,6 +2300,229 @@ function checkout_cities(): array
 }
 
 /**
+ * Minimal cache read for the IP-geo helper: APCu when the extension is
+ * loaded, otherwise a short-lived JSON file under /var-cache.
+ */
+function wsit_cache_get(string $key)
+{
+    if (function_exists('apcu_fetch')) {
+        $ok = false;
+        $val = apcu_fetch($key, $ok);
+        return $ok ? $val : null;
+    }
+
+    $file = wsit_cache_path($key);
+    if (!is_file($file)) {
+        return null;
+    }
+    $raw = @file_get_contents($file);
+    if (!is_string($raw) || $raw === '') {
+        return null;
+    }
+    $data = json_decode($raw, true);
+    if (!is_array($data) || !isset($data['exp']) || (int)$data['exp'] < time()) {
+        @unlink($file);
+        return null;
+    }
+    return $data['val'] ?? null;
+}
+
+/** Write a value to the same cache used by wsit_cache_get(). */
+function wsit_cache_set(string $key, $value, int $ttl): void
+{
+    if (function_exists('apcu_store')) {
+        apcu_store($key, $value, $ttl);
+        return;
+    }
+
+    $dir = dirname(wsit_cache_path($key));
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    @file_put_contents(
+        wsit_cache_path($key),
+        json_encode(['exp' => time() + $ttl, 'val' => $value]),
+        LOCK_EX
+    );
+}
+
+/** Absolute path of the cache file backing $key. */
+function wsit_cache_path(string $key): string
+{
+    $dir = base_path('var-cache');
+    return $dir . DIRECTORY_SEPARATOR . preg_replace('/[^a-z0-9_]/i', '', $key) . '.json';
+}
+
+/**
+ * Best-effort city guess from the visitor's IP.
+ *
+ * Order of evidence, cheapest and most reliable first:
+ *   1. Edge/CDN geo headers (Cloudflare, Vercel, Fastly) — no network call.
+ *   2. A cached GeoIP result for this address (24h), so we call out at most
+ *      once per visitor per day.
+ *   3. A free public IP-geolocation lookup, short timeout, failure-tolerant.
+ *
+ * The result is only ever a *default* for the city <select>; the customer can
+ * always change it and the POSTed value is authoritative. Returns '' when
+ * nothing is known, and always returns the locale's spelling from the
+ * configured city list so the value matches an <option>.
+ */
+function checkout_city_from_ip(): string
+{
+    // Already resolved this session? Reuse it — the city does not change
+    // between two page loads from the same visitor.
+    static $resolved = null;
+    if ($resolved !== null) {
+        return $resolved;
+    }
+    $resolved = '';
+
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    // Behind a proxy the real client address is the first hop in the chain.
+    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $first = trim(explode(',', (string)$_SERVER['HTTP_X_FORWARDED_FOR'])[0]);
+        if ($first !== '') {
+            $ip = $first;
+        }
+    }
+    if ($ip === '' || filter_var($ip, FILTER_VALIDATE_IP) === false) {
+        return '';
+    }
+    // Private/loopback addresses (local dev) carry no geo information.
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+        return '';
+    }
+
+    $rawCity = '';
+
+    // 1. Edge headers.
+    foreach (['HTTP_CF_IPCITY', 'HTTP_X_VERCEL_IP_CITY', 'HTTP_X_CITY'] as $header) {
+        $val = trim((string)($_SERVER[$header] ?? ''));
+        if ($val !== '') {
+            $rawCity = $val;
+            break;
+        }
+    }
+
+    // 2. Cache, then 3. live lookup.
+    if ($rawCity === '') {
+        $cacheKey = 'geo_city_' . md5($ip);
+        $cached = wsit_cache_get($cacheKey);
+        if (is_string($cached)) {
+            $rawCity = $cached;
+        } else {
+            $rawCity = checkout_city_lookup_ip($ip);
+            // Cache negatives too (as '') to avoid hammering the API on
+            // repeat visits from an address the service cannot resolve.
+            wsit_cache_set($cacheKey, $rawCity, 86400);
+        }
+    }
+
+    if ($rawCity === '') {
+        return '';
+    }
+
+    // Match against the configured list; unmatched cities fall back to '' so
+    // the <select> never receives a value with no option.
+    $label = checkout_city_label($rawCity);
+    foreach (checkout_cities() as $c) {
+        $bn = trim((string)($c['name_bn'] ?? ''));
+        $en = trim((string)($c['name_en'] ?? ''));
+        if (($bn !== '' && strcasecmp($bn, $label) === 0)
+            || ($en !== '' && strcasecmp($en, $label) === 0)) {
+            $resolved = app_locale() === 'bn' ? $bn : $en;
+            return $resolved;
+        }
+    }
+
+    return '';
+}
+
+/**
+ * Locate a CA certificate bundle for outbound HTTPS.
+ *
+ * Checks php.ini first (the admin may have set curl.cainfo), then the usual
+ * per-platform locations. Returns '' when none is found so callers keep the
+ * default curl behaviour rather than pointing at a missing file.
+ */
+function checkout_city_ca_bundle(): string
+{
+    $candidates = [
+        (string)ini_get('curl.cainfo'),
+        (string)ini_get('openssl.cafile'),
+        base_path('app/config/cacert.pem'),
+        base_path('cacert.pem'),
+    ];
+
+    if (DIRECTORY_SEPARATOR === '\\') {
+        $candidates[] = 'C:\\Windows\\System32\\curl-ca-bundle.crt';
+        $candidates[] = 'C:\\ProgramData\\cacert.pem';
+    } else {
+        $candidates[] = '/etc/ssl/certs/ca-certificates.crt';
+        $candidates[] = '/etc/pki/tls/certs/ca-bundle.crt';
+        $candidates[] = '/usr/local/etc/openssl/cert.pem';
+    }
+
+    foreach ($candidates as $path) {
+        if ($path !== '' && is_file($path) && is_readable($path)) {
+            return $path;
+        }
+    }
+
+    return '';
+}
+
+/**
+ * Ask a public IP-geolocation service for the city of $ip.
+ * Returns '' on any failure — this is a convenience, never a hard dependency.
+ */
+function checkout_city_lookup_ip(string $ip): string
+{
+    if (!function_exists('curl_init')) {
+        return '';
+    }
+
+    $url = 'https://ipapi.co/' . rawurlencode($ip) . '/json/';
+    $ch = curl_init($url);
+    $opts = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 2,
+        CURLOPT_CONNECTTIMEOUT => 1,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_USERAGENT      => 'MethoFresh/1.0 checkout-geo',
+    ];
+
+    // Some hosts ship no CA bundle, which makes every HTTPS call fail with
+    // "unable to get local issuer certificate". Point curl at one when we can
+    // find it, so the lookup works on those hosts too.
+    $ca = checkout_city_ca_bundle();
+    if ($ca !== '') {
+        $opts[CURLOPT_CAINFO] = $ca;
+    }
+
+    curl_setopt_array($ch, $opts);
+    $body = curl_exec($ch);
+    $ok = curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200;
+
+    if (!$ok || !is_string($body) || $body === '') {
+        return '';
+    }
+
+    $data = json_decode($body, true);
+    if (!is_array($data)) {
+        return '';
+    }
+    // ipapi.co returns city names like "Dhaka" and a region of the same name.
+    foreach (['city', 'region'] as $field) {
+        $val = trim((string)($data[$field] ?? ''));
+        if ($val !== '') {
+            return $val;
+        }
+    }
+    return '';
+}
+
+/**
  * The current locale's spelling of a saved/typed city.
  *
  * Profile and order addresses keep whatever spelling the customer used
@@ -2311,8 +2534,7 @@ function checkout_cities(): array
  * at all (free-text entry) is returned unchanged.
  */
 function checkout_city_label(string $city): string
-{
-    $city = trim($city);
+{    $city = trim($city);
     if ($city === '') {
         return '';
     }
