@@ -243,7 +243,7 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         <span x-show="cartCount > 0" x-cloak
                               class="absolute -top-1.5 -right-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 text-white text-[10px] font-bold px-1">
-                            <span x-text="cartCount"></span>
+                            <span x-text="cartBadge(cartCount)"></span>
                         </span>
                     </span>
                     <span class="hd-label text-[11px] mt-0.5"><?= e(trans('nav_cart')) ?></span>

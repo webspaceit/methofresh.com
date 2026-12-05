@@ -1,4 +1,11 @@
-<?php $cartItemCount = count($cart); ?>
+<?php
+$cartItemCount = count($cart);
+// The quantity boxes, line totals and the summary below are re-drawn by
+// Alpine from raw JS numbers, so they would print Latin digits (and "$")
+// in the Bengali store. These helpers mirror format_number()/format_price().
+$isBn = app_locale() === 'bn';
+$bnDigitsJs = json_encode('০১২৩৪৫৬৭৮৯', JSON_UNESCAPED_UNICODE);
+?>
 <section class="max-w-7xl mx-auto px-4 py-8">
     <nav class="text-xs text-stone-400 mb-6">
         <a href="<?= e(locale_url('/')) ?>" class="hover:text-brand-700"><?= e(trans('nav_home')) ?></a>
@@ -17,7 +24,7 @@
     </div>
     <?php else: ?>
 
-    <div class="lg:grid lg:grid-cols-[1fr,360px] gap-8" x-data="cartSummary()">
+    <div class="lg:grid lg:grid-cols-[1fr,360px] gap-8" x-data="cartSummary(<?= $isBn ? 'true' : 'false' ?>)">
         <!-- Items -->
         <form method="post" action="<?= e(locale_url('/cart/update')) ?>" class="space-y-3">
             <?= csrf_field() ?>
@@ -44,11 +51,17 @@
                             <button type="button" @click="qty = Math.max(1, qty - 1); $el.closest('form').watchLines()" class="px-3 py-1.5 font-bold text-stone-500 hover:text-brand-700">−</button>
                             <input type="number" name="quantity[<?= e((string)$cartKey) ?>]" :value="qty" min="1" :max="stock"
                                    class="w-12 text-center text-sm font-bold focus:outline-none bg-transparent" readonly>
+                            <!-- Bengali store: the number input keeps its native
+                                 (editable-form) digits, so the visible count comes
+                                 from this read-only overlay instead. -->
+                            <span x-show="<?= $isBn ? 'true' : 'false' ?>" x-cloak aria-hidden="true"
+                                  class="pointer-events-none -ml-12 w-12 text-center text-sm font-bold"
+                                  x-text="qtyLabel(qty)"><?= e(format_number((int)$item['quantity'])) ?></span>
                             <button type="button" @click="qty = Math.min(stock, qty + 1); $el.closest('form').watchLines()" class="px-3 py-1.5 font-bold text-stone-500 hover:text-brand-700">+</button>
                         </div>
 
                         <div class="ml-auto flex items-center gap-3">
-                            <span class="font-extrabold text-brand-700" x-text="'<?= app_locale() === 'bn' ? '৳' : '$' ?>' + (price * qty).toFixed(2)">
+                            <span class="font-extrabold text-brand-700" x-text="money(price * qty)">
                                 <?= e(format_price($itemTotal)) ?>
                             </span>
                             <button type="submit" formaction="<?= e(locale_url('/cart/remove')) ?>" name="key" value="<?= e((string)$cartKey) ?>"
@@ -91,20 +104,20 @@
             <div class="space-y-2 text-sm border-t border-honey-600/15 pt-4">
                 <div class="flex justify-between">
                     <span class="text-stone-500"><?= e(trans('subtotal')) ?></span>
-                    <span class="font-semibold" x-text="'<?= app_locale() === 'bn' ? '৳' : '$' ?>' + subtotal.toFixed(2)"><?= e(format_price($subtotal)) ?></span>
+                     <span class="font-semibold" x-text="money(subtotal)"><?= e(format_price($subtotal)) ?></span>
                 </div>
                 <div class="flex justify-between" x-show="discount > 0">
                     <span class="text-green-600"><?= e(trans('discount')) ?></span>
-                    <span class="font-semibold text-green-600" x-text="'-' + '<?= app_locale() === 'bn' ? '৳' : '$' ?>' + discount.toFixed(2)"></span>
+                     <span class="font-semibold text-green-600" x-text="'-' + money(discount)"></span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-stone-500"><?= e(trans('shipping')) ?></span>
-                    <span class="font-semibold" x-show="shipping > 0" x-text="'<?= app_locale() === 'bn' ? '৳' : '$' ?>' + shipping.toFixed(2)"><?= e(format_price($shipping)) ?></span>
+                     <span class="font-semibold" x-show="shipping > 0" x-text="money(shipping)"><?= e(format_price($shipping)) ?></span>
                     <span class="font-semibold text-green-600" x-show="shipping === 0"><?= e(trans('shipping_free')) ?></span>
                 </div>
                 <div class="flex justify-between border-t border-honey-600/15 pt-3 text-base">
                     <span class="font-bold text-brand-800"><?= e(trans('grand_total')) ?></span>
-                    <span class="font-extrabold text-brand-700" x-text="'<?= app_locale() === 'bn' ? '৳' : '$' ?>' + grandTotal.toFixed(2)"><?= e(format_price($total)) ?></span>
+                     <span class="font-extrabold text-brand-700" x-text="money(grandTotal)"><?= e(format_price($total)) ?></span>
                 </div>
             </div>
 
@@ -116,31 +129,49 @@
     <?php endif; ?>
 </section>
 
-<script>
-    function cartSummary() {
-        return {
-            subtotal: <?= (float)$subtotal ?>,
-            discount: <?= (float)$discount ?>,
-            shipping: <?= (float)$shipping ?>,
-            get grandTotal() {
-                return this.subtotal - this.discount + this.shipping;
-            },
-            watchLines() {
-                // Re-compute subtotal from the visible quantity inputs.
-                const form = document.querySelector('form[action*="cart/update"]');
-                if (!form) return;
-                let total = 0;
-                form.querySelectorAll('[name^="quantity["]').forEach(input => {
-                    const lineBlock = input.closest('[x-data]');
-                    const price = parseFloat(lineBlock.querySelector('input[name]').value) >= 0
-                        ? parseFloat(lineBlock.getAttribute('x-data').match(/price: ([\d.]+)/)[1]) : 0;
-                    total += price * parseInt(input.value || '0', 10);
-                });
-                this.subtotal = total;
-            },
-            init() {
-                this.watchLines();
-            }
-        };
-    }
-</script>
+ <script>
+     const CART_BN_DIGITS = <?= $bnDigitsJs ?>;
+     // Everything below is re-rendered by Alpine from live numbers, so keep the
+     // same output the server produces: Bengali digits + "টাকা" in the Bengali
+     // store, "৳" + 2 decimals in English (format_number() / format_price()).
+     function cartNum(n) {
+         const s = String(Math.round(Number(n) * 100) / 100);
+         return <?= $isBn ? 'true' : 'false' ?>
+             ? s.replace(/[0-9]/g, (d) => CART_BN_DIGITS.charAt(Number(d)))
+             : s;
+     }
+     function cartMoney(n) {
+         return <?= $isBn ? 'true' : 'false' ?>
+             ? cartNum(n) + ' টাকা'
+             : '৳' + Number(n).toFixed(2);
+     }
+
+     function cartSummary(isBn) {
+         return {
+             subtotal: <?= (float)$subtotal ?>,
+             discount: <?= (float)$discount ?>,
+             shipping: <?= (float)$shipping ?>,
+             get grandTotal() {
+                 return this.subtotal - this.discount + this.shipping;
+             },
+             qtyLabel: cartNum,
+             money: cartMoney,
+             watchLines() {
+                 // Re-compute subtotal from the visible quantity inputs.
+                 const form = document.querySelector('form[action*="cart/update"]');
+                 if (!form) return;
+                 let total = 0;
+                 form.querySelectorAll('[name^="quantity["]').forEach(input => {
+                     const lineBlock = input.closest('[x-data]');
+                     const priceMatch = (lineBlock.getAttribute('x-data') || '').match(/price:\s*([\d.]+)/);
+                     const price = priceMatch ? (parseFloat(priceMatch[1]) || 0) : 0;
+                     total += price * parseInt(input.value || '0', 10);
+                 });
+                 this.subtotal = total;
+             },
+             init() {
+                 this.watchLines();
+             }
+         };
+     }
+ </script>

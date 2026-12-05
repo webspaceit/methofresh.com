@@ -14,17 +14,31 @@
 
     var CFG = window.MF_CONFIG || {};
 
+    // Badge in the Bengali store counts in Bengali digits ("১"), like the rest
+    // of the site; English keeps Latin digits.
+    var BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+
     // Alpine store — global cart counter that updates after add-to-cart.
     function store(initial) {
         return {
             cartCount: (initial && initial.cartCount) ? initial.cartCount : 0,
             itemsLabel: (initial && initial.itemsLabel) ? initial.itemsLabel : ':count items',
+            isBn: !!(initial && initial.isBn),
             openMobile: false,
             cartOpen: false,
             cartItems: [],
             cartSubtotal: '',
             cartLoaded: false,
             toast: { show: false, type: 'success', message: '' },
+
+            // Number in the store's digits: "১" for bn, "1" otherwise.
+            bnNum(value) {
+                var s = String(value === undefined || value === null ? '' : value);
+                return this.isBn ? s.replace(/[0-9]/g, function (d) { return BN_DIGITS.charAt(Number(d)); }) : s;
+            },
+            cartBadge(value) {
+                return this.bnNum(value);
+            },
 
             // Merge a cart payload (from any cart endpoint) into the drawer.
             applyCart(cart) {

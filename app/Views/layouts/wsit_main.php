@@ -7,7 +7,7 @@ $locale = app_locale();
 <!DOCTYPE html>
 <html lang="<?= e($locale) ?>">
 <?php include views_path('partials/wsit_head.php'); ?>
-<body class="flex flex-col min-h-screen bg-cream text-brand-900 font-sans" x-data="store({ cartCount: <?= (int)$cartCount ?>, itemsLabel: '<?= e(trans('cart_items_count')) ?>', message: '' })">
+<body class="flex flex-col min-h-screen bg-cream text-brand-900 font-sans" x-data="store({ cartCount: <?= (int)$cartCount ?>, itemsLabel: '<?= e(trans('cart_items_count')) ?>', isBn: <?= $locale === 'bn' ? 'true' : 'false' ?>, message: '' })">
 
     <?php include views_path('partials/wsit_header.php'); ?>
 

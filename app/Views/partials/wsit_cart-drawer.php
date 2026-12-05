@@ -1,5 +1,14 @@
 <!-- BEGIN: CartDrawer -->
-<div x-cloak @keydown.escape.window="closeCart()">
+<?php
+// Counters in the drawer (per-line quantity, header total) arrive as raw
+// integers from JS, so Alpine would print Latin digits in the Bengali store.
+// Expose the same digit swap format_number() uses on the server.
+$bnDigitsJs = json_encode(app_locale() === 'bn'
+    ? ['0','1','2','3','4','5','6','7','8','9']
+    : []);
+?>
+<div x-cloak @keydown.escape.window="closeCart()"
+     x-data="{ bnNum(n) { return <?= $bnDigitsJs ?>.reduce((s, d, i) => s.replaceAll(String(i), d), String(n)); } }">
     <!-- Backdrop -->
     <div x-show="cartOpen" x-transition.opacity.duration.200ms
          @click="closeCart()"
@@ -22,7 +31,7 @@
         <div class="flex items-center justify-between gap-3 bg-[#142e1c] px-5 py-4 text-white">
             <div class="min-w-0">
                 <p class="text-[11px] uppercase tracking-[0.2em] text-white/60"><?= e(trans('cart_bag')) ?></p>
-                <p class="text-lg font-semibold leading-tight" x-text="itemsLabel.replace(':count', cartCount)"></p>
+                <p class="text-lg font-semibold leading-tight" x-text="itemsLabel.replace(':count', bnNum(cartCount))"></p>
             </div>
             <div class="flex shrink-0 items-center gap-1.5">
                 <button type="button" x-show="cartItems.length > 0" @click="clearCart()"
@@ -78,7 +87,7 @@
                                         <button type="button" @click="setQty(item.key || item.product_id, item.quantity - 1)"
                                                 aria-label="-"
                                                 class="px-2.5 py-1 text-base font-semibold leading-none text-stone-600 transition hover:bg-stone-200">−</button>
-                                        <span class="min-w-[1.75rem] px-1 text-center text-sm font-medium" x-text="item.quantity"></span>
+                                        <span class="min-w-[1.75rem] px-1 text-center text-sm font-medium" x-text="bnNum(item.quantity)"></span>
                                         <button type="button" @click="setQty(item.key || item.product_id, item.quantity + 1)"
                                                 :disabled="item.quantity >= item.stock"
                                                 :class="item.quantity >= item.stock ? 'cursor-not-allowed opacity-40' : 'hover:bg-stone-200'"
