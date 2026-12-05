@@ -72,6 +72,18 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
     .site-header .hd-nav-link { color: var(--hd-nav-text); font-size: var(--hd-nav-fs); }
     .site-header .hd-nav-link:hover { color: var(--hd-accent); }
     .site-header .hd-nav-active { color: var(--hd-accent); border-bottom-color: var(--hd-accent) !important; }
+    /* Mobile: the saved logo width can be far taller than the icon row, which
+       left a large empty band inside the header. Constrain it on phones so the
+       bar hugs its content. */
+    @media (max-width: 1023.98px) {
+        .site-header .hd-logo { width: auto !important; max-width: 112px; max-height: 56px; }
+        .site-header .hd-bar-inner { padding-top: 8px; padding-bottom: 8px; }
+    }
+    /* Phones: centre the announcement line (it hugs the left edge otherwise). */
+    @media (max-width: 767.98px) {
+        .site-header .hd-ann-slide { justify-content: center; }
+        .site-header .hd-ann-msg { text-align: center; }
+    }
 </style>
 <!-- BEGIN: AnnouncementBar -->
 <?php if ($showAnn): ?>
@@ -84,12 +96,12 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
              @mouseleave="if (n > 1 && !t) { t = setInterval(() => i = (i + 1) % n, 4500); }">
             <div class="ann-slider flex flex-col" :style="'transform: translateY(calc(-' + i + ' * 100% / ' + n + '))'">
                 <?php foreach ($annSlides as $annSlide): ?>
-                <div class="w-full h-6 shrink-0 flex items-center space-x-2 min-w-0 mb-2">
+                <div class="hd-ann-slide w-full h-6 shrink-0 flex items-center space-x-2 min-w-0 mb-2">
                     <?php if ($annSlide['badge'] !== ''): ?>
                     <span class="bg-amber-500 text-stone-900 font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wide whitespace-nowrap shrink-0"><?= e($annSlide['badge']) ?></span>
                     <?php endif; ?>
                     <?php if ($annSlide['msg'] !== '' || $annSlide['code'] !== ''): ?>
-                    <span class="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"><?= e($annSlide['msg']) ?><?php if ($annSlide['code'] !== ''): ?> <strong class="text-amber-400 font-semibold tracking-wider"><?= e($annSlide['code']) ?></strong><?php endif; ?></span>
+                    <span class="hd-ann-msg min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"><?= e($annSlide['msg']) ?><?php if ($annSlide['code'] !== ''): ?> <strong class="text-amber-400 font-semibold tracking-wider"><?= e($annSlide['code']) ?></strong><?php endif; ?></span>
                     <?php endif; ?>
                 </div>
                 <?php endforeach; ?>
@@ -133,7 +145,7 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
                 <?php if ($logo !== ''): ?>
                     <img src="<?= e($logo) ?>" alt="<?= e(trans('site_name')) ?>"
                          style="<?= e(site_logo_style()) ?>"
-                         class="object-contain max-w-[130px] sm:max-w-[200px] max-h-9 sm:max-h-none">
+                         class="hd-logo object-contain max-w-[130px] sm:max-w-[200px] max-h-9 sm:max-h-none">
                 <?php else: ?>
                     <div class="w-10 h-10 rounded-full bg-brand-700 flex items-center justify-center text-amber-400 font-bold text-xl shadow-inner">
                         <?= e(mb_substr(trans('site_name'), 0, 1)) ?>
