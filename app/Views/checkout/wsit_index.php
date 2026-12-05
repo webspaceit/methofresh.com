@@ -78,6 +78,7 @@ $shipPayload = [
     'weight'      => (float)$shippingWeight,
     'initialId'   => $shipInitialId,
     'initialCity' => (string)$defaultCity,
+    'initialAddress' => (string)$defaultAddress,
     'cityAlts'    => checkout_city_alts(),
     'isBn'        => app_locale() === 'bn',
     'freeText'    => trans('shipping_free'),
@@ -128,6 +129,12 @@ function checkoutShip(p) {
         shipCity: p.initialCity || '',
         shipSel: p.initialId || '',
         shipNone: false,
+        // Address text as typed by the customer. When the city changes, the
+        // old city label is stripped from the end (if we appended it earlier)
+        // and the new city is appended, so the address always names the
+        // delivery city without duplicating it.
+        addrValue: p.initialAddress || '',
+        _addrCity: p.initialCity || '',
         // Order-summary state: quantity per cart line, plus the money it feeds.
         quantities: Object.assign({}, p.quantities || {}),
         subtotal: Number(p.subtotal) || 0,
@@ -136,9 +143,31 @@ function checkoutShip(p) {
         init() {
             // A city change re-picks the best method for the new locality;
             // manual radio clicks keep their choice until the city changes.
-            this.$watch('shipCity', () => this.shipRecalc(true));
+            this.$watch('shipCity', () => { this.shipRecalc(true); this.syncAddressCity(); });
             this.$watch('shipSel', () => this.shipRecalc());
             this.shipRecalc(true);
+            this.syncAddressCity();
+        },
+        // Keep the address ending with the selected city.
+        syncAddressCity() {
+            const city = String(this.shipCity || '').trim();
+            let addr = String(this.addrValue || '').trim();
+            const prev = String(this._addrCity || '').trim();
+
+            // Remove a previously auto-appended city from the tail.
+            if (prev !== '' && addr.toLowerCase().endsWith(prev.toLowerCase())) {
+                addr = addr.slice(0, addr.length - prev.length).replace(/[,،\s]+$/, '').trim();
+            }
+
+            // Append the new city (unless it already appears in the address).
+            if (city !== '' && addr.toLowerCase().indexOf(city.toLowerCase()) === -1) {
+                addr = addr === '' ? city : addr + ', ' + city;
+            } else if (city !== '') {
+                addr = addr === '' ? city : addr;
+            }
+
+            this.addrValue = addr;
+            this._addrCity = city;
         },
         _kw(s) {
             return String(s || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -362,7 +391,9 @@ function checkoutShip(p) {
                 <div class="sm:col-span-2">
                     <label class="text-xs font-semibold text-stone-500"><?= e(trans('address')) ?> *</label>
                     <input type="text" name="address" value="<?= e($defaultAddress) ?>" required
+                           x-model="addrValue" x-ref="addrInput"
                            class="mt-1 w-full rounded-xl border border-honey-600/15 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <p class="mt-1 text-xs text-stone-400"><?= e(trans('address_city_hint')) ?></p>
                 </div>
                 <div>
                     <label class="text-xs font-semibold text-stone-500"><?= e(trans('city')) ?> *</label>

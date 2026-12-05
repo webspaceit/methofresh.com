@@ -295,6 +295,7 @@ return [
     'phone'              => 'Phone Number',
     'address'            => 'Address',
     'city'               => 'City',
+    'address_city_hint'  => 'Your selected city is added to the address automatically.',
     'city_placeholder'   => 'Select your city',
     'postal_code'        => 'Postal Code',
     'order_notes'        => 'Order Notes (optional)',
