@@ -245,6 +245,21 @@
     }
     window.flyToCart = flyToCart;
 
+    // Alpine component — product card size picker. A product sold in sizes has
+    // a price per size, so the card quotes the selected size and "Order now"
+    // adds that exact size; the price on the card is the price in the cart.
+    function cardBuy(options, base, initialId) {
+        return {
+            variant: initialId || 0,
+            options: options || {},
+            base: base || {},
+            get sel() {
+                return this.options[this.variant] || this.base;
+            }
+        };
+    }
+    window.cardBuy = cardBuy;
+
     // Alpine component — live search suggestions dropdown.
     function liveSearch(initialQuery = '') {
         const suggestUrl = CFG.searchSuggest;

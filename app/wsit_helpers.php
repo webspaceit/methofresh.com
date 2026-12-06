@@ -1974,6 +1974,20 @@ function price_display(array $product): array
 }
 
 /**
+ * Active sizes of a product, in the same order the cart uses when it picks a
+ * default size (smallest/cheapest first). Cached per request: a product grid
+ * asks for the same card price many times.
+ */
+function product_sizes(int $productId): array
+{
+    static $cache = [];
+    if (!array_key_exists($productId, $cache)) {
+        $cache[$productId] = (new \App\Models\wsit_ProductVariant())->forProduct($productId);
+    }
+    return $cache[$productId];
+}
+
+/**
  * Readable name of a product size: its own label when set (bilingual),
  * otherwise derived from the weight — "500 g", "1.5 kg" / "৫০০ গ্রাম".
  */
