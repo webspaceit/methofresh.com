@@ -444,6 +444,11 @@ $isUrlMismatch = $globalLocale !== app_locale();
 
         <?php $mailConfig = mf_smtp_settings(); ?>
         <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/mail')) ?>" class="p-5 space-y-3">
+            <div class="rounded-xl border border-brand-100 bg-brand-50 p-4">
+                <p class="text-sm font-bold text-brand-700"><?= e(trans('admin_mail_gmail_title')) ?></p>
+                <p class="text-xs text-stone-600 mt-1 leading-relaxed"><?= e(trans('admin_mail_gmail_hint')) ?></p>
+            </div>
+
             <?= csrf_field() ?>
             <label class="flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition <?= $mailConfig['enabled'] ? 'border-brand-500 bg-brand-50' : 'border-stone-200 hover:border-stone-300' ?>">
                 <input type="checkbox" name="smtp_enabled" value="1" <?= $mailConfig['enabled'] ? 'checked' : '' ?> class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500">
@@ -456,7 +461,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="sm:col-span-2">
                     <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_host')) ?></label>
-                    <input type="text" name="smtp_host" value="<?= e($mailConfig['host']) ?>" placeholder="smtp.stackmail.com"
+                    <input type="text" name="smtp_host" value="<?= e($mailConfig['host']) ?>" placeholder="smtp.gmail.com"
                            class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                 </div>
                 <div>
@@ -477,9 +482,16 @@ $isUrlMismatch = $globalLocale !== app_locale();
 
             <div>
                 <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_username')) ?></label>
-                <input type="email" name="smtp_username" value="<?= e($mailConfig['username']) ?>" placeholder="support@methofresh.com"
+                <input type="email" name="smtp_username" value="<?= e($mailConfig['username']) ?>" placeholder="you@gmail.com"
                        class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                 <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_mail_username_hint')) ?></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_notify')) ?></label>
+                <input type="email" name="notify_email" value="<?= e(site_setting('notify_email', '')) ?>" placeholder="you@gmail.com"
+                       class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_mail_notify_hint')) ?></p>
             </div>
 
             <div>

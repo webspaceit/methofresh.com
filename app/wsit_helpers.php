@@ -2879,12 +2879,25 @@ function mf_smtp_settings(): array
     }
     return [
         'enabled'  => site_setting('smtp_enabled', '0') === '1',
-        'host'     => site_setting('smtp_host', 'smtp.stackmail.com'),
+        'host'     => site_setting('smtp_host', 'smtp.gmail.com'),
         'port'     => $port,
         'secure'   => $secure,
         'username' => site_setting('smtp_username', ''),
         'password' => site_setting('smtp_password', ''),
     ];
+}
+
+/**
+ * The address storefront mail is sent from.
+ *
+ * Gmail and most providers reject, or rewrite, a message whose From header is
+ * not an address the authenticated account owns, so once SMTP is on the login
+ * address wins over the public contact address.
+ */
+function mf_smtp_from_address(): string
+{
+    $username = trim(mf_smtp_settings()['username']);
+    return filter_var($username, FILTER_VALIDATE_EMAIL) ? $username : mail_from_address();
 }
 
 /** True when every value authenticated SMTP submission needs is present. */
@@ -3101,6 +3114,10 @@ function mf_send_mail(
     }
     if (!filter_var($from, FILTER_VALIDATE_EMAIL)) {
         $from = mail_from_address();
+    }
+
+    if (mf_smtp_configured()) {
+        $from = mf_smtp_from_address();
     }
 
     $html = trim($html);
@@ -3605,9 +3622,9 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
 /**
  * Notify the shop owner that a new order came in.
  *
- * Sent to the same address as contact-form mail (Dashboard → Settings →
- * Contact Notification Email), so the owner has one place to configure where
- * store notifications land. Best effort: returns false rather than throwing so
+ * Sent to the same address as contact-form mail: Order Notification Email
+ * (Dashboard → Settings → Outgoing Mail), falling back to the public contact
+ * address, so the owner has one place to configure store alerts. Best effort:
  * a mail failure can never affect checkout.
  */
 function send_admin_new_order_email(array $order): bool
@@ -3726,8 +3743,19 @@ function send_admin_new_order_email(array $order): bool
 
 function contact_recipient_email(): string
 {
-    $email = trim((string)site_setting('contact_email', 'support@methofresh.com'));
-    return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : 'support@methofresh.com';
+    // Store alerts can go to a Gmail inbox while the public contact address
+    // stays on the store domain.
+    foreach ([
+        site_setting('notify_email', ''),
+        site_setting('contact_email', 'support@methofresh.com'),
+        mf_smtp_settings()['username'],
+    ] as $candidate) {
+        $candidate = trim((string)$candidate);
+        if (filter_var($candidate, FILTER_VALIDATE_EMAIL)) {
+            return $candidate;
+        }
+    }
+    return 'support@methofresh.com';
 }
 
 function send_contact_message_email(array $data): bool

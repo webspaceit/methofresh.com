@@ -976,8 +976,17 @@ class wsit_AdminController extends wsit_Controller
             $this->redirect('/mf-dashboard/settings');
         }
 
+        // Store alerts can go to a Gmail inbox while the storefront keeps its
+        // own public contact address.
+        $notify = trim((string)$request->input('notify_email'));
+        if ($notify !== '' && !filter_var($notify, FILTER_VALIDATE_EMAIL)) {
+            $this->flash('error', trans('admin_mail_notify_invalid'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $this->settingModel->set('notify_email', $notify);
         $this->settingModel->set('smtp_enabled', $enabled);
-        $this->settingModel->set('smtp_host', $host !== '' ? $host : 'smtp.stackmail.com');
+        $this->settingModel->set('smtp_host', $host !== '' ? $host : 'smtp.gmail.com');
         $this->settingModel->set('smtp_port', (string)$port);
         $this->settingModel->set('smtp_secure', $secure);
         $this->settingModel->set('smtp_username', $username);
