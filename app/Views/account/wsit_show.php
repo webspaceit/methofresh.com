@@ -91,7 +91,7 @@ $canReturn = $order['status'] === 'delivered';
             <tbody>
                 <?php foreach ($order['items'] as $item): ?>
                 <tr class="border-b border-honey-600/15 last:border-0">
-                    <td class="px-4 py-3 font-semibold text-brand-800"><?= e($item['product_name']) ?></td>
+                    <td class="px-4 py-3 font-semibold text-brand-800"><?= e(app_locale() === 'bn' && !empty($item['product_name_bn']) ? $item['product_name_bn'] : $item['product_name']) ?></td>
                     <td class="px-4 py-3 text-right text-stone-500"><?= e(format_price((float)$item['price'])) ?></td>
                     <td class="px-4 py-3 text-center"><?= e(format_number((int)$item['quantity'])) ?></td>
                     <td class="px-4 py-3 text-right font-semibold"><?= e(format_price((float)$item['total'])) ?></td>
