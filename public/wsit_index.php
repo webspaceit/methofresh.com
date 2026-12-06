@@ -54,6 +54,7 @@ $router->get('/cart',                    [wsit_CartController::class, 'index']);
 $router->get('/cart/items',              [wsit_CartController::class, 'items']);
 $router->post('/cart/add',               [wsit_CartController::class, 'add']);
 $router->post('/cart/update',            [wsit_CartController::class, 'update']);
+$router->post('/cart/variant',           [wsit_CartController::class, 'changeVariant']);
 $router->post('/cart/remove',            [wsit_CartController::class, 'remove']);
 $router->post('/cart/clear',             [wsit_CartController::class, 'destroy']);
 $router->post('/cart/coupon',            [wsit_CartController::class, 'applyCoupon']);

@@ -80,7 +80,19 @@ $bnDigitsJs = json_encode(app_locale() === 'bn'
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
                                 </div>
-                                <p class="mt-0.5 text-xs font-semibold text-brand-700" x-show="item.variant_label" x-text="item.variant_label"></p>
+                                <p class="mt-0.5 text-xs font-semibold text-brand-700"
+                                   x-show="item.variant_label && (!item.variant_options || item.variant_options.length < 2)"
+                                   x-text="item.variant_label"></p>
+                                <!-- Sizes can be switched here: the new size's price is the line price. -->
+                                <select x-show="item.variant_options && item.variant_options.length > 1"
+                                        x-model.number="item.variant_id"
+                                        @change="setVariant(item.key || item.product_id, item.variant_id)"
+                                        aria-label="<?= e(trans('choose_size')) ?>"
+                                        class="mt-1.5 w-full rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs font-semibold text-stone-700 focus:border-brand-600 focus:outline-none">
+                                    <template x-for="opt in item.variant_options" :key="opt.id">
+                                        <option :value="opt.id" x-text="opt.label + ' — ' + opt.price_display"></option>
+                                    </template>
+                                </select>
                                 <p class="mt-1 text-xs text-stone-500" x-text="item.price_display"></p>
                                 <div class="mt-2 flex items-center justify-between gap-2">
                                     <div class="flex items-center overflow-hidden rounded-lg border border-stone-200 bg-stone-50">

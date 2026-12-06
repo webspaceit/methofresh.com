@@ -152,6 +152,77 @@ class wsit_CartController extends wsit_Controller
         $this->redirect((string)$request->input('return_to', '') === 'checkout' ? '/checkout' : '/cart');
     }
 
+    /**
+     * POST /cart/variant — switch one cart line to another size of the same
+     * product. The line's price comes from the size, so its total changes.
+     * Switching to a size already in the cart merges the two lines.
+     */
+    public function changeVariant(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->json(['ok' => false, 'message' => trans('validate_token')]);
+        }
+
+        $key = (string)$request->input('key', '');
+        $variantId = (int)$request->input('variant_id', 0);
+        $cart = guest_cart();
+        $item = $cart[$key] ?? null;
+
+        if ($item === null) {
+            $this->flash('error', trans('cart_empty'));
+            $this->json(['ok' => false, 'message' => trans('cart_empty')]);
+        }
+
+        $productId = (int)($item['product_id'] ?? 0);
+        $product = $this->productModel->find($productId);
+        $variant = $variantId > 0 ? $this->variantModel->find($variantId) : null;
+
+        // Only a live size of this same, still-active product may replace the
+        // line — never a variant id supplied from another product.
+        if ($product === null || (int)$product['active'] !== 1
+            || $variant === null
+            || (int)$variant['product_id'] !== $productId
+            || (int)$variant['active'] !== 1) {
+            $this->flash('error', trans('size_unavailable'));
+            $this->json(['ok' => false, 'message' => trans('size_unavailable')]);
+        }
+
+        $newKey = $productId . ':' . (int)$variant['id'];
+        $quantity = max(1, (int)$item['quantity']);
+        if ($newKey !== $key) {
+            if (isset($cart[$newKey])) {
+                $quantity += (int)$cart[$newKey]['quantity'];
+            }
+            unset($cart[$key]);
+        }
+
+        $stock = (int)$product['stock'];
+        if ($stock > 0 && $quantity > $stock) {
+            $quantity = $stock;
+        }
+
+        $priceInfo = price_display($variant);
+        $cart[$newKey] = [
+            'product_id'       => $productId,
+            'variant_id'       => (int)$variant['id'],
+            'variant_label_en' => (string)($variant['label_en'] ?? ''),
+            'variant_label_bn' => (string)($variant['label_bn'] ?? ''),
+            'variant_weight'   => (float)($variant['weight'] ?? 0),
+            'name'             => $this->productModel->name($product),
+            'slug'             => $product['slug'],
+            'image'            => $product['image'],
+            'stock'            => $stock,
+            'unit_price'       => (float)$variant['price'],
+            'current_price'    => $priceInfo['current'],
+            'sale_price'       => $priceInfo['sale'],
+            'quantity'         => $quantity,
+        ];
+        $_SESSION['cart'] = $cart;
+
+        $this->cartJsonResponse(trans('cart_updated'));
+    }
+
     public function remove(wsit_Request $request): void
     {
         // Cart lines are keyed "productId" or "productId:variantId".
@@ -225,6 +296,17 @@ class wsit_CartController extends wsit_Controller
             $items[] = [
                 'key'           => (string)$key,
                 'product_id'    => (int)($item['product_id'] ?? $key),
+                'variant_id'    => (int)($item['variant_id'] ?? 0),
+                // Every size of the product, so the cart drawer can switch the
+                // line without leaving the page.
+                'variant_options' => array_map(
+                    static fn(array $size): array => [
+                        'id'            => (int)$size['id'],
+                        'label'         => variant_label($size),
+                        'price_display' => format_price((float)price_display($size)['current']),
+                    ],
+                    product_sizes((int)($item['product_id'] ?? $key))
+                ),
                 'variant_label' => (string)($item['variant_label'] ?? ''),
                 'name'          => $item['name'],
                 'slug'          => $item['slug'],

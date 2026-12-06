@@ -890,6 +890,7 @@ return [
     'cart_cleared'       => 'Cart cleared.',
     'out_of_stock_msg'   => 'Sorry, this product is out of stock.',
     'stock_insufficient' => 'Not enough stock available.',
+    'size_unavailable'   => 'That size is no longer available.',
     'login_required'     => 'Please login to continue.',
     'order_placed'       => 'Your order has been placed successfully!',
     'order_not_found'    => 'Order not found.',

@@ -45,6 +45,7 @@
     'cartAdd'       => locale_url('/cart/add'),
     'cartItems'     => locale_url('/cart/items'),
     'cartUpdate'    => locale_url('/cart/update'),
+    'cartVariant'   => locale_url('/cart/variant'),
     'cartRemove'    => locale_url('/cart/remove'),
     'cartClear'     => locale_url('/cart/clear'),
     'searchSuggest' => locale_url('/search/suggest'),

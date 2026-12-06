@@ -117,6 +117,14 @@
                 form.append('quantity[' + cartKey + ']', quantity);
                 this.cartAction(CFG.cartUpdate, form);
             },
+            // Switch a cart line to another size of the same product; the
+            // server re-prices the line and answers with the whole cart.
+            setVariant(cartKey, variantId) {
+                const form = new FormData();
+                form.append('key', cartKey);
+                form.append('variant_id', variantId);
+                this.cartAction(CFG.cartVariant, form);
+            },
             removeItem(cartKey) {
                 const form = new FormData();
                 form.append('key', cartKey);
