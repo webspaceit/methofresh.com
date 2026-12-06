@@ -23,7 +23,7 @@ RewriteEngine On
 # ---------------------------------------------------------------------------
 # storage holds runtime data (the translation cache), so it is denied like the
 # other internals.
-RewriteRule ^(?:app|database|storage|vendor|node_modules|resources)(?:/|$) - [F,L]
+RewriteRule ^(?:app|bin|database|storage|vendor|node_modules|resources)(?:/|$) - [F,L]
 RewriteRule ^composer\.(?:json|lock)$ - [F,L]
 RewriteRule ^(?:package|package-lock)\.json$ - [F,L]
 RewriteRule ^tailwind\.config\.js$ - [F,L]
