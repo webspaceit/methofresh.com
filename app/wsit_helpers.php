@@ -1773,7 +1773,7 @@ function visitor_ip_key(string $ip): string
     return implode(':', $parts);
 }
 
-function format_date(string $date, string $format = 'H:i d-m-Y'): string
+function format_date(string $date, string $format = 'h:i A d-m-Y'): string
 {
     // Parse the date as UTC first (MySQL stores CURRENT_TIMESTAMP in UTC)
     $dt = DateTime::createFromFormat('Y-m-d H:i:s', $date, new DateTimeZone('UTC'));
