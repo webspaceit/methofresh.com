@@ -155,12 +155,15 @@ class MessagingDispatcher
     public static function defer(callable $work): void
     {
         register_shutdown_function(static function () use ($work): void {
+            error_log('[DEFER] Shutdown function executing deferred work', 0);
             if (function_exists('fastcgi_finish_request')) {
                 @fastcgi_finish_request();
             }
             try {
                 $work();
-            } catch (\Throwable) {
+                error_log('[DEFER] Deferred work completed successfully', 0);
+            } catch (\Throwable $e) {
+                error_log('[DEFER] Deferred work threw exception: ' . $e->getMessage(), 0);
                 // Background work must stay silent.
             }
         });
