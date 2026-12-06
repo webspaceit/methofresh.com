@@ -1705,12 +1705,20 @@ function visitor_ip_key(string $ip): string
 
 function format_date(string $date, string $format = 'Y-m-d H:i'): string
 {
-    $ts = strtotime($date);
-    if ($ts === false) {
-        return $date;
+    // Parse the date as UTC first (MySQL stores CURRENT_TIMESTAMP in UTC)
+    $dt = DateTime::createFromFormat('Y-m-d H:i:s', $date, new DateTimeZone('UTC'));
+    if ($dt === false) {
+        // Fallback: try strtotime
+        $ts = strtotime($date);
+        if ($ts === false) {
+            return $date;
+        }
+        $formatted = date($format, $ts);
+    } else {
+        // Convert from UTC to app timezone (Asia/Dhaka)
+        $dt->setTimezone(new DateTimeZone(date_default_timezone_get()));
+        $formatted = $dt->format($format);
     }
-
-    $formatted = date($format, $ts);
 
     // Convert to Bengali digits and month names when locale is bn.
     if (app_locale() === 'bn') {
