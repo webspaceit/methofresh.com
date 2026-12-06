@@ -561,6 +561,7 @@ return [
     'admin_mail_notify'            => 'Order notification email',
     'admin_mail_notify_hint'       => 'Where new-order alerts are sent. Leave blank to use the Contact Notification Email above.',
     'admin_mail_notify_invalid'    => 'Please enter a valid order notification email address.',
+    'admin_mail_app_password_hint' => 'Gmail rejects the account password. Turn on 2-Step Verification in the Google Account, create a 16-character App Password (Security > App passwords), paste it into the password field without spaces, and send the test again.',
     'admin_seo'                     => 'SEO Settings',
     'admin_seo_sub'                 => 'Control how your site appears in search engines and social media.',
     'admin_seo_og_image'            => 'Default OG Image',

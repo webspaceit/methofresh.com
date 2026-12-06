@@ -959,7 +959,8 @@ class wsit_AdminController extends wsit_Controller
         $port     = (int)$request->input('smtp_port', mf_smtp_default_port());
         $secure   = strtolower(trim((string)$request->input('smtp_secure', 'ssl')));
         $username = trim((string)$request->input('smtp_username'));
-        $password = trim((string)$request->input('smtp_password'));
+        // App Passwords are shown with spaces; they are not part of the value.
+        $password = preg_replace('/\s+/', '', (string)$request->input('smtp_password'));
 
         if (!in_array($secure, ['ssl', 'tls', 'none'], true)) {
             $secure = 'ssl';
@@ -1028,7 +1029,11 @@ class wsit_AdminController extends wsit_Controller
         if ($sent) {
             $this->flash('success', trans('admin_mail_test_sent') . ': ' . $to);
         } else {
-            $this->flash('error', trans('admin_mail_test_failed') . ': ' . ($problem ?? 'unknown error'));
+            $message = trans('admin_mail_test_failed') . ': ' . ($problem ?? 'unknown error');
+            if (preg_match('/5\.7\.9|Application-specific password/i', (string)$problem)) {
+                $message .= ' ' . trans('admin_mail_app_password_hint');
+            }
+            $this->flash('error', $message);
         }
         $this->redirect('/mf-dashboard/settings');
     }

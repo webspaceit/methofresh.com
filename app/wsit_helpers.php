@@ -2883,7 +2883,9 @@ function mf_smtp_settings(): array
         'port'     => $port,
         'secure'   => $secure,
         'username' => site_setting('smtp_username', ''),
-        'password' => site_setting('smtp_password', ''),
+        // Gmail shows App Passwords in four spaced groups; the spaces are only
+        // for reading and break AUTH, so they are dropped here.
+        'password' => preg_replace('/\s+/', '', site_setting('smtp_password', '')),
     ];
 }
 
@@ -3014,6 +3016,11 @@ function mf_smtp_send(string $to, string $from, array $headers, string $body, ?s
         }
         $send(base64_encode($config['password']));
         if (!$reply([235], 'AUTH password')) {
+            // Google answers a normal account password with 534-5.7.9 and a
+            // link to App Passwords; name the step instead of only relaying it.
+            if (preg_match('/5\.7\.9|Application-specific password/i', (string)$error)) {
+                $error .= '\n' . 'Gmail needs an App Password, not the account password: turn on 2-Step Verification, then create one under Google Account > Security > App passwords and save it here.';
+            }
             return $finish(false);
         }
     }
