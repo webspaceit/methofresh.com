@@ -49,14 +49,17 @@ $bnDigitsJs = json_encode('০১২৩৪৫৬৭৮৯', JSON_UNESCAPED_UNICO
                     <div class="mt-2 flex items-center gap-2 flex-wrap">
                         <div class="flex items-center rounded-lg border border-honey-600/15">
                             <button type="button" @click="qty = Math.max(1, qty - 1); $el.closest('form').watchLines()" class="px-3 py-1.5 font-bold text-stone-500 hover:text-brand-700">−</button>
+                            <!-- Bengali store: a number input always paints Latin
+                                 digits, so its own text is made transparent and
+                                 the Bengali count below is what the customer sees.
+                                 Without this both digits showed ("1১"). -->
                             <input type="number" name="quantity[<?= e((string)$cartKey) ?>]" :value="qty" min="1" :max="stock"
-                                   class="w-12 text-center text-sm font-bold focus:outline-none bg-transparent" readonly>
-                            <!-- Bengali store: the number input keeps its native
-                                 (editable-form) digits, so the visible count comes
-                                 from this read-only overlay instead. -->
-                            <span x-show="<?= $isBn ? 'true' : 'false' ?>" x-cloak aria-hidden="true"
+                                   class="w-12 text-center text-sm font-bold focus:outline-none bg-transparent <?= $isBn ? 'text-transparent caret-transparent' : '' ?>" readonly>
+                            <?php if ($isBn): ?>
+                            <span aria-hidden="true"
                                   class="pointer-events-none -ml-12 w-12 text-center text-sm font-bold"
                                   x-text="qtyLabel(qty)"><?= e(format_number((int)$item['quantity'])) ?></span>
+                            <?php endif; ?>
                             <button type="button" @click="qty = Math.min(stock, qty + 1); $el.closest('form').watchLines()" class="px-3 py-1.5 font-bold text-stone-500 hover:text-brand-700">+</button>
                         </div>
 
