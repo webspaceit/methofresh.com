@@ -148,7 +148,8 @@ class wsit_AdminController extends wsit_Controller
         }
 
         return $this->view('admin/orders/wsit_show', [
-            'pageTitle' => trans('admin_orders') . ' #' . $order['order_number'],
+            'pageTitle'      => trans('admin_orders') . ' #' . $order['order_number'],
+            'steadfastReady' => steadfast_configured(),
             'order'     => $order,
         ], 'wsit_admin_material');
     }
@@ -244,10 +245,213 @@ class wsit_AdminController extends wsit_Controller
                 }
             }
 
-            $this->flash('success', trans('admin_updated'));
+            $message  = trans('admin_updated');
+            $flashKey = 'success';
+
+            // A confirmed order can be booked with Steadfast straight away; the
+            // API call is best effort so a courier problem never blocks the
+            // status change itself.
+            if ($order !== null
+                && $status === 'processing'
+                && $oldStatus === 'pending'
+                && empty($order['steadfast_consignment_id'])
+                && steadfast_configured()
+                && steadfast_settings()['auto_submit']
+            ) {
+                $result = $this->bookSteadfast($id, $order);
+                if ($result['ok']) {
+                    $message .= ' ' . trans('admin_steadfast_sent', ['code' => $this->steadfastCode($result)]);
+                } else {
+                    $flashKey = 'error';
+                    $message .= ' ' . trans('admin_steadfast_failed') . ' ' . steadfast_error_text($result['error']);
+                }
+            }
+
+            $this->flash($flashKey, $message);
         }
 
         $this->redirect('/mf-dashboard/orders/' . $id);
+    }
+
+    /** Build the Steadfast create_order payload for one order. */
+    private function steadfastPayload(array $order): array
+    {
+        $items = array_map(static fn(array $item): string => (string)$item['product_name'], $order['items'] ?? []);
+        $description = implode(', ', array_slice($items, 0, 3));
+        if (count($items) > 3) {
+            $description .= ' +' . (count($items) - 3);
+        }
+
+        $address = trim(implode(', ', array_filter([
+            trim((string)($order['shipping_address'] ?? '')),
+            trim((string)($order['shipping_city'] ?? '')),
+            trim((string)($order['shipping_postal'] ?? '')),
+        ])));
+
+        $payload = [
+            'invoice'           => (string)$order['order_number'],
+            'recipient_name'    => (string)$order['shipping_name'],
+            'recipient_phone'   => preg_replace('/\D+/', '', (string)$order['shipping_phone']),
+            'recipient_address' => $address,
+            'cod_amount'        => strtolower((string)$order['payment_method']) === 'cod' ? (float)$order['total'] : 0,
+            'item_description'  => mb_substr($description, 0, 250),
+        ];
+
+        $email = trim((string)($order['shipping_email'] ?? ''));
+        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $payload['recipient_email'] = $email;
+        }
+        $note = trim((string)($order['notes'] ?? ''));
+        if ($note !== '') {
+            $payload['note'] = mb_substr($note, 0, 250);
+        }
+
+        return $payload;
+    }
+
+    /**
+     * Book one order with Steadfast and store the returned parcel ids.
+     *
+     * @return array{ok: bool, error: string, data: array}
+     */
+    private function bookSteadfast(int $orderId, array $order): array
+    {
+        $service = new \App\Services\Courier\SteadfastService();
+        if (!$service->isConfigured()) {
+            return ['ok' => false, 'error' => 'not_configured', 'data' => []];
+        }
+
+        $response = $service->createOrder($this->steadfastPayload($order));
+        if (!$response['ok']) {
+            return ['ok' => false, 'error' => $response['error'], 'data' => []];
+        }
+
+        $consignment = is_array($response['data']['consignment'] ?? null) ? $response['data']['consignment'] : [];
+        $consignmentId = trim((string)($consignment['consignment_id'] ?? ''));
+        if ($consignmentId === '') {
+            return ['ok' => false, 'error' => trans('admin_steadfast_no_consignment'), 'data' => []];
+        }
+
+        $trackingCode = trim((string)($consignment['tracking_code'] ?? ''));
+        $status       = trim((string)($consignment['status'] ?? 'in_review'));
+
+        $this->orderModel->saveSteadfast($orderId, [
+            'steadfast_consignment_id' => $consignmentId,
+            'steadfast_tracking_code'  => $trackingCode,
+            'steadfast_status'         => mb_substr($status, 0, 50),
+            'steadfast_sent_at'        => date('Y-m-d H:i:s'),
+        ]);
+
+        return ['ok' => true, 'error' => '', 'data' => [
+            'consignment_id' => $consignmentId,
+            'tracking_code'  => $trackingCode,
+            'status'         => $status,
+        ]];
+    }
+
+    /** Tracking code, or the consignment id when no code came back. */
+    private function steadfastCode(array $result): string
+    {
+        $data = $result['data'] ?? [];
+        $code = trim((string)($data['tracking_code'] ?? ''));
+        return $code !== '' ? $code : (string)($data['consignment_id'] ?? '');
+    }
+
+    /** Book this order with Steadfast from the order page. */
+    public function steadfastSubmit(wsit_Request $request, int $id): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $order = $this->orderModel->findWithItems($id);
+        if ($order === null) {
+            $this->flash('error', trans('order_not_found'));
+            $this->redirect('/mf-dashboard/orders');
+        }
+        if (!empty($order['steadfast_consignment_id'])) {
+            $this->flash('success', trans('admin_steadfast_already'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+        if ((string)$order['status'] === 'cancelled') {
+            $this->flash('error', trans('admin_steadfast_cancelled'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $result = $this->bookSteadfast($id, $order);
+        if ($result['ok']) {
+            $this->flash('success', trans('admin_steadfast_sent', ['code' => $this->steadfastCode($result)]));
+        } else {
+            $this->flash('error', trans('admin_steadfast_failed') . ' ' . steadfast_error_text($result['error']));
+        }
+        $this->redirect('/mf-dashboard/orders/' . $id);
+    }
+
+    /** Pull the current Steadfast delivery status for a booked parcel. */
+    public function steadfastSync(wsit_Request $request, int $id): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $order = $this->orderModel->findWithItems($id);
+        $consignmentId = $order !== null ? trim((string)($order['steadfast_consignment_id'] ?? '')) : '';
+        if ($consignmentId === '') {
+            $this->flash('error', trans('admin_steadfast_not_sent'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $response = (new \App\Services\Courier\SteadfastService())->statusByConsignment($consignmentId);
+        if (!$response['ok']) {
+            $this->flash('error', trans('admin_steadfast_sync_failed') . ' ' . steadfast_error_text($response['error']));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $status = trim((string)($response['data']['delivery_status'] ?? ''));
+        if ($status !== '') {
+            $this->orderModel->saveSteadfast($id, ['steadfast_status' => mb_substr($status, 0, 50)]);
+        }
+
+        $this->flash('success', trans('admin_steadfast_synced') . ' ' . steadfast_status_label($status));
+        $this->redirect('/mf-dashboard/orders/' . $id);
+    }
+
+    /** Save the Steadfast merchant API credentials and booking behaviour. */
+    public function updateSteadfastSettings(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $current = steadfast_settings();
+        $enabled = $request->input('steadfast_enabled') === '1' ? '1' : '0';
+        $auto    = $request->input('steadfast_auto_submit') === '1' ? '1' : '0';
+        // Keys are pasted with stray spaces now and then; they are not part of
+        // the value.
+        $apiKey  = preg_replace('/\s+/', '', (string)$request->input('steadfast_api_key'));
+        $secret  = preg_replace('/\s+/', '', (string)$request->input('steadfast_secret_key'));
+
+        $effectiveKey    = $apiKey !== '' ? $apiKey : $current['api_key'];
+        $effectiveSecret = $secret !== '' ? $secret : $current['secret_key'];
+        if ($enabled === '1' && ($effectiveKey === '' || $effectiveSecret === '')) {
+            $this->flash('error', trans('admin_steadfast_credentials_invalid'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $this->settingModel->set('steadfast_enabled', $enabled);
+        $this->settingModel->set('steadfast_auto_submit', $auto);
+        if ($apiKey !== '') {
+            $this->settingModel->set('steadfast_api_key', $apiKey);
+        }
+        if ($secret !== '') {
+            $this->settingModel->set('steadfast_secret_key', $secret);
+        }
+
+        $this->flash('success', trans('admin_steadfast_saved'));
+        $this->redirect('/mf-dashboard/settings');
     }
 
     public function customers(): string
@@ -621,6 +825,7 @@ class wsit_AdminController extends wsit_Controller
             'contactEmail'    => $this->settingModel->get('contact_email', 'support@methofresh.com'),
             'autoAccount'     => auto_create_account_on_order(),
             'requireLogin'    => require_login_for_existing_account(),
+            'steadfast'       => steadfast_settings(),
         ], 'wsit_admin_material');
     }
 

@@ -17,6 +17,12 @@ class wsit_Order extends wsit_Model
         $this->usersTable = table('users');
     }
 
+    /** Persist the Steadfast parcel details returned by the merchant API. */
+    public function saveSteadfast(int $id, array $data): void
+    {
+        $this->updateRecord($this->table, $data, ['id' => $id]);
+    }
+
     public function create(array $data): int
     {
         return (int)$this->insertRecord($this->table, $data);

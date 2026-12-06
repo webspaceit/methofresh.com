@@ -4546,3 +4546,54 @@ function facebook_pixel_track(string $event, array $params = []): string
     $json = json_encode($params, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     return "fbq('track', '" . e($event) . "', " . $json . ');';
 }
+
+// ---------------------------------------------------------------------------
+// Steadfast Courier (merchant API)
+// ---------------------------------------------------------------------------
+
+/**
+ * Steadfast account settings, read from the dashboard settings table.
+ *
+ * @return array{enabled: bool, api_key: string, secret_key: string, base_url: string, auto_submit: bool}
+ */
+function steadfast_settings(): array
+{
+    return [
+        'enabled'     => site_setting('steadfast_enabled', '0') === '1',
+        'api_key'     => site_setting('steadfast_api_key', ''),
+        'secret_key'  => site_setting('steadfast_secret_key', ''),
+        'base_url'    => 'https://portal.packzy.com/api/v1',
+        'auto_submit' => site_setting('steadfast_auto_submit', '0') === '1',
+    ];
+}
+
+/** True when both merchant API keys are saved and the courier is switched on. */
+function steadfast_configured(): bool
+{
+    $config = steadfast_settings();
+    return $config['enabled'] && $config['api_key'] !== '' && $config['secret_key'] !== '';
+}
+
+/** Human label for a Steadfast delivery status value. */
+function steadfast_status_label(string $status): string
+{
+    $status = strtolower(trim($status));
+    if ($status === '') {
+        return '';
+    }
+    $key = 'sf_status_' . $status;
+    $label = trans($key);
+    return $label === $key ? $status : $label;
+}
+
+/** Booking error turned into something the admin can act on. */
+function steadfast_error_text(string $error): string
+{
+    if ($error === 'not_configured') {
+        return trans('admin_steadfast_not_configured');
+    }
+    if ($error === 'curl_missing') {
+        return trans('admin_steadfast_curl_missing');
+    }
+    return $error !== '' ? $error : trans('admin_steadfast_unknown_error');
+}

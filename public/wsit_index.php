@@ -97,6 +97,7 @@ $router->post('/mf-dashboard/settings/captcha',            [wsit_AdminController
 $router->post('/mf-dashboard/settings/contact-email',      [wsit_AdminController::class, 'updateContactEmail']);
 $router->post('/mf-dashboard/settings/mail',               [wsit_AdminController::class, 'updateMailSettings']);
 $router->post('/mf-dashboard/settings/mail-test',          [wsit_AdminController::class, 'sendTestMail']);
+$router->post('/mf-dashboard/settings/steadfast',          [wsit_AdminController::class, 'updateSteadfastSettings']);
 $router->post('/mf-dashboard/settings/account-settings',   [wsit_AdminController::class, 'updateAccountSettings']);
 $router->post('/mf-dashboard/settings/announcement',       [wsit_AdminController::class, 'updateAnnouncement']);
 $router->post('/mf-dashboard/settings/coupon',             [wsit_AdminController::class, 'updateCoupon']);
@@ -110,6 +111,8 @@ $router->get('/mf-dashboard/orders/search',                [wsit_AdminController
 $router->get('/mf-dashboard/search',                       [wsit_AdminController::class, 'searchJson']);
 $router->get('/mf-dashboard/orders/{id}',                  [wsit_AdminController::class, 'orderShow']);
 $router->post('/mf-dashboard/orders/{id}/status',          [wsit_AdminController::class, 'updateStatus']);
+$router->post('/mf-dashboard/orders/{id}/steadfast',       [wsit_AdminController::class, 'steadfastSubmit']);
+$router->post('/mf-dashboard/orders/{id}/steadfast-sync',  [wsit_AdminController::class, 'steadfastSync']);
 $router->get('/mf-dashboard/products',                     [wsit_AdminProductController::class, 'index']);
 $router->post('/mf-dashboard/products/watermark',          [wsit_AdminProductController::class, 'watermarkBatch']);
 $router->get('/mf-dashboard/products/watermark/status',    [wsit_AdminProductController::class, 'watermarkStatus']);

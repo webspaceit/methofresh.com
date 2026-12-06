@@ -525,6 +525,64 @@ $isUrlMismatch = $globalLocale !== app_locale();
         </form>
     </div>
 
+    <!-- ── Steadfast courier ── -->
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4v11h2m7 0h3m0 0V8h4l3 4v4h-2"/>
+                </svg>
+            </span>
+            <div>
+                <h2 class="font-bold text-stone-900"><?= e(trans('admin_steadfast_title')) ?></h2>
+                <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_steadfast_desc')) ?></p>
+            </div>
+        </div>
+
+        <?php $steadfast = $steadfast ?? steadfast_settings(); ?>
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/steadfast')) ?>" class="p-5 space-y-3">
+            <?= csrf_field() ?>
+            <label class="flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition <?= $steadfast['enabled'] ? 'border-brand-500 bg-brand-50' : 'border-stone-200 hover:border-stone-300' ?>">
+                <input type="checkbox" name="steadfast_enabled" value="1" <?= $steadfast['enabled'] ? 'checked' : '' ?> class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500">
+                <div class="flex-1">
+                    <p class="font-bold text-stone-900"><?= e(trans('admin_steadfast_enable')) ?></p>
+                    <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_steadfast_enable_hint')) ?></p>
+                </div>
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_steadfast_api_key')) ?></label>
+                    <input type="password" name="steadfast_api_key" value="" autocomplete="new-password"
+                           placeholder="<?= $steadfast['api_key'] !== '' ? '••••••••' : '' ?>"
+                           class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_steadfast_secret_key')) ?></label>
+                    <input type="password" name="steadfast_secret_key" value="" autocomplete="new-password"
+                           placeholder="<?= $steadfast['secret_key'] !== '' ? '••••••••' : '' ?>"
+                           class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+            </div>
+            <p class="text-xs text-stone-400"><?= e(trans('admin_steadfast_key_hint')) ?></p>
+
+            <label class="flex items-start gap-4 p-4 rounded-xl border border-stone-200">
+                <input type="checkbox" name="steadfast_auto_submit" value="1" <?= $steadfast['auto_submit'] ? 'checked' : '' ?> class="mt-0.5 w-5 h-5 rounded text-brand-600 focus:ring-brand-500">
+                <div class="flex-1">
+                    <p class="font-bold text-stone-900"><?= e(trans('admin_steadfast_auto')) ?></p>
+                    <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_steadfast_auto_hint')) ?></p>
+                </div>
+            </label>
+
+            <div class="pt-2">
+                <button type="submit"
+                        class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 text-sm font-bold transition">
+                    <?= e(trans('admin_save')) ?>
+                </button>
+            </div>
+        </form>
+    </div>
+
     <!-- ── Announcement bar ── -->
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">

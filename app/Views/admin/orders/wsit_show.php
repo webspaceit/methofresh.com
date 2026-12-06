@@ -67,6 +67,70 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
         </div>
     </div>
 
+    <?php
+    $sfSent  = !empty($order['steadfast_consignment_id']);
+    $sfReady = $steadfastReady ?? steadfast_configured();
+    $sfCod   = strtolower((string)$order['payment_method']) === 'cod' ? (float)$order['total'] : 0;
+    ?>
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4v11h2m7 0h3m0 0V8h4l3 4v4h-2"/>
+                </svg>
+            </span>
+            <div>
+                <h2 class="font-bold text-stone-900"><?= e(trans('admin_steadfast_title')) ?></h2>
+                <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_steadfast_desc')) ?></p>
+            </div>
+        </div>
+        <div class="p-5 text-sm">
+            <?php if ($sfSent): ?>
+            <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div>
+                    <dt class="text-xs text-stone-500"><?= e(trans('admin_steadfast_consignment')) ?></dt>
+                    <dd class="font-mono font-bold text-stone-800"><?= e((string)$order['steadfast_consignment_id']) ?></dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-stone-500"><?= e(trans('admin_steadfast_tracking')) ?></dt>
+                    <dd class="font-mono font-bold text-brand-700"><?= e((string)($order['steadfast_tracking_code'] ?? '')) ?></dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-stone-500"><?= e(trans('admin_steadfast_status')) ?></dt>
+                    <dd class="font-semibold text-stone-800"><?= e(steadfast_status_label((string)($order['steadfast_status'] ?? ''))) ?></dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-stone-500"><?= e(trans('admin_steadfast_sent_at')) ?></dt>
+                    <dd class="text-stone-700"><?= e(!empty($order['steadfast_sent_at']) ? format_date($order['steadfast_sent_at']) : '') ?></dd>
+                </div>
+            </dl>
+            <form method="post" action="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'] . '/steadfast-sync')) ?>" class="mt-4">
+                <?= csrf_field() ?>
+                <button type="submit" class="rounded-xl border border-brand-600 text-brand-700 hover:bg-brand-50 px-4 py-2 text-sm font-bold transition">
+                    <?= e(trans('admin_steadfast_sync')) ?>
+                </button>
+            </form>
+            <?php elseif (!$sfReady): ?>
+            <p class="text-stone-600"><?= e(trans('admin_steadfast_not_configured')) ?></p>
+            <a href="<?= e(locale_url('/mf-dashboard/settings')) ?>" class="mt-2 inline-block text-sm font-bold text-brand-700 hover:underline"><?= e(trans('admin_steadfast_open_settings')) ?> →</a>
+            <?php elseif ($order['status'] === 'pending'): ?>
+            <p class="text-stone-600"><?= e(trans('admin_steadfast_confirm_first')) ?></p>
+            <?php elseif ($order['status'] === 'cancelled'): ?>
+            <p class="text-stone-600"><?= e(trans('admin_steadfast_cancelled')) ?></p>
+            <?php else: ?>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <p class="text-stone-600"><?= e(trans('admin_steadfast_send_hint')) ?> <span class="font-bold text-stone-900"><?= e(format_price($sfCod)) ?></span></p>
+                <form method="post" action="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'] . '/steadfast')) ?>">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 text-sm font-bold transition">
+                        <?= e(trans('admin_steadfast_send')) ?>
+                    </button>
+                </form>
+            </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-x-auto mb-6">
         <table class="w-full text-sm admin-table">
             <thead>
