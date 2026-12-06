@@ -1810,6 +1810,9 @@ function format_date(string $date, string $format = 'h:i A d-m-Y'): string
         $formatted = str_replace(array_keys($monthsFull), array_values($monthsFull), $formatted);
         $formatted = str_replace(array_keys($monthsShort), array_values($monthsShort), $formatted);
 
+        // Convert AM/PM markers to Bengali.
+        $formatted = str_replace(['AM', 'PM'], ['পূর্বাহ্ন', 'অপরাহ্ন'], $formatted);
+
         // Convert ASCII digits to Bengali digits.
         $bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
         $en = ['0','1','2','3','4','5','6','7','8','9'];
