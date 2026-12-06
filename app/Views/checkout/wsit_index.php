@@ -67,12 +67,24 @@ $lineQuantities = [];
 $linePrices = [];
 $lineWeights = [];
 $lineStocks = [];
+$lineVariants = [];
+$lineVariantIds = [];
 foreach ((array)$cart as $cartKey => $cartItem) {
     $k = (string)($cartItem['key'] ?? $cartKey);
     $lineQuantities[$k] = max(1, (int)($cartItem['quantity'] ?? 1));
     $linePrices[$k] = (float)($cartItem['current_price'] ?? 0);
     $lineWeights[$k] = (float)($cartItem['weight'] ?? 0);
     $lineStocks[$k] = (int)($cartItem['stock'] ?? 0);
+    $lineVariantIds[$k] = (int)($cartItem['variant_id'] ?? 0);
+    // Sizes of this line's product, for the summary's size picker.
+    $lineVariants[$k] = array_map(
+        static fn(array $size): array => [
+            'id'    => (int)$size['id'],
+            'label' => variant_label($size),
+            'price' => format_price((float)price_display($size)['current']),
+        ],
+        product_sizes((int)($cartItem['product_id'] ?? 0))
+    );
 }
 
 $shipPayload = [
@@ -96,7 +108,10 @@ $shipPayload = [
     'itemPrices'    => $linePrices,
     'itemWeights'   => $lineWeights,
     'itemStocks'    => $lineStocks,
+    'variants'      => $lineVariants,
+    'variantIds'    => $lineVariantIds,
     'updateUrl'     => locale_url('/cart/update'),
+    'variantUrl'    => locale_url('/cart/variant'),
     'csrf'          => csrf_token(),
 ];
 $shipJson = json_encode($shipPayload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
@@ -143,6 +158,8 @@ function checkoutShip(p) {
         _addrCity: p.initialCity || '',
         // Order-summary state: quantity per cart line, plus the money it feeds.
         quantities: Object.assign({}, p.quantities || {}),
+        // Chosen size per cart line, so a size switch keeps its menu in sync.
+        variantSel: Object.assign({}, p.variantIds || {}),
         subtotal: Number(p.subtotal) || 0,
         discount: Number(p.discount) || 0,
         qtyBusy: false,
@@ -261,6 +278,53 @@ function checkoutShip(p) {
                 })
                 .catch(() => {})
                 .finally(() => { this.qtyBusy = false; });
+        },
+        // Size switch on a summary line: the server re-prices the line and
+        // this page updates in place, so the billing form keeps its values.
+        setVariant(key, variantId) {
+            variantId = Number(variantId) || 0;
+            if (this.qtyBusy || !variantId) return;
+            this.qtyBusy = true;
+
+            const body = new FormData();
+            body.append('_token', p.csrf || '');
+            body.append('key', key);
+            body.append('variant_id', String(variantId));
+
+            fetch(p.variantUrl, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body,
+                credentials: 'same-origin',
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (!data || !data.ok) {
+                        this.notify(false, data && data.message);
+                        return;
+                    }
+                    // Every line comes back re-priced: update the flat maps the
+                    // summary reads (unit price, weight, stock) before
+                    // applyCart() recomputes totals, discount and shipping.
+                    (data.cart.items || []).forEach((it) => {
+                        p.itemPrices[it.key] = Number(it.price) || 0;
+                        p.itemWeights[it.key] = Number(it.weight) || 0;
+                        p.itemStocks[it.key] = Number(it.stock) || 0;
+                        this.variantSel[it.key] = Number(it.variant_id) || 0;
+                    });
+                    this.applyCart(data.cart);
+                })
+                .catch(() => {})
+                .finally(() => { this.qtyBusy = false; });
+        },
+        // A line's unit price as last returned by the cart endpoints.
+        linePrice(key) {
+            return this.shipFmt(Number((p.itemPrices && p.itemPrices[key]) || 0));
+        },
+        // Storefront toast, used when a size switch is refused.
+        notify(ok, message) {
+            if (!message || !window.Alpine || typeof window.Alpine.$data !== 'function') return;
+            try { window.Alpine.$data(document.body).showToast(ok, message); } catch (e) {}
         },
         applyCart(cart) {
             if (!cart) return;
@@ -639,11 +703,14 @@ $firstMethodKey = array_key_first($paymentMethods);
             <h2 class="font-bold text-lg mb-4"><?= e(trans('order_summary')) ?></h2>
             <div class="space-y-3 max-h-[40vh] overflow-y-auto pr-1">
                 <?php foreach ($cart as $cartKey => $item):
-                    $ck = e((string)($item['key'] ?? $cartKey));
+                    $cRawKey = (string)($item['key'] ?? $cartKey);
+                    $ck = e($cRawKey);
                     $cq = max(1, (int)$item['quantity']);
                     $cStock = (int)($item['stock'] ?? 0);
+                    $cSizes = $lineVariants[$cRawKey] ?? [];
                 ?>
-                <div class="flex items-center gap-3">
+                <!-- A line merged away by a size switch loses its quantity and hides. -->
+                <div class="flex items-center gap-3" x-show="(quantities['<?= $ck ?>'] || 0) > 0">
                     <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-honey-100/40 shrink-0">
                         <img src="<?= e(image_url($item['image'] ?? '', $item['name'] ?? '', 100)) ?>" alt="" class="w-full h-full object-cover">
                         <span class="absolute -top-0 -right-0 inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-white text-[9px] font-bold"
@@ -651,8 +718,22 @@ $firstMethodKey = array_key_first($paymentMethods);
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-semibold text-stone-800 line-clamp-1"><?= e($item['name']) ?></p>
+                        <?php if (count($cSizes) > 1): ?>
+                        <!-- Switching the size here re-prices the line without
+                             reloading, so the billing form keeps its values. -->
+                        <select x-model.number="variantSel['<?= $ck ?>']"
+                                @change="setVariant('<?= $ck ?>', variantSel['<?= $ck ?>'])"
+                                aria-label="<?= e(trans('choose_size')) ?>"
+                                class="mt-0.5 w-full max-w-[12rem] rounded-lg border border-honey-600/20 bg-cream px-2 py-1 text-[11px] font-semibold text-stone-700 focus:border-brand-600 focus:outline-none">
+                            <?php foreach ($cSizes as $size): ?>
+                            <option value="<?= (int)$size['id'] ?>"><?= e($size['label'] . ' — ' . $size['price']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php elseif (!empty($item['variant_label'])): ?>
+                        <p class="text-[11px] font-semibold text-brand-700"><?= e($item['variant_label']) ?></p>
+                        <?php endif; ?>
                         <p class="text-xs text-stone-500">
-                            <?= e(format_price((float)$item['current_price'])) ?><span
+                            <span x-text="linePrice('<?= $ck ?>')"><?= e(format_price((float)$item['current_price'])) ?></span><span
                                 x-show="quantities['<?= $ck ?>'] > 1"
                                 x-text="' × ' + fmtQty(quantities['<?= $ck ?>'])"
                                 <?= $cq > 1 ? '' : 'x-cloak' ?>></span>

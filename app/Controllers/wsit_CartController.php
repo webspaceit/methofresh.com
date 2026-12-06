@@ -81,9 +81,19 @@ class wsit_CartController extends wsit_Controller
 
         $priceInfo = $variant !== null ? price_display($variant) : price_display($product);
         $stock = (int)$product['stock'];
-        $cartKey = $variantId > 0 ? $productId . ':' . $variantId : (string)$productId;
 
+        // A cart line keeps its key when the customer switches its size (the
+        // checkout summary binds to it), so look for an existing line by the
+        // product+size pair instead of trusting the key format.
         $cart = guest_cart();
+        $cartKey = $variantId > 0 ? $productId . ':' . $variantId : (string)$productId;
+        foreach ($cart as $existingKey => $existing) {
+            if ((int)($existing['product_id'] ?? 0) === $productId
+                && (int)($existing['variant_id'] ?? 0) === $variantId) {
+                $cartKey = (string)$existingKey;
+                break;
+            }
+        }
         $existingQty = (int)($cart[$cartKey]['quantity'] ?? 0);
         $newQty = $existingQty + $quantity;
 
@@ -188,12 +198,25 @@ class wsit_CartController extends wsit_Controller
             $this->json(['ok' => false, 'message' => trans('size_unavailable')]);
         }
 
-        $newKey = $productId . ':' . (int)$variant['id'];
-        $quantity = max(1, (int)$item['quantity']);
-        if ($newKey !== $key) {
-            if (isset($cart[$newKey])) {
-                $quantity += (int)$cart[$newKey]['quantity'];
+        // The line keeps its key: the checkout summary binds its price and
+        // quantity to that key, so re-keying on every size change would leave
+        // a dead row on the page. Only when another line already holds the
+        // same size do the two merge into that line.
+        $targetKey = $key;
+        foreach ($cart as $otherKey => $other) {
+            if ((string)$otherKey === $key) {
+                continue;
             }
+            if ((int)($other['product_id'] ?? 0) === $productId
+                && (int)($other['variant_id'] ?? 0) === (int)$variant['id']) {
+                $targetKey = (string)$otherKey;
+                break;
+            }
+        }
+
+        $quantity = max(1, (int)$item['quantity']);
+        if ($targetKey !== $key) {
+            $quantity += max(1, (int)($cart[$targetKey]['quantity'] ?? 0));
             unset($cart[$key]);
         }
 
@@ -203,7 +226,7 @@ class wsit_CartController extends wsit_Controller
         }
 
         $priceInfo = price_display($variant);
-        $cart[$newKey] = [
+        $cart[$targetKey] = [
             'product_id'       => $productId,
             'variant_id'       => (int)$variant['id'],
             'variant_label_en' => (string)($variant['label_en'] ?? ''),
@@ -313,6 +336,7 @@ class wsit_CartController extends wsit_Controller
                 'url'           => locale_url('/products/' . $item['slug']),
                 'image'         => image_url($item['image'] ?? null, $item['name'], 160),
                 'price'         => (float)$item['current_price'],
+                'weight'        => (float)($item['weight'] ?? 0),
                 'price_display' => format_price((float)$item['current_price']),
                 'line_display'  => format_price($line),
                 'quantity'      => $qty,
