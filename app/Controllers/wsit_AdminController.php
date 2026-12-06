@@ -940,6 +940,90 @@ class wsit_AdminController extends wsit_Controller
         $this->redirect('/mf-dashboard/settings');
     }
 
+    /**
+     * Outgoing mail (SMTP) settings.
+     *
+     * The host's default sendmail relay accepts mail from PHP and then drops
+     * it, so order and contact notifications need an authenticated mailbox to
+     * submit through.
+     */
+    public function updateMailSettings(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $enabled  = $request->input('smtp_enabled') === '1' ? '1' : '0';
+        $host     = trim((string)$request->input('smtp_host'));
+        $port     = (int)$request->input('smtp_port', mf_smtp_default_port());
+        $secure   = strtolower(trim((string)$request->input('smtp_secure', 'ssl')));
+        $username = trim((string)$request->input('smtp_username'));
+        $password = trim((string)$request->input('smtp_password'));
+
+        if (!in_array($secure, ['ssl', 'tls', 'none'], true)) {
+            $secure = 'ssl';
+        }
+        if ($port < 1 || $port > 65535) {
+            $port = mf_smtp_default_port();
+        }
+
+        // A blank password field keeps the stored one, so the form can be
+        // re-saved without revealing the secret.
+        $hasPassword = $password !== '' || mf_smtp_settings()['password'] !== '';
+        if ($enabled === '1' && (!filter_var($username, FILTER_VALIDATE_EMAIL) || !$hasPassword)) {
+            $this->flash('error', trans('admin_mail_credentials_invalid'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $this->settingModel->set('smtp_enabled', $enabled);
+        $this->settingModel->set('smtp_host', $host !== '' ? $host : 'smtp.stackmail.com');
+        $this->settingModel->set('smtp_port', (string)$port);
+        $this->settingModel->set('smtp_secure', $secure);
+        $this->settingModel->set('smtp_username', $username);
+        if ($password !== '') {
+            $this->settingModel->set('smtp_password', $password);
+        }
+
+        $this->flash('success', trans('admin_mail_saved'));
+        $this->redirect('/mf-dashboard/settings');
+    }
+
+    /** Send one message with the current mail settings, reporting any reply. */
+    public function sendTestMail(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $to = trim((string)$request->input('test_email'));
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            $this->flash('error', trans('admin_contact_email_invalid'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $problem = null;
+        $sent = mf_send_mail(
+            $to,
+            app_name() . ' test email',
+            '',
+            'If you can read this, ' . app_name() . ' can send email.',
+            '',
+            '',
+            null,
+            true,
+            $problem
+        );
+
+        if ($sent) {
+            $this->flash('success', trans('admin_mail_test_sent') . ': ' . $to);
+        } else {
+            $this->flash('error', trans('admin_mail_test_failed') . ': ' . ($problem ?? 'unknown error'));
+        }
+        $this->redirect('/mf-dashboard/settings');
+    }
+
     public function updateCoupon(wsit_Request $request): void
     {
         if (!verify_csrf($request->input('_token'))) {

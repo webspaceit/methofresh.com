@@ -94,6 +94,8 @@ $router->post('/mf-dashboard/settings/favicon',            [wsit_AdminController
 $router->post('/mf-dashboard/settings/delete-image',       [wsit_AdminController::class, 'deleteUploadedImage']);
 $router->post('/mf-dashboard/settings/captcha',            [wsit_AdminController::class, 'updateContactCaptcha']);
 $router->post('/mf-dashboard/settings/contact-email',      [wsit_AdminController::class, 'updateContactEmail']);
+$router->post('/mf-dashboard/settings/mail',               [wsit_AdminController::class, 'updateMailSettings']);
+$router->post('/mf-dashboard/settings/mail-test',          [wsit_AdminController::class, 'sendTestMail']);
 $router->post('/mf-dashboard/settings/account-settings',   [wsit_AdminController::class, 'updateAccountSettings']);
 $router->post('/mf-dashboard/settings/announcement',       [wsit_AdminController::class, 'updateAnnouncement']);
 $router->post('/mf-dashboard/settings/coupon',             [wsit_AdminController::class, 'updateCoupon']);

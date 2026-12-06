@@ -2782,6 +2782,183 @@ function mail_domain(): string
     return 'methofresh.com';
 }
 
+/** Default port usable for authenticated submission. */
+function mf_smtp_default_port(): int
+{
+    return 465;
+}
+
+/**
+ * How outbound mail is submitted, as configured in the dashboard.
+ *
+ * The host's default transport is a shared sendmail relay that accepts mail
+ * from PHP and then drops it, so the storefront has to submit through the
+ * mailbox provider's authenticated SMTP endpoint instead.
+ *
+ * @return array{enabled: bool, host: string, port: int, secure: string, username: string, password: string}
+ */
+function mf_smtp_settings(): array
+{
+    $secure = strtolower(site_setting('smtp_secure', 'ssl'));
+    if (!in_array($secure, ['ssl', 'tls', 'none'], true)) {
+        $secure = 'ssl';
+    }
+    $port = (int)site_setting('smtp_port', (string)mf_smtp_default_port());
+    if ($port < 1 || $port > 65535) {
+        $port = mf_smtp_default_port();
+    }
+    return [
+        'enabled'  => site_setting('smtp_enabled', '0') === '1',
+        'host'     => site_setting('smtp_host', 'smtp.stackmail.com'),
+        'port'     => $port,
+        'secure'   => $secure,
+        'username' => site_setting('smtp_username', ''),
+        'password' => site_setting('smtp_password', ''),
+    ];
+}
+
+/** True when every value authenticated SMTP submission needs is present. */
+function mf_smtp_configured(): bool
+{
+    $config = mf_smtp_settings();
+    return $config['enabled']
+        && $config['host'] !== ''
+        && $config['username'] !== ''
+        && $config['password'] !== '';
+}
+
+/**
+ * Submit one message over authenticated SMTP.
+ *
+ * Hand-rolled rather than a library: the project ships no mail dependency and
+ * this only needs EHLO, optional STARTTLS, AUTH LOGIN, MAIL, RCPT and DATA.
+ * Returns false and fills $error instead of throwing, because every caller of
+ * this mail path is best-effort.
+ */
+function mf_smtp_send(string $to, string $from, array $headers, string $body, ?string &$error = null): bool
+{
+    $error = null;
+    $config = mf_smtp_settings();
+    $host = $config['host'];
+    $timeout = 20;
+
+    $context = stream_context_create([
+        'ssl' => [
+            'SNI_enabled'      => true,
+            'peer_name'        => $host,
+            'verify_peer'      => true,
+            'verify_peer_name' => true,
+        ],
+    ]);
+
+    $scheme = $config['secure'] === 'ssl' ? 'ssl' : 'tcp';
+    $socket = @stream_socket_client(
+        $scheme . '://' . $host . ':' . $config['port'],
+        $errno,
+        $errstr,
+        $timeout,
+        STREAM_CLIENT_CONNECT,
+        $context
+    );
+    if (!is_resource($socket)) {
+        $error = 'connect to ' . $host . ':' . $config['port'] . ' failed: ' . $errstr;
+        return false;
+    }
+    stream_set_timeout($socket, $timeout);
+
+    // Read one (possibly multi-line) reply and require one of $codes.
+    $reply = static function (array $codes, string $stage) use ($socket, &$error): bool {
+        $raw = '';
+        while (($line = fgets($socket, 2048)) !== false) {
+            $raw .= $line;
+            $trimmed = rtrim($line, "\r\n");
+            if (strlen($trimmed) < 4 || $trimmed[3] !== '-') {
+                break;
+            }
+        }
+        if ($raw === '') {
+            $error = $stage . ': server closed the connection';
+            return false;
+        }
+        $code = (int)substr(ltrim($raw), 0, 3);
+        if (!in_array($code, $codes, true)) {
+            $error = $stage . ': ' . trim($raw);
+            return false;
+        }
+        return true;
+    };
+    $send = static function (string $line) use ($socket): void {
+        fwrite($socket, $line . "\r\n");
+    };
+    $finish = static function (bool $ok) use ($socket): bool {
+        @fwrite($socket, "QUIT\r\n");
+        @fclose($socket);
+        return $ok;
+    };
+
+    if (!$reply([220], 'greeting')) {
+        return $finish(false);
+    }
+
+    $send('EHLO ' . mail_domain());
+    if (!$reply([250], 'EHLO')) {
+        return $finish(false);
+    }
+
+    if ($config['secure'] === 'tls') {
+        $send('STARTTLS');
+        if (!$reply([220], 'STARTTLS')) {
+            return $finish(false);
+        }
+        if (!@stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
+            $error = 'STARTTLS: encryption could not be negotiated';
+            return $finish(false);
+        }
+        $send('EHLO ' . mail_domain());
+        if (!$reply([250], 'EHLO after STARTTLS')) {
+            return $finish(false);
+        }
+    }
+
+    if ($config['username'] !== '') {
+        $send('AUTH LOGIN');
+        if (!$reply([334], 'AUTH LOGIN')) {
+            return $finish(false);
+        }
+        $send(base64_encode($config['username']));
+        if (!$reply([334], 'AUTH username')) {
+            return $finish(false);
+        }
+        $send(base64_encode($config['password']));
+        if (!$reply([235], 'AUTH password')) {
+            return $finish(false);
+        }
+    }
+
+    $send('MAIL FROM:<' . $from . '>');
+    if (!$reply([250], 'MAIL FROM')) {
+        return $finish(false);
+    }
+    $send('RCPT TO:<' . $to . '>');
+    if (!$reply([250, 251], 'RCPT TO')) {
+        return $finish(false);
+    }
+    $send('DATA');
+    if (!$reply([354], 'DATA')) {
+        return $finish(false);
+    }
+
+    $message = implode("\r\n", $headers) . "\r\n\r\n" . $body;
+    // A body line that starts with "." would otherwise end the message early.
+    $message = preg_replace('/^\./m', '..', $message);
+    $send(rtrim($message, "\r\n") . "\r\n.");
+    if (!$reply([250], 'message body')) {
+        return $finish(false);
+    }
+
+    return $finish(true);
+}
+
 /**
  * Strip HTML down to a readable plain-text alternative. Spam filters penalise
  * HTML-only mail, so every HTML message ships a text/plain part alongside it.
@@ -2835,6 +3012,7 @@ function mail_encode_header(string $value): string
  * @param string        $from    From address; defaults to the storefront's.
  * @param string[]|null $unsub   Endpoints for List-Unsubscribe, or null.
  * @param bool          $auto    Mark as machine-generated automatic mail.
+ * @param string|null   $error   Set to the transport's failure reason when false is returned.
  */
 function mf_send_mail(
     string $to,
@@ -2844,8 +3022,10 @@ function mf_send_mail(
     string $replyTo = '',
     string $from = '',
     ?array $unsub = null,
-    bool $auto = true
+    bool $auto = true,
+    ?string &$error = null
 ): bool {
+    $error = null;
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
         return false;
     }
@@ -2924,9 +3104,27 @@ function mf_send_mail(
      // envelope flags (-f/-r) and fails the whole call with them, so the
      // message is sent with mail() defaults. Deliverability comes from the
      // headers above plus DKIM at the mail host, not from the envelope.
-     $result = @mail($to, $subject, $body, implode("\r\n", $headers));
-     error_log('[MAIL] send to ' . $to . ': ' . ($result ? 'OK' : 'FAILED'), 0);
-     return $result;
+    if (mf_smtp_configured()) {
+        // The envelope sender must be the authenticated mailbox: providers
+        // reject, or silently drop, mail submitted for a sender the login is
+        // not allowed to use.
+        $smtpHeaders = array_merge(['To: <' . $to . '>', 'Subject: ' . $subject], $headers);
+        $smtpError = null;
+        if (mf_smtp_send($to, mf_smtp_settings()['username'], $smtpHeaders, $body, $smtpError)) {
+            error_log('[MAIL] smtp send to ' . $to . ': OK', 0);
+            return true;
+        }
+        $error = $smtpError;
+        error_log('[MAIL] smtp send to ' . $to . ': FAILED - ' . $smtpError, 0);
+        return false;
+    }
+
+    $result = @mail($to, $subject, $body, implode("\r\n", $headers));
+    error_log('[MAIL] send to ' . $to . ': ' . ($result ? 'OK (sendmail, no SMTP configured)' : 'FAILED'), 0);
+    if (!$result) {
+        $error = 'the sendmail transport is not available or was rejected';
+    }
+    return $result;
 }
 
 /**

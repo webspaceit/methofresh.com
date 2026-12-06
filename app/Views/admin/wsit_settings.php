@@ -428,6 +428,91 @@ $isUrlMismatch = $globalLocale !== app_locale();
         </form>
     </div>
 
+    <!-- ── Outgoing mail (SMTP) ── -->
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M3 6h18v12H3z"/>
+                </svg>
+            </span>
+            <div>
+                <h2 class="font-bold text-stone-900"><?= e(trans('admin_mail_title')) ?></h2>
+                <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_mail_desc')) ?></p>
+            </div>
+        </div>
+
+        <?php $mailConfig = mf_smtp_settings(); ?>
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/mail')) ?>" class="p-5 space-y-3">
+            <?= csrf_field() ?>
+            <label class="flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition <?= $mailConfig['enabled'] ? 'border-brand-500 bg-brand-50' : 'border-stone-200 hover:border-stone-300' ?>">
+                <input type="checkbox" name="smtp_enabled" value="1" <?= $mailConfig['enabled'] ? 'checked' : '' ?> class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500">
+                <div class="flex-1">
+                    <p class="font-bold text-stone-900"><?= e(trans('admin_mail_enable')) ?></p>
+                    <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_mail_enable_hint')) ?></p>
+                </div>
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_host')) ?></label>
+                    <input type="text" name="smtp_host" value="<?= e($mailConfig['host']) ?>" placeholder="smtp.stackmail.com"
+                           class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_port')) ?></label>
+                    <input type="number" name="smtp_port" value="<?= (int)$mailConfig['port'] ?>" min="1" max="65535"
+                           class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_secure')) ?></label>
+                <select name="smtp_secure" class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <?php foreach (['ssl' => 'SSL (465)', 'tls' => 'STARTTLS (587)', 'none' => 'No encryption (25)'] as $smtpSecure => $smtpSecureLabel): ?>
+                    <option value="<?= e($smtpSecure) ?>" <?= $mailConfig['secure'] === $smtpSecure ? 'selected' : '' ?>><?= e($smtpSecureLabel) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_username')) ?></label>
+                <input type="email" name="smtp_username" value="<?= e($mailConfig['username']) ?>" placeholder="support@methofresh.com"
+                       class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_mail_username_hint')) ?></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_password')) ?></label>
+                <input type="password" name="smtp_password" value="" autocomplete="new-password"
+                       placeholder="<?= $mailConfig['password'] !== '' ? '••••••••' : '' ?>"
+                       class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_mail_password_hint')) ?></p>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit"
+                        class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 text-sm font-bold transition">
+                    <?= e(trans('admin_save')) ?>
+                </button>
+            </div>
+        </form>
+
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/mail-test')) ?>" class="px-5 py-4 border-t border-stone-100 space-y-2">
+            <?= csrf_field() ?>
+            <label class="block text-sm font-semibold text-stone-700"><?= e(trans('admin_mail_test_title')) ?></label>
+            <div class="flex gap-2">
+                <input type="email" name="test_email" required value="<?= e($contactEmail ?? '') ?>" placeholder="you@example.com"
+                       class="flex-1 rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <button type="submit"
+                        class="shrink-0 rounded-xl border border-brand-600 text-brand-700 hover:bg-brand-50 px-4 py-2.5 text-sm font-bold transition">
+                    <?= e(trans('admin_mail_test_send')) ?>
+                </button>
+            </div>
+            <p class="text-xs text-stone-400"><?= e(trans('admin_mail_test_desc')) ?></p>
+        </form>
+    </div>
+
     <!-- ── Announcement bar ── -->
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
