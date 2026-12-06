@@ -2913,10 +2913,12 @@ function mf_send_mail(
     $subject = mail_encode_header($subject);
 
     // No $additional_params: the host's sendmail wrapper does not tolerate
-    // envelope flags (-f/-r) and fails the whole call with them, so the
-    // message is sent with mail() defaults. Deliverability comes from the
-    // headers above plus DKIM at the mail host, not from the envelope.
-    return @mail($to, $subject, $body, implode("\r\n", $headers));
+     // envelope flags (-f/-r) and fails the whole call with them, so the
+     // message is sent with mail() defaults. Deliverability comes from the
+     // headers above plus DKIM at the mail host, not from the envelope.
+     $result = @mail($to, $subject, $body, implode("\r\n", $headers));
+     error_log('[MAIL] send to ' . $to . ': ' . ($result ? 'OK' : 'FAILED'), 0);
+     return $result;
 }
 
 /**

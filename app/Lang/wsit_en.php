@@ -276,6 +276,7 @@ return [
     'checkout_email_from_account'=> 'Your account email — used for this order and for order updates.',
     'checkout_have_account'      => 'Already have an account?',
     'order_summary'      => 'Order Summary',
+    'order_items'        => 'Order Items',
     'contact'            => 'Contact Us',
     'contact_subtitle'   => 'We would love to hear from you. Send us a message and we will respond as soon as possible.',
     'contact_send'       => 'Send Message',

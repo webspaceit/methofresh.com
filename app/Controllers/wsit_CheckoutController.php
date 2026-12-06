@@ -406,7 +406,8 @@ class wsit_CheckoutController extends wsit_Controller
             $emailOrderId = $orderId;
             $setupLink = $setupLink;
             $credentials = $credentials;
-            \App\Services\Messaging\MessagingDispatcher::defer(static function () use ($emailOrderId, $setupLink, $credentials): void {
+            error_log('[CHECKOUT] Deferring email for order ' . $emailOrderId, 0);
+            \\App\\Services\\Messaging\\MessagingDispatcher::defer(static function () use ($emailOrderId, $setupLink, $credentials): void {
                 $order = (new \App\Models\wsit_Order())->findWithItems($emailOrderId);
                 if ($order === null) {
                     error_log('[CHECKOUT] Order not found after creation: ' . $emailOrderId, 0);

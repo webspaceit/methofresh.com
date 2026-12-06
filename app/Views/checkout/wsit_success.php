@@ -16,10 +16,33 @@ $pixelEventEnabled = facebook_pixel_enabled() && facebook_pixel_event_enabled('p
                 <span class="inline-block ml-2 px-2 py-0.5 text-[11px] font-mono font-medium rounded-md bg-honey-100/60 text-honey-700">TrxID: <?= e($order['transaction_id']) ?></span>
             <?php endif; ?>
             </p>
-        </div>
+         </div>
 
-        <div class="mt-4 rounded-2xl bg-cream border border-honey-600/15 p-4 text-left space-y-2">
-            <h3 class="text-sm font-bold text-stone-800 mb-2"><?= e(trans('order_summary')) ?></h3>
+         <?php if (!empty($order['items'])): ?>
+         <div class="mt-4 rounded-2xl bg-cream border border-honey-600/15 p-4 text-left">
+             <h3 class="text-sm font-bold text-stone-800 mb-3"><?= e(trans('order_items')) ?></h3>
+             <div class="space-y-2">
+                 <?php foreach ($order['items'] as $item): ?>
+                 <div class="flex justify-between gap-3 text-sm pb-2 border-b border-honey-600/10 last:border-b-0 last:pb-0">
+                     <div class="flex-1">
+                         <div class="font-medium text-stone-800"><?= e(app_locale() === 'bn' && !empty($item['product_name_bn']) ? $item['product_name_bn'] : $item['product_name']) ?></div>
+                         <?php if (app_locale() === 'bn' && !empty($item['product_name_bn'])): ?>
+                         <div class="text-xs text-stone-500"><?= e($item['product_name']) ?></div>
+                         <?php endif; ?>
+                         <div class="text-xs text-stone-500 mt-1">Qty: <?= (int)$item['quantity'] ?></div>
+                     </div>
+                     <div class="text-right whitespace-nowrap">
+                         <div class="text-xs text-stone-500"><?= e(format_price((float)$item['price'])) ?></div>
+                         <div class="font-semibold text-stone-800"><?= e(format_price((float)$item['total'])) ?></div>
+                     </div>
+                 </div>
+                 <?php endforeach; ?>
+             </div>
+         </div>
+         <?php endif; ?>
+ 
+         <div class="mt-4 rounded-2xl bg-cream border border-honey-600/15 p-4 text-left space-y-2">
+             <h3 class="text-sm font-bold text-stone-800 mb-2"><?= e(trans('order_summary')) ?></h3>
             <div class="flex justify-between text-sm"><span class="text-stone-500"><?= e(trans('subtotal')) ?></span><span><?= e(format_price((float)$order['subtotal'])) ?></span></div>
             <div class="flex justify-between text-sm"><span class="text-stone-500"><?= e(trans('shipping')) ?></span><span><?= (float)$order['shipping'] > 0 ? e(format_price((float)$order['shipping'])) : e(trans('shipping_free')) ?></span></div>
             <div class="flex justify-between text-sm font-bold border-t border-honey-600/15 pt-2"><span><?= e(trans('grand_total')) ?></span><span class="text-brand-700"><?= e(format_price((float)$order['total'])) ?></span></div>
