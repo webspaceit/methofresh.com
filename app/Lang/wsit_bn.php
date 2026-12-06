@@ -550,6 +550,7 @@ return [
     'admin_mail_secure'            => 'এনক্রিপশন',
     'admin_mail_username'          => 'মেইলবক্স ঠিকানা (ইউজারনেম)',
     'admin_mail_username_hint'     => 'যে সম্পূর্ণ ঠিকানা দিয়ে সাইন ইন করেন, যেমন you@gmail.com। মেইল সবসময় এই ঠিকানা থেকেই যায়, কারণ প্রদানকারীরা লগইনের মালিকানাধীন নয় এমন প্রেরক ঠিকানা প্রত্যাখ্যান করে।',
+    'admin_mail_username_saved'    => 'বর্তমানে সেভ করা আছে: {email}। উপরের ঘরে যা থাকবে সেটাই সেভ হবে; ব্রাউজার নিজের সেভ করা লগইন বসিয়ে দিতে পারে।',
     'admin_mail_password'          => 'মেইলবক্স পাসওয়ার্ড',
     'admin_mail_password_hint'     => 'Gmail-এ ১৬ অক্ষরের Google App Password দরকার (Google Account -> Security -> 2-Step Verification -> App passwords), সাধারণ পাসওয়ার্ড নয়। সংরক্ষিতটি রাখতে খালি রাখুন।',
     'admin_mail_saved'             => 'মেইল সেটিংস সংরক্ষিত হয়েছে।',

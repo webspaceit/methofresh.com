@@ -443,7 +443,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
         </div>
 
         <?php $mailConfig = mf_smtp_settings(); ?>
-        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/mail')) ?>" class="p-5 space-y-3">
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/mail')) ?>" class="p-5 space-y-3" autocomplete="off">
             <div class="rounded-xl border border-brand-100 bg-brand-50 p-4">
                 <p class="text-sm font-bold text-brand-700"><?= e(trans('admin_mail_gmail_title')) ?></p>
                 <p class="text-xs text-stone-600 mt-1 leading-relaxed"><?= e(trans('admin_mail_gmail_hint')) ?></p>
@@ -483,13 +483,18 @@ $isUrlMismatch = $globalLocale !== app_locale();
             <div>
                 <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_username')) ?></label>
                 <input type="email" name="smtp_username" value="<?= e($mailConfig['username']) ?>" placeholder="you@gmail.com"
+                       autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"
                        class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                 <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_mail_username_hint')) ?></p>
+                <?php if ($mailConfig['username'] !== ''): ?>
+                <p class="text-xs text-brand-700 font-semibold mt-1"><?= e(trans('admin_mail_username_saved', ['email' => $mailConfig['username']])) ?></p>
+                <?php endif; ?>
             </div>
 
             <div>
                 <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_notify')) ?></label>
                 <input type="email" name="notify_email" value="<?= e(site_setting('notify_email', '')) ?>" placeholder="you@gmail.com"
+                       autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true"
                        class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                 <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_mail_notify_hint')) ?></p>
             </div>
@@ -497,6 +502,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
             <div>
                 <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_password')) ?></label>
                 <input type="password" name="smtp_password" value="" autocomplete="new-password"
+                       data-lpignore="true" data-1p-ignore="true" data-bwignore="true"
                        placeholder="<?= $mailConfig['password'] !== '' ? '••••••••' : '' ?>"
                        class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
                 <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_mail_password_hint')) ?></p>
