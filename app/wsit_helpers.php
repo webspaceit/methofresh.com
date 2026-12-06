@@ -26,6 +26,56 @@ function app_debug(): bool
     return (bool) config('app.debug', false);
 }
 
+/**
+ * Read one value from the project's .env file, falling back to the process
+ * environment.
+ *
+ * The .env file is untracked and per-machine: it is where a checkout's database
+ * credentials live, so local development and the live server run the same code
+ * without editing (or committing) PHP config. Parsing is deliberately small —
+ * KEY=VALUE lines, # comments, one optional layer of matching quotes — because
+ * nothing else is needed and the project ships no dependency for it.
+ */
+function env_value(string $key, string|null $default = null): string|null
+{
+    static $loaded = null;
+    if ($loaded === null) {
+        $loaded = [];
+        $file = dirname(__DIR__) . '/.env';
+        if (is_readable($file)) {
+            foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+                $line = trim($line);
+                if ($line === '' || $line[0] === '#' || !str_contains($line, '=')) {
+                    continue;
+                }
+                [$name, $value] = explode('=', $line, 2);
+                $name = trim($name);
+                $value = trim($value);
+                $length = strlen($value);
+                if ($length >= 2
+                    && ($value[0] === '"' || $value[0] === "'")
+                    && $value[$length - 1] === $value[0]) {
+                    $value = substr($value, 1, -1);
+                }
+                $loaded[$name] = $value;
+            }
+        }
+    }
+    // A real environment variable wins over the file, so a one-off override
+    // (MF_DB_NAME=... php script.php) behaves as expected.
+    $value = getenv($key);
+    if ($value !== false && $value !== '') {
+        return $value;
+    }
+    if (array_key_exists($key, $loaded)) {
+        return $loaded[$key];
+    }
+    if (isset($_ENV[$key]) && is_scalar($_ENV[$key])) {
+        return (string) $_ENV[$key];
+    }
+    return $default;
+}
+
 function app_config(): array
 {
     static $cfg = null;
@@ -54,6 +104,26 @@ function app_config(): array
             $prod = require $override;
             $cfg = array_replace_recursive($cfg, $prod);
         }
+    }
+    // Database credentials come from .env when it defines them, so each machine
+    // keeps its own in an untracked file instead of in committed PHP config.
+    // An absent or empty variable leaves the file-based value in place.
+    $dbEnvKeys = [
+        'driver'   => 'MF_DB_DRIVER',
+        'host'     => 'MF_DB_HOST',
+        'port'     => 'MF_DB_PORT',
+        'name'     => 'MF_DB_NAME',
+        'username' => 'MF_DB_USER',
+        'password' => 'MF_DB_PASS',
+        'charset'  => 'MF_DB_CHARSET',
+        'prefix'   => 'MF_DB_PREFIX',
+    ];
+    foreach ($dbEnvKeys as $dbKey => $envKey) {
+        $value = env_value($envKey);
+        if ($value === null || $value === '') {
+            continue;
+        }
+        $cfg['database'][$dbKey] = $dbKey === 'port' ? (int) $value : $value;
     }
     return $cfg;
 }

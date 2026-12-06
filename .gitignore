@@ -18,6 +18,9 @@ ftp_deploy.ps1
 # Uploads and local config (never commit)
 public/assets/img/uploads/
 
+# Per-machine environment: database credentials. See .env.example.
+.env
+
 # Generated watermarked copies (logo stamp) — rebuilt on demand
 public/assets/img/wm/
 app/config/wsit_config.php
