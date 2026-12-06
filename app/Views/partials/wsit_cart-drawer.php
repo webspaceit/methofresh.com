@@ -8,7 +8,7 @@ $bnDigitsJs = json_encode(app_locale() === 'bn'
     : []);
 ?>
 <div x-cloak @keydown.escape.window="closeCart()"
-     x-data="{ bnNum(n) { return <?= $bnDigitsJs ?>.reduce((s, d, i) => s.replaceAll(String(i), d), String(n)); } }">
+     x-data='{ bnNum(n) { return <?= $bnDigitsJs ?>.reduce((s, d, i) => s.replaceAll(String(i), d), String(n)); } }'>
     <!-- Backdrop -->
     <div x-show="cartOpen" x-transition.opacity.duration.200ms
          @click="closeCart()"
