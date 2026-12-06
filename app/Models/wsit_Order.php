@@ -35,6 +35,7 @@ class wsit_Order extends wsit_Model
             return null;
         }
         $order['items'] = $this->fetchAll("SELECT * FROM {$this->itemsTable} WHERE order_id = ?", [$id]);
+        error_log('[ORDER_MODEL] findWithItems(' . $id . '): found ' . count($order['items']) . ' items', 0);
         return $order;
     }
 

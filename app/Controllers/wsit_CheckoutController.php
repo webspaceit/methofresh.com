@@ -328,15 +328,21 @@ class wsit_CheckoutController extends wsit_Controller
                     $productNameBn .= $variantLabelBn !== '' ? ' — ' . $variantLabelBn : '';
                 }
 
-                $this->orderItemModel->create([
-                    'order_id'        => $orderId,
-                    'product_id'      => $productId,
-                    'product_name'    => $productName,
-                    'product_name_bn' => $productNameBn,
-                    'price'           => $item['current_price'],
-                    'quantity'        => $qty,
-                    'total'           => round($item['current_price'] * (int)$item['quantity'], 2),
-                ]);
+                 $itemData = [
+                     'order_id'        => $orderId,
+                     'product_id'      => $productId,
+                     'product_name'    => $productName,
+                     'product_name_bn' => $productNameBn,
+                     'price'           => $item['current_price'],
+                     'quantity'        => $qty,
+                     'total'           => round($item['current_price'] * (int)$item['quantity'], 2),
+                 ];
+                 
+                 error_log('[CHECKOUT] Creating order item: ' . json_encode($itemData), 0);
+                 
+                 $createResult = $this->orderItemModel->create($itemData);
+                 
+                 error_log('[CHECKOUT] Item creation result: ' . ($createResult ? 'SUCCESS' : 'FAILED'), 0);
                 $this->productModel->incrementSold($productId, $qty);
             }
 
@@ -403,7 +409,13 @@ class wsit_CheckoutController extends wsit_Controller
             \App\Services\Messaging\MessagingDispatcher::defer(static function () use ($emailOrderId, $setupLink, $credentials): void {
                 $order = (new \App\Models\wsit_Order())->findWithItems($emailOrderId);
                 if ($order === null) {
+                    error_log('[CHECKOUT] Order not found after creation: ' . $emailOrderId, 0);
                     return;
+                }
+                $itemCount = count($order['items'] ?? []);
+                error_log('[CHECKOUT] Order ' . $emailOrderId . ' loaded with ' . $itemCount . ' items', 0);
+                if ($itemCount > 0) {
+                    error_log('[CHECKOUT] First item: ' . json_encode($order['items'][0]), 0);
                 }
                 try {
                     send_customer_order_confirmation_email($order, $setupLink, $credentials);
