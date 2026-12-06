@@ -34,3 +34,14 @@ app/config/wsit_config.production.php
 # IP-geo response cache (rebuilt on demand)
 var-cache/
 
+
+# Scratch: screenshots, one-off scripts and image experiments (never part of the app)
+media-output/
+mf-render-artifacts/
+native-image-*/
+native-runtime-*.json
+shots/
+temp-*.html
+temp-cookies.txt
+temp-upload-test.png
+geo_test*.php
