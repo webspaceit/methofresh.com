@@ -26,10 +26,10 @@ $pixelEventEnabled = facebook_pixel_enabled() && facebook_pixel_event_enabled('p
                  <div class="flex justify-between gap-3 text-sm pb-2 border-b border-honey-600/10 last:border-b-0 last:pb-0">
                      <div class="flex-1">
                          <div class="font-medium text-stone-800"><?= e(app_locale() === 'bn' && !empty($item['product_name_bn']) ? $item['product_name_bn'] : $item['product_name']) ?></div>
-                         <?php if (app_locale() === 'bn' && !empty($item['product_name_bn'])): ?>
+                         <?php if (app_locale() === 'bn' && !empty($item['product_name_bn']) && !empty($item['product_name']) && $item['product_name'] !== $item['product_name_bn']): ?>
                          <div class="text-xs text-stone-500"><?= e($item['product_name']) ?></div>
                          <?php endif; ?>
-                         <div class="text-xs text-stone-500 mt-1">Qty: <?= (int)$item['quantity'] ?></div>
+                         <div class="text-xs text-stone-500 mt-1"><?= e(trans('quantity')) ?>: <?= e(format_number((int)$item['quantity'])) ?></div>
                      </div>
                      <div class="text-right whitespace-nowrap">
                          <div class="text-xs text-stone-500"><?= e(format_price((float)$item['price'])) ?></div>
