@@ -559,10 +559,6 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
             <span class="text-[10px] text-stone-600 uppercase font-semibold"><?= e($t['live']) ?></span>
         </a>
 
-        <a class="group flex items-center gap-2.5 px-3 py-2 rounded-xl text-stone-600 hover:text-red-700 hover:bg-red-50/80 font-medium transition-all text-[13px]" href="<?= e($logoutUrl) ?>">
-            <span class="material-symbols-outlined text-[19px] text-stone-400 group-hover:text-red-600 transition-colors shrink-0">logout</span>
-            <span><?= e($t['logout']) ?></span>
-        </a>
     </div>
 </aside>
 <div class="pl-0 md:pl-72">
