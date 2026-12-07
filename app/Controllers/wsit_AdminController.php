@@ -173,16 +173,9 @@ class wsit_AdminController extends wsit_Controller
 
     public function deleteOrdersBulk(wsit_Request $request): void
     {
-        $isAjax = strtolower((string)$request->server('HTTP_X_REQUESTED_WITH')) === 'xmlhttprequest';
-
         if (!verify_csrf($request->input('_token'))) {
-            if ($isAjax) {
-                $this->json(['ok' => false, 'message' => trans('validate_token')]);
-                return;
-            }
             $this->flash('error', trans('validate_token'));
             $this->redirect('/mf-dashboard/orders');
-            return;
         }
 
         $ids = $request->input('ids', []);
@@ -190,14 +183,7 @@ class wsit_AdminController extends wsit_Controller
             $ids = [$ids];
         }
         $count = $this->orderModel->deleteByIds($ids);
-        $message = trans('admin_deleted') . ' (' . format_number($count) . ')';
-
-        if ($isAjax) {
-            $this->json(['ok' => true, 'message' => $message, 'deleted' => $count]);
-            return;
-        }
-
-        $this->flash('success', $message);
+        $this->flash('success', trans('admin_deleted') . ' (' . format_number($count) . ')');
         $this->redirect('/mf-dashboard/orders');
     }
 

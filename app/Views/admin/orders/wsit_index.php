@@ -19,7 +19,6 @@ $paymentLabels = [
 ];
 $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 ?>
-<div id="orderToast" class="fixed top-4 right-4 z-[200] hidden max-w-sm rounded-xl border px-4 py-3 shadow-lg text-sm font-medium" role="status" aria-live="polite"></div>
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <h1 class="text-2xl font-extrabold text-stone-900"><?= e(trans('admin_orders')) ?></h1>
     <span class="text-sm text-stone-500" id="orderCount"><?= e(format_number($total)) ?> <?= e(trans('admin_orders_count')) ?></span>
@@ -42,7 +41,7 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
     </form>
 </div>
 
-<form method="post" action="<?= e(locale_url('/mf-dashboard/orders/bulk-delete')) ?>" id="bulkDeleteForm">
+<form method="post" action="<?= e(locale_url('/mf-dashboard/orders/bulk-delete')) ?>" id="bulkDeleteForm" onsubmit="return confirm('<?= e(trans('admin_confirm_delete')) ?>');">
     <?= csrf_field() ?>
     <div class="mb-3 flex items-center gap-2">
         <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-sm font-semibold"><?= e(trans('admin_delete_selected')) ?></button>
@@ -120,73 +119,6 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
         document.querySelectorAll('.order-cb').forEach(function (cb) {
             cb.checked = selectAll.checked;
         });
-    });
-})();
-</script>
-<script>
-(function () {
-    var form = document.getElementById('bulkDeleteForm');
-    var toast = document.getElementById('orderToast');
-    var input = document.getElementById('adminQ');
-    var rows = document.getElementById('orderRows');
-    var empty = document.getElementById('orderEmpty');
-    var countEl = document.getElementById('orderCount');
-    var statusInput = document.querySelector('input[name="status"]');
-    var searchUrl = '<?= e(locale_url('/mf-dashboard/orders/search')) ?>';
-    if (!form || !toast) { return; }
-
-    function showToast(ok, message) {
-        toast.textContent = message || '';
-        toast.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800', 'bg-red-50', 'border-red-300', 'text-red-800');
-        if (ok === false) {
-            toast.classList.add('bg-red-50', 'border-red-300', 'text-red-800');
-        } else {
-            toast.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
-        }
-        toast.classList.remove('hidden');
-        clearTimeout(toast._t);
-        toast._t = setTimeout(function () { toast.classList.add('hidden'); }, 3500);
-    }
-
-    function refreshRows() {
-        if (!rows) { return; }
-        var q = input ? input.value.trim() : '';
-        var st = statusInput ? statusInput.value : 'all';
-        fetch(searchUrl + '?status=' + encodeURIComponent(st) + '&q=' + encodeURIComponent(q), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                if (!d || typeof d.html !== 'string') { return; }
-                rows.innerHTML = d.html || '';
-                if (empty) { empty.hidden = (d.count || 0) > 0; }
-                if (countEl && d.count_label) { countEl.textContent = d.count_label; }
-                var sa = document.getElementById('selectAllOrders');
-                if (sa) { sa.checked = false; }
-            })
-            .catch(function () {});
-    }
-
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var checked = Array.prototype.slice.call(document.querySelectorAll('.order-cb:checked'));
-        if (checked.length === 0) {
-            showToast(false, '<?= e(trans('admin_no_orders')) ?>');
-            return;
-        }
-        if (!window.confirm('<?= e(trans('admin_confirm_delete')) ?>')) {
-            return;
-        }
-        var fd = new FormData(form);
-        fetch(form.action, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-                if (d && d.ok) {
-                    showToast(true, d.message);
-                    refreshRows();
-                } else {
-                    showToast(false, (d && d.message) ? d.message : '<?= e(trans('admin_deleted')) ?>');
-                }
-            })
-            .catch(function () { window.location.reload(); });
     });
 })();
 </script>
