@@ -41,7 +41,7 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
     </form>
 </div>
 
-<form method="post" action="<?= e(locale_url('/mf-dashboard/orders/bulk-delete')) ?>" id="bulkDeleteForm" onsubmit="return confirm('<?= e(trans('admin_confirm_delete')) ?>');">
+<form method="post" action="<?= e(locale_url('/mf-dashboard/orders/bulk-delete')) ?>" id="bulkDeleteForm" data-confirm="<?= e(trans('admin_confirm_delete')) ?>">
     <?= csrf_field() ?>
     <div class="mb-3 flex items-center gap-2">
         <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-sm font-semibold"><?= e(trans('admin_delete_selected')) ?></button>
