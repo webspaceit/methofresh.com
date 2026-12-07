@@ -4,6 +4,10 @@ deploy-live.py
 _mf_*
 _mf-*
 
+# Headless Chrome profiles left by verification runs (never app code)
+cdp*/
+chrome-profile*/
+
 # Dependencies
 node_modules/
 vendor/
