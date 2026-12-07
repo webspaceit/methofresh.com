@@ -581,7 +581,7 @@ document.addEventListener('click', function (event) {
         x-transition:leave-end="opacity-0 translate-y-4"
         aria-label="<?= e(trans('back_to_top')) ?>"
         title="<?= e(trans('back_to_top')) ?>"
-        class="fixed bottom-6 right-5 z-40 w-11 h-11 rounded-full bg-brand-700 text-amber-400 shadow-lg hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-amber-400/70 flex items-center justify-center">
+        class="mf-back-to-top fixed bottom-6 z-40 w-11 h-11 rounded-full bg-brand-700 text-amber-400 shadow-lg hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-amber-400/70 flex items-center justify-center">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
     </svg>
@@ -652,6 +652,12 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  <?php endif; ?>
 
  <style>
+ /* Anchor left/bottom in plain CSS: the compiled Tailwind build only emits
+    utilities some template already used, so `.left-5` may not exist. */
+ .mf-back-to-top { left: 1.25rem; }
+ @media (max-width: 400px) {
+     .mf-back-to-top { left: 0.875rem; }
+ }
  #mf-recent-order-popup {
      transition: box-shadow .25s ease, transform .25s ease;
      box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.28);
