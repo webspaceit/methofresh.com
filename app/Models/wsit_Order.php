@@ -222,8 +222,13 @@ class wsit_Order extends wsit_Model
                 $product = $pid > 0 ? ($products[$pid] ?? null) : null;
                 [$primary] = order_item_names($item, $product, $locale);
                 $qty = (int)($item['quantity'] ?? 1);
-                $suffix = $locale === 'bn' ? 'টি' : 'x';
-                $names[] = $qty > 1 ? $primary . ' (' . $suffix . $qty . ')' : $primary;
+                if ($qty > 1) {
+                    $names[] = $locale === 'bn'
+                        ? $primary . ' (' . $qty . 'টি)'
+                        : $primary . ' (×' . $qty . ')';
+                } else {
+                    $names[] = $primary;
+                }
             }
             $order['items_summary'] = implode(', ', $names);
         }
