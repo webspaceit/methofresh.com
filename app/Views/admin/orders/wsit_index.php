@@ -47,6 +47,7 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
             <tr class="text-left text-xs text-stone-500 border-b border-stone-100 uppercase">
                 <th class="px-4 py-3 font-semibold"><?= e(trans('order_number_col')) ?></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('admin_customer')) ?></th>
+                <th class="px-4 py-3 font-semibold"><?= e(trans('order_items')) ?></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('total')) ?></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('payment')) ?></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('status')) ?></th>

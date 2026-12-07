@@ -144,7 +144,9 @@ class wsit_Order extends wsit_Model
         $sql .= ' ORDER BY o.created_at DESC LIMIT ? OFFSET ?';
         $params[] = $perPage;
         $params[] = $offset;
-        return $this->fetchAll($sql, $params);
+        $orders = $this->fetchAll($sql, $params);
+        $this->attachOrderItemsSummary($orders);
+        return $orders;
     }
 
     /**
@@ -165,6 +167,67 @@ class wsit_Order extends wsit_Model
              LIMIT {$limit}",
             [$like, $like, $like]
         );
+    }
+
+    /**
+     * Bulk-attach an `items_summary` string to a list of orders so the
+     * admin orders table can show which products each order contains
+     * without an N+1 query per row.
+     */
+    private function attachOrderItemsSummary(array &$orders): void
+    {
+        if (empty($orders)) {
+            return;
+        }
+
+        $orderIds = [];
+        foreach ($orders as $o) {
+            $orderIds[] = (int)$o['id'];
+        }
+        $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+        $items = $this->fetchAll(
+            "SELECT * FROM {$this->itemsTable} WHERE order_id IN ({$placeholders}) ORDER BY order_id, id",
+            $orderIds
+        );
+
+        $productIds = [];
+        foreach ($items as $it) {
+            if (!empty($it['product_id'])) {
+                $productIds[(int)$it['product_id']] = true;
+            }
+        }
+        $products = [];
+        if ($productIds) {
+            $pPlaceholders = implode(',', array_fill(0, count($productIds), '?'));
+            $rows = $this->fetchAll(
+                "SELECT id, name_en, name_bn FROM " . table('products') . " WHERE id IN ({$pPlaceholders})",
+                array_keys($productIds)
+            );
+            foreach ($rows as $r) {
+                $products[(int)$r['id']] = $r;
+            }
+        }
+
+        $byOrder = [];
+        foreach ($items as $it) {
+            $byOrder[(int)$it['order_id']][] = $it;
+        }
+
+        $locale = app_locale();
+        foreach ($orders as &$order) {
+            $oid = (int)$order['id'];
+            $names = [];
+            foreach ($byOrder[$oid] ?? [] as $item) {
+                $pid = (int)($item['product_id'] ?? 0);
+                $product = $pid > 0 ? ($products[$pid] ?? null) : null;
+                [$primary] = order_item_names($item, $product, $locale);
+                $qty = (int)($item['quantity'] ?? 1);
+                $suffix = $locale === 'bn' ? 'টি' : 'x';
+                $names[] = $qty > 1 ? $primary . ' (' . $suffix . $qty . ')' : $primary;
+            }
+            $order['items_summary'] = implode(', ', $names);
+        }
+        unset($order);
     }
 
     public function countAll(string $status = ''): int
