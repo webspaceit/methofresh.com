@@ -624,8 +624,8 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      x-transition:leave="transition ease-in duration-200"
      x-transition:leave-start="opacity-100 translate-y-0"
      x-transition:leave-end="opacity-0 translate-y-4"
-      class="mf-order-popup fixed bottom-20 right-4 z-50 w-[min(92vw,320px)] overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.28)]"
-      style="display:none;">
+      class="mf-order-popup fixed bottom-20 right-4 z-50 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80"
+      style="display:none;width:min(92vw,320px);">
      <button type="button" @click="stop()" aria-label="Close notification"
              class="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-stone-600">
          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
@@ -639,10 +639,10 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
              </span>
          </div>
          <div class="min-w-0 flex-1">
-             <p class="text-[11px] font-medium uppercase tracking-wide text-stone-400" x-text="whenText"></p>
+             <p class="text-xs font-medium uppercase tracking-wide text-stone-400" x-text="whenText"></p>
              <p class="mt-0.5 text-xs text-stone-500" x-text="label"></p>
-             <p class="mf-order-popup-items mt-2 text-[13px] font-semibold leading-relaxed text-stone-900" x-text="current.items"></p>
-             <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-100">
+             <p class="mf-order-popup-items mt-2 text-sm font-semibold leading-relaxed text-stone-900" x-text="current.items"></p>
+             <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
                  <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                  <span x-text="metaText"></span>
              </p>
@@ -654,22 +654,32 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  <style>
  #mf-recent-order-popup {
      transition: box-shadow .25s ease, transform .25s ease;
+     box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.28);
  }
  #mf-recent-order-popup:hover {
      box-shadow: 0 20px 48px -12px rgba(15, 23, 42, 0.34);
  }
- .mf-order-popup-items {
-     text-align: justify;
-     text-justify: inter-word;
-     word-break: break-word;
-     overflow-wrap: anywhere;
-     hyphens: auto;
-     -webkit-hyphens: auto;
+ .mf-order-popup {
+     width: min(92vw, 320px);
  }
+ /* Justify only what can be justified: a 320px card holds ~2 lines, and
+    `justify` there stretches inter-word gaps into visible rivers. The
+    slack only reads well when there is enough room, so it is opt-in. */
+ .mf-order-popup-items {
+     text-align: left;
+     text-align: start;
+     overflow-wrap: break-word;
+     word-break: normal;
+ }
+ @media (min-width: 480px) {
+     .mf-order-popup-items {
+         text-align: justify;
+         text-justify: inter-word;
+     }
+ }
+ /* Bengali conjuncts and vowel signs get clipped by tight leading. */
  html[lang="bn"] .mf-order-popup-items {
-     text-align: justify;
-     text-justify: inter-word;
-     line-height: 1.75;
+     line-height: 1.8;
  }
  </style>
  <script>
