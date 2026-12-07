@@ -615,7 +615,7 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
 ?>
 <?php if ($recentPopupEnabled && $recentPopupData): ?>
 <div id="mf-recent-order-popup"
-     x-data="mfRecentOrderPopup(<?= htmlspecialchars(json_encode($recentPopupData, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>, <?= (int)$recentPopupShow ?>, <?= (int)$recentPopupInterval ?>)"
+     x-data="mfRecentOrderPopup(<?= htmlspecialchars(json_encode($recentPopupData, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>, <?= (int)$recentPopupShow ?>, <?= (int)$recentPopupInterval ?>, '<?= e($locale) ?>')"
      x-init="start()"
      x-show="show"
      x-transition:enter="transition ease-out duration-300"
@@ -639,7 +639,8 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
     </div>
 </div>
 <script>
-window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds) {
+window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds, locale) {
+    locale = (locale === 'bn') ? 'bn' : 'en';
     showSeconds = Math.max(3, Math.min(15, parseInt(showSeconds, 10) || 5));
     intervalSeconds = Math.max(2, Math.min(20, parseInt(intervalSeconds, 10) || 4));
     return {
@@ -655,6 +656,9 @@ window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds) {
         get label() {
             const c = this.current;
             const who = c.name ? (c.name + (c.city ? ' — ' + c.city : '')) : (c.city || '');
+            if (locale === 'bn') {
+                return who ? (who + ' অর্ডার করেছেন') : 'সাম্প্রতিক অর্ডার';
+            }
             return who ? (who + ' just ordered') : 'Recent order';
         },
         start() {
