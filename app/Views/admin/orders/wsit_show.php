@@ -162,7 +162,7 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
     <?php if (!empty($priceEditor)): ?>
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6">
         <div class="px-5 py-4 border-b border-stone-100">
-            <h2 class="font-bold text-stone-900"><?= e(trans('admin_update_status') === 'admin_update_status' ? 'Edit order prices' : 'Edit order prices') ?></h2>
+            <h2 class="font-bold text-stone-900">Edit order prices</h2>
             <p class="text-xs text-stone-500 mt-0.5">Only available to your account.</p>
         </div>
         <form method="post" action="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'] . '/price')) ?>" class="p-5 space-y-4">
