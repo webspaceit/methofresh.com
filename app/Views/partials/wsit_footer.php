@@ -624,22 +624,56 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      x-transition:leave="transition ease-in duration-200"
      x-transition:leave-start="opacity-100 translate-y-0"
      x-transition:leave-end="opacity-0 translate-y-4"
-     class="fixed bottom-20 right-4 z-50 max-w-xs w-[280px] bg-white rounded-2xl shadow-2xl border border-stone-200 p-4"
-     style="display:none;">
-    <button type="button" @click="stop()" class="absolute top-2 right-2 text-stone-400 hover:text-stone-600 text-lg leading-none">&times;</button>
-    <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-        </div>
-        <div class="min-w-0">
-            <p class="text-xs text-stone-500 mb-1" x-text="label"></p>
-            <p class="text-sm font-semibold text-stone-900 leading-snug" x-text="current.items"></p>
-            <p class="text-xs text-stone-500 mt-1" x-text="current.meta"></p>
-        </div>
-    </div>
-</div>
-<script>
-window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds, locale) {
+      class="mf-order-popup fixed bottom-20 right-4 z-50 w-[min(92vw,320px)] overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.28)]"
+      style="display:none;">
+     <button type="button" @click="stop()" aria-label="Close notification"
+             class="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-stone-600">
+         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
+     </button>
+     <div class="h-1 w-full bg-gradient-to-r from-brand-400 via-brand-500 to-brand-600"></div>
+     <div class="flex items-start gap-3 p-4 pr-5">
+         <div class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 ring-1 ring-brand-100">
+             <svg class="h-5 w-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+             <span class="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white">
+                 <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+             </span>
+         </div>
+         <div class="min-w-0 flex-1">
+             <p class="text-[11px] font-medium uppercase tracking-wide text-stone-400" x-text="whenText"></p>
+             <p class="mt-0.5 text-xs text-stone-500" x-text="label"></p>
+             <p class="mf-order-popup-items mt-2 text-[13px] font-semibold leading-relaxed text-stone-900" x-text="current.items"></p>
+             <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-100">
+                 <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                 <span x-text="metaText"></span>
+             </p>
+         </div>
+     </div>
+ </div>
+ <?php endif; ?>
+
+ <style>
+ #mf-recent-order-popup {
+     transition: box-shadow .25s ease, transform .25s ease;
+ }
+ #mf-recent-order-popup:hover {
+     box-shadow: 0 20px 48px -12px rgba(15, 23, 42, 0.34);
+ }
+ .mf-order-popup-items {
+     text-align: justify;
+     text-justify: inter-word;
+     word-break: break-word;
+     overflow-wrap: anywhere;
+     hyphens: auto;
+     -webkit-hyphens: auto;
+ }
+ html[lang="bn"] .mf-order-popup-items {
+     text-align: justify;
+     text-justify: inter-word;
+     line-height: 1.75;
+ }
+ </style>
+ <script>
+ window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds, locale) {
     locale = (locale === 'bn') ? 'bn' : 'en';
     showSeconds = Math.max(3, Math.min(15, parseInt(showSeconds, 10) || 5));
     intervalSeconds = Math.max(2, Math.min(20, parseInt(intervalSeconds, 10) || 4));
@@ -653,14 +687,22 @@ window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds, loca
         get current() {
             return this.orders[this.idx] || { items: '', meta: '' };
         },
-        get label() {
-            const c = this.current;
-            const who = c.name ? (c.name + (c.city ? ' — ' + c.city : '')) : (c.city || '');
-            if (locale === 'bn') {
-                return who ? (who + ' অর্ডার করেছেন') : 'সাম্প্রতিক অর্ডার';
-            }
-            return who ? (who + ' just ordered') : 'Recent order';
-        },
+         get label() {
+             const c = this.current;
+             const who = c.name ? (c.name + (c.city ? ' — ' + c.city : '')) : (c.city || '');
+             if (locale === 'bn') {
+                 return who ? (who + ' অর্ডার করেছেন') : 'সাম্প্রতিক অর্ডার';
+             }
+             return who ? (who + ' just ordered') : 'Recent order';
+         },
+         get whenText() {
+             if (locale === 'bn') return 'সাম্প্রতিক অর্ডার';
+             return 'Recent order';
+         },
+         get metaText() {
+             if (locale === 'bn') return 'ভেরিফায়েড অর্ডার';
+             return 'Verified order';
+         },
         start() {
             if (!this.orders.length) return;
             this.cycle();
@@ -679,6 +721,5 @@ window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds, loca
             this.timer = null;
         }
     };
-};
-</script>
-<?php endif; ?>
+ };
+ </script>
