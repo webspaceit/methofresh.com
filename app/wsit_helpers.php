@@ -3390,7 +3390,7 @@ function send_order_status_email(array $order, string $oldStatus, string $newSta
 
     $body = '
     <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin:0; padding:24px 12px; background:#EEF2EE;">
-        <div style="max-width:600px; margin:0 auto; background:#11301A; color:#fff; padding:22px 28px; border-radius:14px 14px 0 0; font-size:20px; font-weight:bold; letter-spacing:0.02em;">
+        <div style="max-width:600px; margin:0 auto; box-sizing:border-box; background:#11301A; color:#fff; padding:14px 28px; border-radius:14px 14px 0 0; font-size:17px; font-weight:bold; letter-spacing:0.02em;">
             ' . e($siteName) . '
         </div>
         <div style="max-width:600px; margin:0 auto; box-sizing:border-box; border:1px solid #DDE4DD; border-top:none; padding:28px; background:#fff; border-radius:0 0 14px 14px;">
@@ -3574,7 +3574,7 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
 
     $body = '
     <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin:0; padding:24px 12px; background:#EEF2EE;">
-        <div style="max-width:600px; margin:0 auto; background:#11301A; color:#fff; padding:22px 28px; border-radius:14px 14px 0 0; font-size:20px; font-weight:bold; letter-spacing:0.02em;">
+        <div style="max-width:600px; margin:0 auto; box-sizing:border-box; background:#11301A; color:#fff; padding:14px 28px; border-radius:14px 14px 0 0; font-size:17px; font-weight:bold; letter-spacing:0.02em;">
             ' . e($siteName) . '
         </div>
         <div style="max-width:600px; margin:0 auto; box-sizing:border-box; border:1px solid #DDE4DD; border-top:none; padding:28px; background:#fff; border-radius:0 0 14px 14px;">
@@ -3702,7 +3702,7 @@ function send_admin_new_order_email(array $order): bool
 
     $body = '
     <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin:0; padding:24px 12px; background:#EEF2EE;">
-        <div style="max-width:600px; margin:0 auto; background:#11301A; color:#fff; padding:22px 28px; border-radius:14px 14px 0 0; font-size:20px; font-weight:bold; letter-spacing:0.02em;">
+        <div style="max-width:600px; margin:0 auto; box-sizing:border-box; background:#11301A; color:#fff; padding:14px 28px; border-radius:14px 14px 0 0; font-size:17px; font-weight:bold; letter-spacing:0.02em;">
             ' . e($siteName) . ' — ' . ($locale === 'bn' ? 'নতুন অর্ডার' : 'New Order') . '
         </div>
         <div style="max-width:600px; margin:0 auto; box-sizing:border-box; border:1px solid #DDE4DD; border-top:none; padding:28px; background:#fff; border-radius:0 0 14px 14px;">
@@ -3808,7 +3808,7 @@ function send_contact_message_email(array $data): bool
 
     $body = '
     <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin:0; padding:24px 12px; background:#EEF2EE;">
-        <div style="max-width:600px; margin:0 auto; background:#11301A; color:#fff; padding:22px 28px; border-radius:14px 14px 0 0; font-size:20px; font-weight:bold; letter-spacing:0.02em;">
+        <div style="max-width:600px; margin:0 auto; box-sizing:border-box; background:#11301A; color:#fff; padding:14px 28px; border-radius:14px 14px 0 0; font-size:17px; font-weight:bold; letter-spacing:0.02em;">
             ' . e($siteName) . '
         </div>
         <div style="max-width:600px; margin:0 auto; box-sizing:border-box; border:1px solid #DDE4DD; border-top:none; padding:28px; background:#fff; border-radius:0 0 14px 14px;">
