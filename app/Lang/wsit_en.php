@@ -547,7 +547,7 @@ return [
     'admin_mail_secure'            => 'Encryption',
     'admin_mail_username'          => 'Mailbox address (username)',
     'admin_mail_username_hint'     => 'The full address you sign in with, e.g. you@gmail.com. Mail is always sent from this address, because providers reject mail for a sender the login does not own.',
-    'admin_mail_username_saved'    => 'Currently saved: {email}. The box above is what will be stored when you press Save; your browser may fill in a saved login over it.',
+    'admin_mail_username_saved'    => 'Currently saved: {email}. Click the box to change it; if you do not edit it, the saved address is kept and nothing your browser fills in is stored.',
     'admin_mail_password'          => 'Mailbox password',
     'admin_mail_password_hint'     => 'Gmail needs a 16-character Google App Password (Google Account -> Security -> 2-Step Verification -> App passwords), not the normal account password. Leave blank to keep the saved one.',
     'admin_mail_saved'             => 'Mail settings saved.',

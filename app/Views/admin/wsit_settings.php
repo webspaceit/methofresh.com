@@ -482,9 +482,13 @@ $isUrlMismatch = $globalLocale !== app_locale();
 
             <div>
                 <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_username')) ?></label>
-                <input type="email" name="smtp_username" value="<?= e($mailConfig['username']) ?>" placeholder="you@gmail.com"
-                       autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"
+                <input type="email" name="smtp_username" id="smtpUsername" value="<?= e($mailConfig['username']) ?>" placeholder="you@gmail.com"
+                       autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"
+                       <?= $mailConfig['username'] !== '' ? 'readonly' : '' ?>
+                       onfocus="this.readOnly=false"
+                       oninput="document.getElementById('smtpUsernameLocked').value='0'"
                        class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <input type="hidden" name="smtp_username_locked" id="smtpUsernameLocked" value="<?= $mailConfig['username'] !== '' ? '1' : '0' ?>">
                 <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_mail_username_hint')) ?></p>
                 <?php if ($mailConfig['username'] !== ''): ?>
                 <p class="text-xs text-brand-700 font-semibold mt-1"><?= e(trans('admin_mail_username_saved', ['email' => $mailConfig['username']])) ?></p>
@@ -502,9 +506,13 @@ $isUrlMismatch = $globalLocale !== app_locale();
             <div>
                 <label class="block text-sm font-semibold text-stone-700 mb-1.5"><?= e(trans('admin_mail_password')) ?></label>
                 <input type="password" name="smtp_password" value="" autocomplete="new-password"
+                       readonly
+                       onfocus="this.readOnly=false"
+                       oninput="document.getElementById('smtpPasswordLocked').value='0'"
                        data-lpignore="true" data-1p-ignore="true" data-bwignore="true"
                        placeholder="<?= $mailConfig['password'] !== '' ? '••••••••' : '' ?>"
                        class="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <input type="hidden" name="smtp_password_locked" id="smtpPasswordLocked" value="1">
                 <p class="text-xs text-stone-400 mt-1.5"><?= e(trans('admin_mail_password_hint')) ?></p>
             </div>
 

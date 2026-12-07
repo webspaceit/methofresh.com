@@ -1174,6 +1174,16 @@ class wsit_AdminController extends wsit_Controller
             $port = mf_smtp_default_port();
         }
 
+        // The browser password manager can fill these boxes after the page has
+        // loaded, so the form marks each one until the admin actually types in
+        // it; an untouched box must never replace the saved credentials.
+        if ($request->input('smtp_username_locked') === '1') {
+            $username = mf_smtp_settings()['username'];
+        }
+        if ($request->input('smtp_password_locked') === '1') {
+            $password = '';
+        }
+
         // A blank password field keeps the stored one, so the form can be
         // re-saved without revealing the secret.
         $hasPassword = $password !== '' || mf_smtp_settings()['password'] !== '';
