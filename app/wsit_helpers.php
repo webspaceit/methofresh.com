@@ -2899,6 +2899,17 @@ function order_item_names(array $item, array|null $product = null, string|null $
     return [$primary, $secondary === $primary ? '' : $secondary];
 }
 
+/** Two-line item label (name plus a small second language) for e-mail tables. */
+function order_item_name_html(array $item, string|null $locale = null): string
+{
+    [$primary, $secondary] = order_item_names($item, null, $locale);
+    $html = e($primary);
+    if ($secondary !== '') {
+        $html .= '<br><span style="font-size:11px;color:#888;">' . e($secondary) . '</span>';
+    }
+    return $html;
+}
+
 /** The address all storefront mail is sent from and replies to. */
 function mail_from_address(): string
 {
@@ -3447,7 +3458,7 @@ function send_order_status_email(array $order, string $oldStatus, string $newSta
     $itemsHtml = '';
     foreach (($order['items'] ?? []) as $item) {
         $itemsHtml .= '<tr>
-            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;">' . e($item['product_name']) . (($item['product_name_bn'] ?? '') !== '' ? '<br><span style="font-size:11px;color:#888;">' . e($item['product_name_bn']) . '</span>' : '') . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;">' . order_item_name_html($item, $locale) . '</td>
             <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:center;">' . e(format_number((int)$item['quantity'])) . '</td>
             <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:right;">' . e(format_price((float)$item['total'])) . '</td>
         </tr>';
@@ -3546,7 +3557,7 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
     $itemsHtml = '';
     foreach (($order['items'] ?? []) as $item) {
         $itemsHtml .= '<tr>
-            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;">' . e($item['product_name']) . (($item['product_name_bn'] ?? '') !== '' ? '<br><span style="font-size:11px;color:#888;">' . e($item['product_name_bn']) . '</span>' : '') . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;">' . order_item_name_html($item, $locale) . '</td>
             <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:center;">' . e(format_number((int)$item['quantity'])) . '</td>
             <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:right;">' . e(format_price((float)$item['total'])) . '</td>
         </tr>';
@@ -3663,7 +3674,7 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
                 ' . $row($locale === 'bn' ? 'ফোন' : 'Phone', e((string)($order['shipping_phone'] ?? ''))) . '
                 ' . $row($locale === 'bn' ? 'ঠিকানা' : 'Address', nl2br(e($address))) . '
                 ' . $row($locale === 'bn' ? 'শহর' : 'City', e($cityLine)) . '
-                ' . $row($locale === 'bn' ? 'শিপিং' : 'Shipping', e((string)($order['shipping_method'] ?? ''))) . '
+                ' . $row($locale === 'bn' ? 'শিপিং' : 'Shipping', e(shipping_method_label($order['shipping_method'] ?? '', $locale))) . '
             </table>
 
             <h3 style="font-size:12px; color:#11301A; margin:0 0 10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em;">' . ($locale === 'bn' ? 'অর্ডার আইটেম' : 'Order Items') . '</h3>
@@ -3734,7 +3745,7 @@ function send_admin_new_order_email(array $order): bool
     $itemsHtml = '';
     foreach (($order['items'] ?? []) as $item) {
         $itemsHtml .= '<tr>
-            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;">' . e($item['product_name']) . (($item['product_name_bn'] ?? '') !== '' ? '<br><span style="font-size:11px;color:#888;">' . e($item['product_name_bn']) . '</span>' : '') . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;">' . order_item_name_html($item, $locale) . '</td>
             <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:center;">' . e(format_number((int)$item['quantity'])) . '</td>
             <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:right;">' . e(format_price((float)$item['total'])) . '</td>
         </tr>';
@@ -3789,7 +3800,7 @@ function send_admin_new_order_email(array $order): bool
                 ' . $row($locale === 'bn' ? 'ইমেইল' : 'Email', $emailCell) . '
                 ' . $row($locale === 'bn' ? 'ঠিকানা' : 'Address', nl2br(e($address))) . '
                 ' . $row($locale === 'bn' ? 'শহর' : 'City', e($cityLine)) . '
-                ' . $row($locale === 'bn' ? 'শিপিং' : 'Shipping', e((string)($order['shipping_method'] ?? ''))) . '
+                ' . $row($locale === 'bn' ? 'শিপিং' : 'Shipping', e(shipping_method_label($order['shipping_method'] ?? '', $locale))) . '
                 ' . $row($locale === 'bn' ? 'পেমেন্ট' : 'Payment', e($paymentLabel) . ($trxId !== '' ? ' / ' . e($trxId) : '')) . '
                 ' . $row($locale === 'bn' ? 'নোট' : 'Notes', nl2br(e($notes))) . '
             </table>
