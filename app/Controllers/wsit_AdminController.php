@@ -941,6 +941,14 @@ class wsit_AdminController extends wsit_Controller
             (int)$request->input('recent_order_popup_enabled', 0) === 1 ? '1' : '0'
         );
 
+        $show = (int)$request->input('recent_order_popup_show_seconds', 5);
+        $show = max(3, min(15, $show));
+        $this->settingModel->set('recent_order_popup_show_seconds', (string)$show);
+
+        $interval = (int)$request->input('recent_order_popup_interval_seconds', 4);
+        $interval = max(2, min(20, $interval));
+        $this->settingModel->set('recent_order_popup_interval_seconds', (string)$interval);
+
         $this->flash('success', trans('admin_settings_saved'));
         $this->redirect('/mf-dashboard/settings');
     }

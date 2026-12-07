@@ -609,9 +609,13 @@ if ($recentPopupEnabled) {
     }
 }
 ?>
+<?php
+$recentPopupShow      = $ftNum(site_setting('recent_order_popup_show_seconds', '5'), 3, 15, 5);
+$recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds', '4'), 2, 20, 4);
+?>
 <?php if ($recentPopupEnabled && $recentPopupData): ?>
 <div id="mf-recent-order-popup"
-     x-data="mfRecentOrderPopup(<?= htmlspecialchars(json_encode($recentPopupData, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)"
+     x-data="mfRecentOrderPopup(<?= htmlspecialchars(json_encode($recentPopupData, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>, <?= (int)$recentPopupShow ?>, <?= (int)$recentPopupInterval ?>)"
      x-init="start()"
      x-show="show"
      x-transition:enter="transition ease-out duration-300"
@@ -635,12 +639,16 @@ if ($recentPopupEnabled) {
     </div>
 </div>
 <script>
-window.mfRecentOrderPopup = function (orders) {
+window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds) {
+    showSeconds = Math.max(3, Math.min(15, parseInt(showSeconds, 10) || 5));
+    intervalSeconds = Math.max(2, Math.min(20, parseInt(intervalSeconds, 10) || 4));
     return {
         orders: orders || [],
         idx: 0,
         show: false,
         timer: null,
+        showMs: showSeconds * 1000,
+        intervalMs: intervalSeconds * 1000,
         get current() {
             return this.orders[this.idx] || { items: '', meta: '' };
         },
@@ -658,8 +666,8 @@ window.mfRecentOrderPopup = function (orders) {
             this.show = true;
             this.timer = setTimeout(() => {
                 this.show = false;
-                this.timer = setTimeout(() => this.cycle(), 4000);
-            }, 5000);
+                this.timer = setTimeout(() => this.cycle(), this.intervalMs);
+            }, this.showMs);
         },
         stop() {
             this.show = false;

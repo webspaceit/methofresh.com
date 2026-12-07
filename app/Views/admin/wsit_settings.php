@@ -963,6 +963,24 @@ $isUrlMismatch = $globalLocale !== app_locale();
                     <p class="text-xs text-stone-500 mt-0.5 leading-relaxed">Shows a small floating card with the latest customer orders.</p>
                 </div>
             </label>
+            <?php
+                $recentPopupShow = (int) site_setting('recent_order_popup_show_seconds', '5');
+                if ($recentPopupShow < 3 || $recentPopupShow > 15) $recentPopupShow = 5;
+                $recentPopupInterval = (int) site_setting('recent_order_popup_interval_seconds', '4');
+                if ($recentPopupInterval < 2 || $recentPopupInterval > 20) $recentPopupInterval = 4;
+            ?>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Show duration (seconds)</label>
+                    <input type="number" name="recent_order_popup_show_seconds" min="3" max="15" value="<?= e((string)$recentPopupShow) ?>" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                    <p class="text-[11px] text-stone-400 mt-1">How long each popup stays visible (3–15s).</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Interval between popups (seconds)</label>
+                    <input type="number" name="recent_order_popup_interval_seconds" min="2" max="20" value="<?= e((string)$recentPopupInterval) ?>" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                    <p class="text-[11px] text-stone-400 mt-1">Gap before the next popup appears (2–20s).</p>
+                </div>
+            </div>
             <div class="mt-4">
                 <button type="submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 text-sm font-bold transition">
                     <?= e(trans('admin_save')) ?>
