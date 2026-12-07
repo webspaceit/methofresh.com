@@ -624,8 +624,8 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      x-transition:leave="transition ease-in duration-200"
      x-transition:leave-start="opacity-100 translate-y-0"
      x-transition:leave-end="opacity-0 translate-y-4"
-      class="mf-order-popup fixed bottom-20 right-4 z-50 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80"
-      style="display:none;width:min(92vw,320px);">
+      class="mf-order-popup fixed right-4 z-50 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80"
+      style="display:none;">
      <button type="button" @click="stop()" aria-label="Close notification"
              class="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-stone-600">
          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
@@ -665,9 +665,26 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  #mf-recent-order-popup:hover {
      box-shadow: 0 20px 48px -12px rgba(15, 23, 42, 0.34);
  }
- .mf-order-popup {
-     width: min(92vw, 320px);
- }
+  .mf-order-popup {
+      /* Must stay under 100vw minus the right inset, otherwise the card
+         overflows the viewport and gets clipped on narrow phones. */
+      width: min(calc(100vw - 2rem), 320px);
+      /* Own the anchor here instead of relying on the `right-4` utility. */
+      left: auto;
+      right: 1rem;
+      /* The back-to-top button sits on the LEFT, so sinking the card to
+         button height on the right only opens a dead band underneath it.
+         The card gets its own 1.5rem floor plus a small clear band. */
+      bottom: 1.5rem;
+  }
+  @media (max-width: 400px) {
+      .mf-order-popup {
+          width: calc(100vw - 1.75rem);
+          right: 0.875rem;
+      }
+  }
+  /* App install banner already pushes the button up; follow it. */
+  body.mf-app-banner-open .mf-order-popup { bottom: 6.75rem; }
  /* Justify only what can be justified: a 320px card holds ~2 lines, and
     `justify` there stretches inter-word gaps into visible rivers. The
     slack only reads well when there is enough room, so it is opt-in. */
