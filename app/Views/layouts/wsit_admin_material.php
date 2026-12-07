@@ -662,6 +662,10 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
                     <span class="font-label-md text-label-md text-on-surface font-semibold leading-tight"><?= e($adminName) ?></span>
                     <span class="font-label-sm text-label-sm text-secondary font-medium"><?= e($t['role']) ?></span>
                 </div>
+                <a href="<?= e($logoutUrl) ?>" title="<?= e($t['logout']) ?>"
+                   class="w-8 h-8 rounded-xl bg-surface-container-low hover:bg-red-50 flex items-center justify-center transition-colors group" aria-label="<?= e($t['logout']) ?>">
+                    <span class="material-symbols-outlined text-on-surface-variant group-hover:text-red-600 text-[18px]">logout</span>
+                </a>
             </div>
         </div>
     </header>
