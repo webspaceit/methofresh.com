@@ -3377,9 +3377,9 @@ function send_order_status_email(array $order, string $oldStatus, string $newSta
     $itemsHtml = '';
     foreach (($order['items'] ?? []) as $item) {
         $itemsHtml .= '<tr>
-            <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#444;">' . e($item['product_name']) . (($item['product_name_bn'] ?? '') !== '' ? '<br><span style="font-size:11px;color:#888;">' . e($item['product_name_bn']) . '</span>' : '') . '</td>
-            <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#444;text-align:center;">' . e(format_number((int)$item['quantity'])) . '</td>
-            <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#444;text-align:right;">' . e(format_price((float)$item['total'])) . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;">' . e($item['product_name']) . (($item['product_name_bn'] ?? '') !== '' ? '<br><span style="font-size:11px;color:#888;">' . e($item['product_name_bn']) . '</span>' : '') . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:center;">' . e(format_number((int)$item['quantity'])) . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:right;">' . e(format_price((float)$item['total'])) . '</td>
         </tr>';
     }
 
@@ -3389,28 +3389,28 @@ function send_order_status_email(array $order, string $oldStatus, string $newSta
     $newLabel = $statusLabels[$newStatus] ?? $newStatus;
 
     $body = '
-    <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; max-width:600px; margin:0 auto; padding:20px;">
-        <div style="background:#16a34a; color:#fff; padding:16px 20px; border-radius:8px 8px 0 0; font-size:18px; font-weight:bold;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin:0; padding:24px 12px; background:#EEF2EE;">
+        <div style="max-width:600px; margin:0 auto; background:#11301A; color:#fff; padding:22px 28px; border-radius:14px 14px 0 0; font-size:20px; font-weight:bold; letter-spacing:0.02em;">
             ' . e($siteName) . '
         </div>
-        <div style="border:1px solid #e2e8f0; border-top:none; padding:24px; background:#fff; border-radius:0 0 8px 8px;">
+        <div style="max-width:600px; margin:0 auto; box-sizing:border-box; border:1px solid #DDE4DD; border-top:none; padding:28px; background:#fff; border-radius:0 0 14px 14px;">
             <p style="font-size:15px; color:#333; margin:0 0 16px;">' . sprintf(
                 $locale === 'bn' ? 'আপনার অর্ডার %s এর স্ট্যাটাস পরিবর্তন হয়েছে।' : 'Your order %s status has been updated.',
                 '<strong>' . e($order['order_number']) . '</strong>'
             ) . '</p>
 
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px 16px; margin-bottom:20px;">
+            <div style="background:#F1F6F2; border:1px solid #D5E1D7; border-left:4px solid #11301A; border-radius:8px; padding:14px 18px; margin-bottom:22px;">
                 <p style="font-size:13px; color:#555; margin:0 0 4px;">' . ($locale === 'bn' ? 'পূর্ববর্তী স্ট্যাটাস' : 'Previous Status') . ': <strong>' . e($oldLabel) . '</strong></p>
-                <p style="font-size:13px; color:#555; margin:0;">' . ($locale === 'bn' ? 'নতুন স্ট্যাটাস' : 'New Status') . ': <strong style="color:#16a34a;">' . e($newLabel) . '</strong></p>
+                <p style="font-size:13px; color:#555; margin:0;">' . ($locale === 'bn' ? 'নতুন স্ট্যাটাস' : 'New Status') . ': <strong style="color:#11301A;">' . e($newLabel) . '</strong></p>
             </div>
 
-            <h2 style="font-size:15px; color:#333; margin:0 0 10px;">' . ($locale === 'bn' ? 'অর্ডার আইটেম' : 'Order Items') . '</h2>
+            <h2 style="font-size:12px; color:#11301A; margin:0 0 10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em;">' . ($locale === 'bn' ? 'অর্ডার আইটেম' : 'Order Items') . '</h2>
             <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
                 <thead>
-                    <tr style="background:#f1f5f9;">
-                        <th style="padding:8px 12px; text-align:left; font-size:12px; color:#64748b; border-bottom:2px solid #e2e8f0; text-transform:uppercase;">' . ($locale === 'bn' ? 'পণ্য' : 'Item') . '</th>
-                        <th style="padding:8px 12px; text-align:center; font-size:12px; color:#64748b; border-bottom:2px solid #e2e8f0; text-transform:uppercase;">' . ($locale === 'bn' ? 'পরিমাণ' : 'Qty') . '</th>
-                        <th style="padding:8px 12px; text-align:right; font-size:12px; color:#64748b; border-bottom:2px solid #e2e8f0; text-transform:uppercase;">' . ($locale === 'bn' ? 'মোট' : 'Total') . '</th>
+                    <tr style="background:#F2F5F2;">
+                        <th style="padding:8px 12px; text-align:left; font-size:12px; color:#6B7A70; border-bottom:2px solid #E3E8E3; text-transform:uppercase;">' . ($locale === 'bn' ? 'পণ্য' : 'Item') . '</th>
+                        <th style="padding:8px 12px; text-align:center; font-size:12px; color:#6B7A70; border-bottom:2px solid #E3E8E3; text-transform:uppercase;">' . ($locale === 'bn' ? 'পরিমাণ' : 'Qty') . '</th>
+                        <th style="padding:8px 12px; text-align:right; font-size:12px; color:#6B7A70; border-bottom:2px solid #E3E8E3; text-transform:uppercase;">' . ($locale === 'bn' ? 'মোট' : 'Total') . '</th>
                     </tr>
                 </thead>
                 <tbody>' . $itemsHtml . '</tbody>
@@ -3420,10 +3420,10 @@ function send_order_status_email(array $order, string $oldStatus, string $newSta
                 <strong>' . ($locale === 'bn' ? 'মোট মূল্য:' : 'Grand Total:') . '</strong> ' . e(format_price((float)$order['total'])) . '
             </p>
 
-            <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0;">
+            <hr style="border:none; border-top:1px solid #E3E8E3; margin:20px 0;">
 
-            <p style="font-size:12px; color:#94a3b8; margin:0;">
-                ' . ($locale === 'bn' ? 'এই ইমেইলটি MethoFresh থেকে পাঠানো হয়েছে। আপনার প্রশ্নের জন্য ' : 'This email was sent by ' . $siteName . '. For any questions, please contact ') . '<a href="mailto:support@methofresh.com" style="color:#16a34a;">support@methofresh.com</a>.
+            <p style="font-size:12px; color:#8A968D; margin:0;">
+                ' . ($locale === 'bn' ? 'এই ইমেইলটি MethoFresh থেকে পাঠানো হয়েছে। আপনার প্রশ্নের জন্য ' : 'This email was sent by ' . $siteName . '. For any questions, please contact ') . '<a href="mailto:support@methofresh.com" style="color:#11301A;">support@methofresh.com</a>.
             </p>
         </div>
     </div>';
@@ -3476,9 +3476,9 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
     $itemsHtml = '';
     foreach (($order['items'] ?? []) as $item) {
         $itemsHtml .= '<tr>
-            <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#444;">' . e($item['product_name']) . (($item['product_name_bn'] ?? '') !== '' ? '<br><span style="font-size:11px;color:#888;">' . e($item['product_name_bn']) . '</span>' : '') . '</td>
-            <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#444;text-align:center;">' . e(format_number((int)$item['quantity'])) . '</td>
-            <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#444;text-align:right;">' . e(format_price((float)$item['total'])) . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;">' . e($item['product_name']) . (($item['product_name_bn'] ?? '') !== '' ? '<br><span style="font-size:11px;color:#888;">' . e($item['product_name_bn']) . '</span>' : '') . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:center;">' . e(format_number((int)$item['quantity'])) . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:right;">' . e(format_price((float)$item['total'])) . '</td>
         </tr>';
     }
 
@@ -3490,8 +3490,8 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
             return '';
         }
         return '<tr>'
-            . '<td style="padding:6px 12px;border-bottom:1px solid #e2e8f0;font-size:12px;color:#64748b;white-space:nowrap;vertical-align:top;">' . e($label) . '</td>'
-            . '<td style="padding:6px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#333;">' . $value . '</td>'
+            . '<td style="padding:6px 12px;border-bottom:1px solid #E3E8E3;font-size:12px;color:#6B7A70;white-space:nowrap;vertical-align:top;">' . e($label) . '</td>'
+            . '<td style="padding:6px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#333;">' . $value . '</td>'
             . '</tr>';
     };
 
@@ -3514,13 +3514,13 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
         $setupBtn = '';
         if ($setupLink !== null && trim($setupLink) !== '') {
             $setupBtn = '
-                <a href="' . e($setupLink) . '" style="display:inline-block; background:#fff; color:#16a34a; border:2px solid #16a34a; padding:10px 18px; border-radius:8px; font-size:13px; font-weight:bold; text-decoration:none; margin-left:8px;">'
+                <a href="' . e($setupLink) . '" style="display:inline-block; background:#fff; color:#11301A; border:2px solid #11301A; padding:10px 18px; border-radius:8px; font-size:13px; font-weight:bold; text-decoration:none; margin-left:8px;">'
                     . ($locale === 'bn' ? 'নিজের পাসওয়ার্ড সেট করুন' : 'Set your own password')
                 . '</a>';
         }
         $setupBlock = '
-            <div style="margin:24px 0 0; padding:18px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px;">
-                <p style="font-size:15px; color:#166534; margin:0 0 4px; font-weight:bold;">'
+            <div style="margin:24px 0 0; padding:18px; background:#F1F6F2; border:1px solid #CFDDD3; border-radius:10px;">
+                <p style="font-size:15px; color:#11301A; margin:0 0 4px; font-weight:bold;">'
                     . ($locale === 'bn' ? 'আপনার অ্যাকাউন্ট তৈরি হয়েছে' : 'Your account is ready')
                 . '</p>
                 <p style="font-size:13px; color:#333; margin:0 0 14px; line-height:1.6;">'
@@ -3530,18 +3530,18 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
                 . '</p>
                 <table style="width:100%; border-collapse:collapse; margin:0 0 14px;">
                     <tr>
-                        <td style="padding:7px 0; width:110px; font-size:12px; color:#64748b; white-space:nowrap; vertical-align:top;">'
+                        <td style="padding:7px 0; width:110px; font-size:12px; color:#6B7A70; white-space:nowrap; vertical-align:top;">'
                             . ($locale === 'bn' ? 'ইমেইল' : 'Email')
                         . '</td>
-                        <td style="padding:7px 0; font-size:14px; color:#166534; font-weight:bold; font-family: Menlo, Consolas, monospace; word-break:break-all;">'
+                        <td style="padding:7px 0; font-size:14px; color:#11301A; font-weight:bold; font-family: Menlo, Consolas, monospace; word-break:break-all;">'
                             . e((string)$credentials['email'])
                         . '</td>
                     </tr>
                     <tr>
-                        <td style="padding:7px 0; font-size:12px; color:#64748b; white-space:nowrap; vertical-align:top;">'
+                        <td style="padding:7px 0; font-size:12px; color:#6B7A70; white-space:nowrap; vertical-align:top;">'
                             . ($locale === 'bn' ? 'পাসওয়ার্ড' : 'Password')
                         . '</td>
-                        <td style="padding:7px 0; font-size:14px; color:#166534; font-weight:bold; font-family: Menlo, Consolas, monospace; letter-spacing:0.5px;">'
+                        <td style="padding:7px 0; font-size:14px; color:#11301A; font-weight:bold; font-family: Menlo, Consolas, monospace; letter-spacing:0.5px;">'
                             . e((string)($credentials['password'] ?? ''))
                         . '</td>
                     </tr>
@@ -3551,14 +3551,14 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
                         ? 'এই পাসওয়ার্ড দিয়ে সাইন ইন করে যেকোনো সময় নিজের পাসওয়ার্ড পরিবর্তন করতে পারবেন। এই ইমেইলটি সুরক্ষিত রাখুন।'
                         : 'Sign in with this password and change it any time from your account page. Please keep this e-mail safe.')
                 . '</p>
-                <a href="' . e($loginUrl) . '" style="display:inline-block; background:#16a34a; color:#fff; padding:11px 20px; border-radius:8px; font-size:14px; font-weight:bold; text-decoration:none;">'
+                <a href="' . e($loginUrl) . '" style="display:inline-block; background:#11301A; color:#fff; padding:12px 24px; border-radius:8px; font-size:14px; font-weight:bold; text-decoration:none; letter-spacing:0.01em;">'
                     . ($locale === 'bn' ? 'সাইন ইন করুন' : 'Sign in')
                 . '</a>' . $setupBtn . '
             </div>';
     } elseif ($setupLink !== null && trim($setupLink) !== '') {
         $setupBlock = '
-            <div style="margin:24px 0 0; padding:16px 18px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px;">
-                <p style="font-size:14px; color:#166534; margin:0 0 6px; font-weight:bold;">'
+            <div style="margin:24px 0 0; padding:16px 18px; background:#F1F6F2; border:1px solid #CFDDD3; border-radius:10px;">
+                <p style="font-size:14px; color:#11301A; margin:0 0 6px; font-weight:bold;">'
                     . ($locale === 'bn' ? 'আপনার অ্যাকাউন্ট তৈরি হয়েছে' : 'Your account is ready')
                 . '</p>
                 <p style="font-size:13px; color:#333; margin:0 0 14px; line-height:1.6;">'
@@ -3566,19 +3566,19 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
                         ? 'ভবিষ্যতে দ্রুত অর্ডার করতে এখনই একটি পাসওয়ার্ড সেট করে নিন। এই লিংক ৭ দিন সক্রিয় থাকবে।'
                         : 'Set a password now so your next order is quicker. This link stays active for 7 days.')
                 . '</p>
-                <a href="' . e($setupLink) . '" style="display:inline-block; background:#16a34a; color:#fff; padding:11px 20px; border-radius:8px; font-size:14px; font-weight:bold; text-decoration:none;">'
+                <a href="' . e($setupLink) . '" style="display:inline-block; background:#11301A; color:#fff; padding:12px 24px; border-radius:8px; font-size:14px; font-weight:bold; text-decoration:none; letter-spacing:0.01em;">'
                     . ($locale === 'bn' ? 'পাসওয়ার্ড সেট করুন' : 'Set your password')
                 . '</a>
             </div>';
     }
 
     $body = '
-    <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; max-width:600px; margin:0 auto; padding:20px;">
-        <div style="background:#16a34a; color:#fff; padding:16px 20px; border-radius:8px 8px 0 0; font-size:18px; font-weight:bold;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin:0; padding:24px 12px; background:#EEF2EE;">
+        <div style="max-width:600px; margin:0 auto; background:#11301A; color:#fff; padding:22px 28px; border-radius:14px 14px 0 0; font-size:20px; font-weight:bold; letter-spacing:0.02em;">
             ' . e($siteName) . '
         </div>
-        <div style="border:1px solid #e2e8f0; border-top:none; padding:24px; background:#fff; border-radius:0 0 8px 8px;">
-            <h2 style="font-size:17px; color:#166534; margin:0 0 12px;">' . ($locale === 'bn' ? 'আপনার অর্ডার নিশ্চিত হয়েছে' : 'Your order is confirmed') . '</h2>
+        <div style="max-width:600px; margin:0 auto; box-sizing:border-box; border:1px solid #DDE4DD; border-top:none; padding:28px; background:#fff; border-radius:0 0 14px 14px;">
+            <h2 style="font-size:19px; color:#11301A; margin:0 0 12px; letter-spacing:-0.01em;">' . ($locale === 'bn' ? 'আপনার অর্ডার নিশ্চিত হয়েছে' : 'Your order is confirmed') . '</h2>
             <p style="font-size:15px; color:#333; margin:0 0 6px;">' . sprintf(
                 $locale === 'bn' ? 'ধন্যবাদ! আপনার অর্ডার %s সফলভাবে গ্রহণ করা হয়েছে।' : 'Thank you! We have received your order %s.',
                 '<strong>' . e($orderNumber) . '</strong>'
@@ -3587,7 +3587,7 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
                 ? 'আমরা শীঘ্রই ডেলিভারি নিশ্চিত করতে আপনার সাথে যোগাযোগ করব।'
                 : 'We will contact you shortly to confirm delivery.') . '</p>
 
-            <h3 style="font-size:14px; color:#333; margin:0 0 8px;">' . ($locale === 'bn' ? 'ডেলিভারি ঠিকানা' : 'Delivery Details') . '</h3>
+            <h3 style="font-size:12px; color:#11301A; margin:0 0 10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em;">' . ($locale === 'bn' ? 'ডেলিভারি ঠিকানা' : 'Delivery Details') . '</h3>
             <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
                 ' . $row($locale === 'bn' ? 'নাম' : 'Name', e((string)($order['shipping_name'] ?? ''))) . '
                 ' . $row($locale === 'bn' ? 'ফোন' : 'Phone', e((string)($order['shipping_phone'] ?? ''))) . '
@@ -3596,13 +3596,13 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
                 ' . $row($locale === 'bn' ? 'শিপিং' : 'Shipping', e((string)($order['shipping_method'] ?? ''))) . '
             </table>
 
-            <h3 style="font-size:14px; color:#333; margin:0 0 8px;">' . ($locale === 'bn' ? 'অর্ডার আইটেম' : 'Order Items') . '</h3>
+            <h3 style="font-size:12px; color:#11301A; margin:0 0 10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em;">' . ($locale === 'bn' ? 'অর্ডার আইটেম' : 'Order Items') . '</h3>
             <table style="width:100%; border-collapse:collapse; margin-bottom:16px;">
                 <thead>
-                    <tr style="background:#f1f5f9;">
-                        <th style="padding:8px 12px; text-align:left; font-size:12px; color:#64748b; border-bottom:2px solid #e2e8f0; text-transform:uppercase;">' . ($locale === 'bn' ? 'পণ্য' : 'Item') . '</th>
-                        <th style="padding:8px 12px; text-align:center; font-size:12px; color:#64748b; border-bottom:2px solid #e2e8f0; text-transform:uppercase;">' . ($locale === 'bn' ? 'পরিমাণ' : 'Qty') . '</th>
-                        <th style="padding:8px 12px; text-align:right; font-size:12px; color:#64748b; border-bottom:2px solid #e2e8f0; text-transform:uppercase;">' . ($locale === 'bn' ? 'মোট' : 'Total') . '</th>
+                    <tr style="background:#F2F5F2;">
+                        <th style="padding:8px 12px; text-align:left; font-size:12px; color:#6B7A70; border-bottom:2px solid #E3E8E3; text-transform:uppercase;">' . ($locale === 'bn' ? 'পণ্য' : 'Item') . '</th>
+                        <th style="padding:8px 12px; text-align:center; font-size:12px; color:#6B7A70; border-bottom:2px solid #E3E8E3; text-transform:uppercase;">' . ($locale === 'bn' ? 'পরিমাণ' : 'Qty') . '</th>
+                        <th style="padding:8px 12px; text-align:right; font-size:12px; color:#6B7A70; border-bottom:2px solid #E3E8E3; text-transform:uppercase;">' . ($locale === 'bn' ? 'মোট' : 'Total') . '</th>
                     </tr>
                 </thead>
                 <tbody>' . $itemsHtml . '</tbody>
@@ -3610,32 +3610,32 @@ function order_confirmation_mail(array $order, ?string $setupLink = null, ?array
 
             <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
                 <tr>
-                    <td style="padding:4px 12px; font-size:13px; color:#64748b; text-align:right;">' . ($locale === 'bn' ? 'সাবটোটাল:' : 'Subtotal:') . '</td>
+                    <td style="padding:4px 12px; font-size:13px; color:#6B7A70; text-align:right;">' . ($locale === 'bn' ? 'সাবটোটাল:' : 'Subtotal:') . '</td>
                     <td style="padding:4px 12px; font-size:13px; color:#333; text-align:right; width:120px;">' . e(format_price((float)($order['subtotal'] ?? 0))) . '</td>
                 </tr>
                 ' . ((float)($order['discount'] ?? 0) > 0 ? '<tr>
-                    <td style="padding:4px 12px; font-size:13px; color:#64748b; text-align:right;">' . ($locale === 'bn' ? 'ছাড়:' : 'Discount:') . '</td>
+                    <td style="padding:4px 12px; font-size:13px; color:#6B7A70; text-align:right;">' . ($locale === 'bn' ? 'ছাড়:' : 'Discount:') . '</td>
                     <td style="padding:4px 12px; font-size:13px; color:#333; text-align:right;">- ' . e(format_price((float)$order['discount'])) . '</td>
                 </tr>' : '') . '
                 <tr>
-                    <td style="padding:4px 12px; font-size:13px; color:#64748b; text-align:right;">' . ($locale === 'bn' ? 'শিপিং:' : 'Shipping:') . '</td>
+                    <td style="padding:4px 12px; font-size:13px; color:#6B7A70; text-align:right;">' . ($locale === 'bn' ? 'শিপিং:' : 'Shipping:') . '</td>
                     <td style="padding:4px 12px; font-size:13px; color:#333; text-align:right;">' . e(format_price((float)($order['shipping'] ?? 0))) . '</td>
                 </tr>
                 <tr>
-                    <td style="padding:8px 12px; font-size:14px; color:#333; text-align:right; border-top:2px solid #e2e8f0;"><strong>' . ($locale === 'bn' ? 'সর্বমোট:' : 'Grand Total:') . '</strong></td>
-                    <td style="padding:8px 12px; font-size:14px; color:#16a34a; text-align:right; border-top:2px solid #e2e8f0;"><strong>' . e(format_price((float)($order['total'] ?? 0))) . '</strong></td>
+                    <td style="padding:8px 12px; font-size:14px; color:#333; text-align:right; border-top:2px solid #E3E8E3;"><strong>' . ($locale === 'bn' ? 'সর্বমোট:' : 'Grand Total:') . '</strong></td>
+                    <td style="padding:8px 12px; font-size:14px; color:#11301A; text-align:right; border-top:2px solid #E3E8E3;"><strong>' . e(format_price((float)($order['total'] ?? 0))) . '</strong></td>
                 </tr>
             </table>
 
-            <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0;">
+            <hr style="border:none; border-top:1px solid #E3E8E3; margin:20px 0;">
 
             ' . $setupBlock . '
 
-            <p style="font-size:12px; color:#94a3b8; margin:0;">
+            <p style="font-size:12px; color:#8A968D; margin:0;">
                 ' . ($locale === 'bn'
                     ? 'এই ইমেইলটি ' . e($siteName) . ' থেকে পাঠানো হয়েছে। কোনো প্রশ্ন থাকলে '
                     : 'This email was sent by ' . e($siteName) . '. For any questions, please contact ')
-                . '<a href="mailto:support@methofresh.com" style="color:#16a34a;">support@methofresh.com</a>.
+                . '<a href="mailto:support@methofresh.com" style="color:#11301A;">support@methofresh.com</a>.
             </p>
         </div>
     </div>';
@@ -3664,9 +3664,9 @@ function send_admin_new_order_email(array $order): bool
     $itemsHtml = '';
     foreach (($order['items'] ?? []) as $item) {
         $itemsHtml .= '<tr>
-            <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#444;">' . e($item['product_name']) . (($item['product_name_bn'] ?? '') !== '' ? '<br><span style="font-size:11px;color:#888;">' . e($item['product_name_bn']) . '</span>' : '') . '</td>
-            <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#444;text-align:center;">' . e(format_number((int)$item['quantity'])) . '</td>
-            <td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#444;text-align:right;">' . e(format_price((float)$item['total'])) . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;">' . e($item['product_name']) . (($item['product_name_bn'] ?? '') !== '' ? '<br><span style="font-size:11px;color:#888;">' . e($item['product_name_bn']) . '</span>' : '') . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:center;">' . e(format_number((int)$item['quantity'])) . '</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#444;text-align:right;">' . e(format_price((float)$item['total'])) . '</td>
         </tr>';
     }
 
@@ -3679,14 +3679,14 @@ function send_admin_new_order_email(array $order): bool
             return '';
         }
         return '<tr>'
-            . '<td style="padding:6px 12px;border-bottom:1px solid #e2e8f0;font-size:12px;color:#64748b;white-space:nowrap;vertical-align:top;">' . e($label) . '</td>'
-            . '<td style="padding:6px 12px;border-bottom:1px solid #e2e8f0;font-size:13px;color:#333;">' . $value . '</td>'
+            . '<td style="padding:6px 12px;border-bottom:1px solid #E3E8E3;font-size:12px;color:#6B7A70;white-space:nowrap;vertical-align:top;">' . e($label) . '</td>'
+            . '<td style="padding:6px 12px;border-bottom:1px solid #E3E8E3;font-size:13px;color:#333;">' . $value . '</td>'
             . '</tr>';
     };
 
     $customerEmail = trim((string)($order['shipping_email'] ?? ''));
     $emailCell = filter_var($customerEmail, FILTER_VALIDATE_EMAIL)
-        ? '<a href="mailto:' . e($customerEmail) . '" style="color:#16a34a;">' . e($customerEmail) . '</a>'
+        ? '<a href="mailto:' . e($customerEmail) . '" style="color:#11301A;">' . e($customerEmail) . '</a>'
         : e($customerEmail);
 
     $address = trim((string)($order['shipping_address'] ?? ''));
@@ -3701,18 +3701,18 @@ function send_admin_new_order_email(array $order): bool
     $notes = trim((string)($order['notes'] ?? ''));
 
     $body = '
-    <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; max-width:600px; margin:0 auto; padding:20px;">
-        <div style="background:#16a34a; color:#fff; padding:16px 20px; border-radius:8px 8px 0 0; font-size:18px; font-weight:bold;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin:0; padding:24px 12px; background:#EEF2EE;">
+        <div style="max-width:600px; margin:0 auto; background:#11301A; color:#fff; padding:22px 28px; border-radius:14px 14px 0 0; font-size:20px; font-weight:bold; letter-spacing:0.02em;">
             ' . e($siteName) . ' — ' . ($locale === 'bn' ? 'নতুন অর্ডার' : 'New Order') . '
         </div>
-        <div style="border:1px solid #e2e8f0; border-top:none; padding:24px; background:#fff; border-radius:0 0 8px 8px;">
+        <div style="max-width:600px; margin:0 auto; box-sizing:border-box; border:1px solid #DDE4DD; border-top:none; padding:28px; background:#fff; border-radius:0 0 14px 14px;">
             <p style="font-size:15px; color:#333; margin:0 0 6px;">' . sprintf(
                 $locale === 'bn' ? 'নতুন অর্ডার %s পাওয়া গেছে।' : 'A new order %s has been placed.',
                 '<strong>' . e($orderNumber) . '</strong>'
             ) . '</p>
-            <p style="font-size:13px; color:#64748b; margin:0 0 20px;">' . e(date('Y-m-d H:i')) . '</p>
+            <p style="font-size:13px; color:#6B7A70; margin:0 0 20px;">' . e(date('Y-m-d H:i')) . '</p>
 
-            <h2 style="font-size:14px; color:#333; margin:0 0 8px;">' . ($locale === 'bn' ? 'গ্রাহকের তথ্য' : 'Customer') . '</h2>
+            <h2 style="font-size:12px; color:#11301A; margin:0 0 10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em;">' . ($locale === 'bn' ? 'গ্রাহকের তথ্য' : 'Customer') . '</h2>
             <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
                 ' . $row($locale === 'bn' ? 'নাম' : 'Name', e((string)($order['shipping_name'] ?? ''))) . '
                 ' . $row($locale === 'bn' ? 'ফোন' : 'Phone', e((string)($order['shipping_phone'] ?? ''))) . '
@@ -3724,13 +3724,13 @@ function send_admin_new_order_email(array $order): bool
                 ' . $row($locale === 'bn' ? 'নোট' : 'Notes', nl2br(e($notes))) . '
             </table>
 
-            <h2 style="font-size:14px; color:#333; margin:0 0 8px;">' . ($locale === 'bn' ? 'অর্ডার আইটেম' : 'Order Items') . '</h2>
+            <h2 style="font-size:12px; color:#11301A; margin:0 0 10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em;">' . ($locale === 'bn' ? 'অর্ডার আইটেম' : 'Order Items') . '</h2>
             <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
                 <thead>
-                    <tr style="background:#f1f5f9;">
-                        <th style="padding:8px 12px; text-align:left; font-size:12px; color:#64748b; border-bottom:2px solid #e2e8f0; text-transform:uppercase;">' . ($locale === 'bn' ? 'পণ্য' : 'Item') . '</th>
-                        <th style="padding:8px 12px; text-align:center; font-size:12px; color:#64748b; border-bottom:2px solid #e2e8f0; text-transform:uppercase;">' . ($locale === 'bn' ? 'পরিমাণ' : 'Qty') . '</th>
-                        <th style="padding:8px 12px; text-align:right; font-size:12px; color:#64748b; border-bottom:2px solid #e2e8f0; text-transform:uppercase;">' . ($locale === 'bn' ? 'মোট' : 'Total') . '</th>
+                    <tr style="background:#F2F5F2;">
+                        <th style="padding:8px 12px; text-align:left; font-size:12px; color:#6B7A70; border-bottom:2px solid #E3E8E3; text-transform:uppercase;">' . ($locale === 'bn' ? 'পণ্য' : 'Item') . '</th>
+                        <th style="padding:8px 12px; text-align:center; font-size:12px; color:#6B7A70; border-bottom:2px solid #E3E8E3; text-transform:uppercase;">' . ($locale === 'bn' ? 'পরিমাণ' : 'Qty') . '</th>
+                        <th style="padding:8px 12px; text-align:right; font-size:12px; color:#6B7A70; border-bottom:2px solid #E3E8E3; text-transform:uppercase;">' . ($locale === 'bn' ? 'মোট' : 'Total') . '</th>
                     </tr>
                 </thead>
                 <tbody>' . $itemsHtml . '</tbody>
@@ -3738,25 +3738,25 @@ function send_admin_new_order_email(array $order): bool
 
             <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
                 <tr>
-                    <td style="padding:4px 12px; font-size:13px; color:#64748b; text-align:right;">' . ($locale === 'bn' ? 'সাবটোটাল:' : 'Subtotal:') . '</td>
+                    <td style="padding:4px 12px; font-size:13px; color:#6B7A70; text-align:right;">' . ($locale === 'bn' ? 'সাবটোটাল:' : 'Subtotal:') . '</td>
                     <td style="padding:4px 12px; font-size:13px; color:#333; text-align:right; width:120px;">' . e(format_price((float)($order['subtotal'] ?? 0))) . '</td>
                 </tr>
                 ' . ((float)($order['discount'] ?? 0) > 0 ? '<tr>
-                    <td style="padding:4px 12px; font-size:13px; color:#64748b; text-align:right;">' . ($locale === 'bn' ? 'ছাড়:' : 'Discount:') . '</td>
+                    <td style="padding:4px 12px; font-size:13px; color:#6B7A70; text-align:right;">' . ($locale === 'bn' ? 'ছাড়:' : 'Discount:') . '</td>
                     <td style="padding:4px 12px; font-size:13px; color:#333; text-align:right;">- ' . e(format_price((float)$order['discount'])) . '</td>
                 </tr>' : '') . '
                 <tr>
-                    <td style="padding:4px 12px; font-size:13px; color:#64748b; text-align:right;">' . ($locale === 'bn' ? 'শিপিং:' : 'Shipping:') . '</td>
+                    <td style="padding:4px 12px; font-size:13px; color:#6B7A70; text-align:right;">' . ($locale === 'bn' ? 'শিপিং:' : 'Shipping:') . '</td>
                     <td style="padding:4px 12px; font-size:13px; color:#333; text-align:right;">' . e(format_price((float)($order['shipping'] ?? 0))) . '</td>
                 </tr>
                 <tr>
-                    <td style="padding:8px 12px; font-size:14px; color:#333; text-align:right; border-top:2px solid #e2e8f0;"><strong>' . ($locale === 'bn' ? 'সর্বমোট:' : 'Grand Total:') . '</strong></td>
-                    <td style="padding:8px 12px; font-size:14px; color:#16a34a; text-align:right; border-top:2px solid #e2e8f0;"><strong>' . e(format_price((float)($order['total'] ?? 0))) . '</strong></td>
+                    <td style="padding:8px 12px; font-size:14px; color:#333; text-align:right; border-top:2px solid #E3E8E3;"><strong>' . ($locale === 'bn' ? 'সর্বমোট:' : 'Grand Total:') . '</strong></td>
+                    <td style="padding:8px 12px; font-size:14px; color:#11301A; text-align:right; border-top:2px solid #E3E8E3;"><strong>' . e(format_price((float)($order['total'] ?? 0))) . '</strong></td>
                 </tr>
             </table>
 
-            <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0;">
-            <p style="font-size:12px; color:#94a3b8; margin:0;">
+            <hr style="border:none; border-top:1px solid #E3E8E3; margin:20px 0;">
+            <p style="font-size:12px; color:#8A968D; margin:0;">
                 ' . ($locale === 'bn' ? 'ড্যাশবোর্ড থেকে এই অর্ডারটি প্রসেস করুন।' : 'Process this order from the dashboard.') . '
             </p>
         </div>
@@ -3801,28 +3801,28 @@ function send_contact_message_email(array $data): bool
 
     $row = static function (string $label, string $value): string {
         return '<tr>'
-            . '<td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:12px;color:#64748b;text-transform:uppercase;width:120px;vertical-align:top;">' . e($label) . '</td>'
-            . '<td style="padding:8px 12px;border-bottom:1px solid #e2e8f0;font-size:14px;color:#333;">' . $value . '</td>'
+            . '<td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:12px;color:#6B7A70;text-transform:uppercase;width:120px;vertical-align:top;">' . e($label) . '</td>'
+            . '<td style="padding:8px 12px;border-bottom:1px solid #E3E8E3;font-size:14px;color:#333;">' . $value . '</td>'
             . '</tr>';
     };
 
     $body = '
-    <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; max-width:600px; margin:0 auto; padding:20px;">
-        <div style="background:#16a34a; color:#fff; padding:16px 20px; border-radius:8px 8px 0 0; font-size:18px; font-weight:bold;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin:0; padding:24px 12px; background:#EEF2EE;">
+        <div style="max-width:600px; margin:0 auto; background:#11301A; color:#fff; padding:22px 28px; border-radius:14px 14px 0 0; font-size:20px; font-weight:bold; letter-spacing:0.02em;">
             ' . e($siteName) . '
         </div>
-        <div style="border:1px solid #e2e8f0; border-top:none; padding:24px; background:#fff; border-radius:0 0 8px 8px;">
-            <h2 style="font-size:16px; color:#333; margin:0 0 16px;">' . ($locale === 'bn' ? 'নতুন যোগাযোগ বার্তা' : 'New Contact Message') . '</h2>
+        <div style="max-width:600px; margin:0 auto; box-sizing:border-box; border:1px solid #DDE4DD; border-top:none; padding:28px; background:#fff; border-radius:0 0 14px 14px;">
+            <h2 style="font-size:19px; color:#11301A; margin:0 0 16px; letter-spacing:-0.01em;">' . ($locale === 'bn' ? 'নতুন যোগাযোগ বার্তা' : 'New Contact Message') . '</h2>
             <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
                 ' . $row($locale === 'bn' ? 'নাম' : 'Name', e($name)) . '
-                ' . $row($locale === 'bn' ? 'ইমেইল' : 'Email', filter_var($email, FILTER_VALIDATE_EMAIL) ? '<a href="mailto:' . e($email) . '" style="color:#16a34a;">' . e($email) . '</a>' : e($email)) . '
+                ' . $row($locale === 'bn' ? 'ইমেইল' : 'Email', filter_var($email, FILTER_VALIDATE_EMAIL) ? '<a href="mailto:' . e($email) . '" style="color:#11301A;">' . e($email) . '</a>' : e($email)) . '
                 ' . ($phone !== '' ? $row($locale === 'bn' ? 'ফোন' : 'Phone', e($phone)) : '') . '
                 ' . $row($locale === 'bn' ? 'বিষয়' : 'Subject', e($subject)) . '
             </table>
-            <h3 style="font-size:14px; color:#333; margin:0 0 8px;">' . ($locale === 'bn' ? 'বার্তা' : 'Message') . '</h3>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px 16px; font-size:14px; color:#333; white-space:pre-wrap;">' . nl2br(e($message)) . '</div>
-            <hr style="border:none; border-top:1px solid #e2e8f0; margin:20px 0;">
-            <p style="font-size:12px; color:#94a3b8; margin:0;">
+            <h3 style="font-size:12px; color:#11301A; margin:0 0 10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em;">' . ($locale === 'bn' ? 'বার্তা' : 'Message') . '</h3>
+            <div style="background:#F5F7F5; border:1px solid #DDE4DD; border-radius:8px; padding:14px 18px; font-size:14px; color:#333; line-height:1.7; white-space:pre-wrap;">' . nl2br(e($message)) . '</div>
+            <hr style="border:none; border-top:1px solid #E3E8E3; margin:20px 0;">
+            <p style="font-size:12px; color:#8A968D; margin:0;">
                 ' . ($locale === 'bn' ? 'এই ইমেইলটি ওয়েবসাইটের যোগাযোগ ফর্ম থেকে পাঠানো হয়েছে।' : 'This email was sent from the website contact form.') . '
             </p>
         </div>
