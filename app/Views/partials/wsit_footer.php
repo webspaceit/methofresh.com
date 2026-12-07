@@ -620,7 +620,7 @@ if ($recentPopupEnabled) {
      x-transition:leave="transition ease-in duration-200"
      x-transition:leave-start="opacity-100 translate-y-0"
      x-transition:leave-end="opacity-0 translate-y-4"
-     class="fixed bottom-20 left-4 z-50 max-w-xs w-[280px] bg-white rounded-2xl shadow-2xl border border-stone-200 p-4"
+     class="fixed bottom-20 right-4 z-50 max-w-xs w-[280px] bg-white rounded-2xl shadow-2xl border border-stone-200 p-4"
      style="display:none;">
     <button type="button" @click="stop()" class="absolute top-2 right-2 text-stone-400 hover:text-stone-600 text-lg leading-none">&times;</button>
     <div class="flex items-start gap-3">
