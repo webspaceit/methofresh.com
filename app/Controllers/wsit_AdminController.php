@@ -171,6 +171,22 @@ class wsit_AdminController extends wsit_Controller
         ], 'wsit_admin_material');
     }
 
+    public function deleteOrdersBulk(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/orders');
+        }
+
+        $ids = $request->input('ids', []);
+        if (!is_array($ids)) {
+            $ids = [$ids];
+        }
+        $count = $this->orderModel->deleteByIds($ids);
+        $this->flash('success', trans('admin_deleted') . ' (' . format_number($count) . ')');
+        $this->redirect('/mf-dashboard/orders');
+    }
+
     public function ordersJson(wsit_Request $request): void
     {
         $status = (string)$request->query('status', 'all');

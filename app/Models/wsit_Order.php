@@ -252,6 +252,29 @@ class wsit_Order extends wsit_Model
     }
 
     /**
+     * Delete one or more orders (and their line items) by id.
+     */
+    public function deleteByIds(array $ids): int
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids), static fn($v) => $v > 0));
+        if (empty($ids)) {
+            return 0;
+        }
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $this->beginTransaction();
+        try {
+            $this->query("DELETE FROM {$this->itemsTable} WHERE order_id IN ({$placeholders})", $ids);
+            $stmt = $this->query("DELETE FROM {$this->table} WHERE id IN ({$placeholders})", $ids);
+            $count = $stmt->rowCount();
+            $this->commit();
+            return $count;
+        } catch (\Throwable $e) {
+            $this->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
      * Update one order line's unit price and quantity, recomputing its total.
      */
     public function updateItemPrice(int $itemId, float $price, int $quantity): void

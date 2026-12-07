@@ -20,6 +20,7 @@ $paymentLabels = [
 ?>
 <?php foreach ($orders as $order): ?>
 <tr class="border-b border-stone-50 last:border-0 hover:bg-stone-50">
+    <td class="px-4 py-3"><input type="checkbox" name="ids[]" value="<?= (int)$order['id'] ?>" class="order-cb w-4 h-4 rounded text-brand-600 focus:ring-brand-500"></td>
     <td class="px-4 py-3 font-bold text-brand-700"><?= e($order['order_number']) ?></td>
     <td class="px-4 py-3">
         <p class="font-medium text-stone-800"><?= e(customer_display_name($order['shipping_name'], $order['shipping_email'] ?? null)) ?></p>

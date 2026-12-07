@@ -37,14 +37,20 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
         <input type="hidden" name="status" value="<?= e($status) ?>">
         <input type="text" name="q" id="adminQ" value="<?= e($search) ?>" placeholder="<?= e(trans('admin_search')) ?>"
                class="rounded-xl border border-stone-200 bg-white px-4 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
-        <button type="submit" class="rounded-xl bg-brand-700 hover:bg-brand-800 text-white px-4 py-2 text-sm font-semibold"><?= e(trans('nav_search')) ?></button>
+        <button type="submit" class="rounded-xl bg-brand-700 hover:bg-brand-800 text-white px-4 py-2 text-sm font-semibold"><?= e(trans('admin_search_btn')) ?></button>
     </form>
 </div>
 
-<div class="bg-card rounded-2xl border border-honey-600/15 overflow-x-auto">
+<form method="post" action="<?= e(locale_url('/mf-dashboard/orders/bulk-delete')) ?>" id="bulkDeleteForm" onsubmit="return confirm('<?= e(trans('admin_confirm_delete')) ?>');">
+    <?= csrf_field() ?>
+    <div class="mb-3 flex items-center gap-2">
+        <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-sm font-semibold"><?= e(trans('admin_delete_selected')) ?></button>
+    </div>
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-x-auto">
     <table class="w-full text-sm admin-table">
         <thead>
             <tr class="text-left text-xs text-stone-500 border-b border-stone-100 uppercase">
+                <th class="px-4 py-3 font-semibold"><input type="checkbox" id="selectAllOrders" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('order_number_col')) ?></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('admin_customer')) ?></th>
                 <th class="px-4 py-3 font-semibold"><?= e(trans('order_items')) ?></th>
@@ -61,6 +67,7 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
     </table>
     <p id="orderEmpty" class="text-center text-sm text-stone-400 py-12" <?= empty($orders) ? '' : 'hidden' ?>><?= e(trans('admin_no_orders')) ?></p>
 </div>
+</form>
 
 <?php if ($pages > 1): ?>
 <nav class="mt-6 flex items-center justify-center gap-1">
@@ -101,6 +108,17 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
     input.addEventListener('input', function () {
         clearTimeout(timer);
         timer = setTimeout(run, 300);
+    });
+})();
+</script>
+<script>
+(function () {
+    const selectAll = document.getElementById('selectAllOrders');
+    if (!selectAll) { return; }
+    selectAll.addEventListener('change', function () {
+        document.querySelectorAll('.order-cb').forEach(function (cb) {
+            cb.checked = selectAll.checked;
+        });
     });
 })();
 </script>
