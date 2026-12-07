@@ -102,6 +102,7 @@ $router->post('/mf-dashboard/settings/account-settings',   [wsit_AdminController
 $router->post('/mf-dashboard/settings/announcement',       [wsit_AdminController::class, 'updateAnnouncement']);
 $router->post('/mf-dashboard/settings/coupon',             [wsit_AdminController::class, 'updateCoupon']);
 $router->post('/mf-dashboard/settings/nav-menu',            [wsit_AdminController::class, 'updateNavMenu']);
+$router->post('/mf-dashboard/settings/recent-order-popup', [wsit_AdminController::class, 'updateRecentOrderPopupSettings']);
 $router->post('/mf-dashboard/settings/cities',             [wsit_AdminController::class, 'updateCheckoutCities']);
 $router->post('/mf-dashboard/settings/facebook-pixel',     [wsit_AdminController::class, 'updateFacebookPixel']);
 $router->get('/mf-dashboard/homepage',                     [wsit_AdminController::class, 'homepage']);

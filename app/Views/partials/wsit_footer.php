@@ -586,3 +586,87 @@ document.addEventListener('click', function (event) {
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
     </svg>
 </button>
+
+<?php
+$recentPopupEnabled = site_setting('recent_order_popup_enabled', '1') === '1';
+$recentPopupData = [];
+if ($recentPopupEnabled) {
+    try {
+        foreach ((new \App\Models\wsit_Order())->recentWithItems(6) as $o) {
+            $name = trim((string)($o['shipping_name'] ?? ''));
+            if ($name !== '') {
+                $parts = preg_split('/\s+/u', $name);
+                $name = $parts[0] ?? $name;
+            }
+            $recentPopupData[] = [
+                'name'  => $name,
+                'city'  => trim((string)($o['shipping_city'] ?? '')),
+                'items' => trim((string)($o['items_summary'] ?? '')),
+            ];
+        }
+    } catch (\Throwable $e) {
+        $recentPopupData = [];
+    }
+}
+?>
+<?php if ($recentPopupEnabled && $recentPopupData): ?>
+<div id="mf-recent-order-popup"
+     x-data="mfRecentOrderPopup(<?= htmlspecialchars(json_encode($recentPopupData, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)"
+     x-init="start()"
+     x-show="show"
+     x-transition:enter="transition ease-out duration-300"
+     x-transition:enter-start="opacity-0 translate-y-4"
+     x-transition:enter-end="opacity-100 translate-y-0"
+     x-transition:leave="transition ease-in duration-200"
+     x-transition:leave-start="opacity-100 translate-y-0"
+     x-transition:leave-end="opacity-0 translate-y-4"
+     class="fixed bottom-20 left-4 z-50 max-w-xs w-[280px] bg-white rounded-2xl shadow-2xl border border-stone-200 p-4"
+     style="display:none;">
+    <button type="button" @click="stop()" class="absolute top-2 right-2 text-stone-400 hover:text-stone-600 text-lg leading-none">&times;</button>
+    <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        </div>
+        <div class="min-w-0">
+            <p class="text-xs text-stone-500 mb-1" x-text="label"></p>
+            <p class="text-sm font-semibold text-stone-900 leading-snug" x-text="current.items"></p>
+            <p class="text-xs text-stone-500 mt-1" x-text="current.meta"></p>
+        </div>
+    </div>
+</div>
+<script>
+window.mfRecentOrderPopup = function (orders) {
+    return {
+        orders: orders || [],
+        idx: 0,
+        show: false,
+        timer: null,
+        get current() {
+            return this.orders[this.idx] || { items: '', meta: '' };
+        },
+        get label() {
+            const c = this.current;
+            const who = c.name ? (c.name + (c.city ? ' — ' + c.city : '')) : (c.city || '');
+            return who ? (who + ' just ordered') : 'Recent order';
+        },
+        start() {
+            if (!this.orders.length) return;
+            this.cycle();
+        },
+        cycle() {
+            this.idx = Math.floor(Math.random() * this.orders.length);
+            this.show = true;
+            this.timer = setTimeout(() => {
+                this.show = false;
+                this.timer = setTimeout(() => this.cycle(), 4000);
+            }, 5000);
+        },
+        stop() {
+            this.show = false;
+            if (this.timer) clearTimeout(this.timer);
+            this.timer = null;
+        }
+    };
+};
+</script>
+<?php endif; ?>

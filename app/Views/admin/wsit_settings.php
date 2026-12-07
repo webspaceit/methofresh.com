@@ -940,6 +940,37 @@ $isUrlMismatch = $globalLocale !== app_locale();
         </script>
     </div>
 
+    <!-- ── Recent order popup ── -->
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                </svg>
+            </span>
+            <div>
+                <h2 class="font-bold text-stone-900">Recent order popup</h2>
+                <p class="text-xs text-stone-500 mt-0.5">Floating notification on the storefront footer showing recent orders.</p>
+            </div>
+        </div>
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/recent-order-popup')) ?>" class="p-5">
+            <?= csrf_field() ?>
+            <?php $recentPopupOn = site_setting('recent_order_popup_enabled', '1') === '1'; ?>
+            <label class="flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition <?= $recentPopupOn ? 'border-brand-500 bg-brand-50' : 'border-stone-200 hover:border-stone-300' ?>">
+                <input type="checkbox" name="recent_order_popup_enabled" value="1" <?= $recentPopupOn ? 'checked' : '' ?> class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500">
+                <div class="flex-1">
+                    <p class="font-bold text-stone-900 text-sm">Enable recent order popup</p>
+                    <p class="text-xs text-stone-500 mt-0.5 leading-relaxed">Shows a small floating card with the latest customer orders.</p>
+                </div>
+            </label>
+            <div class="mt-4">
+                <button type="submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 text-sm font-bold transition">
+                    <?= e(trans('admin_save')) ?>
+                </button>
+            </div>
+        </form>
+    </div>
+
     <!-- ── Top navigation menu ── -->
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">

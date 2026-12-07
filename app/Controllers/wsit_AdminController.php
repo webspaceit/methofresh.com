@@ -929,6 +929,22 @@ class wsit_AdminController extends wsit_Controller
         $this->redirect('/mf-dashboard/settings');
     }
 
+    public function updateRecentOrderPopupSettings(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $this->settingModel->set(
+            'recent_order_popup_enabled',
+            (int)$request->input('recent_order_popup_enabled', 0) === 1 ? '1' : '0'
+        );
+
+        $this->flash('success', trans('admin_settings_saved'));
+        $this->redirect('/mf-dashboard/settings');
+    }
+
     public function seoSettings(): string
     {
         return $this->view('admin/wsit_seo', [
