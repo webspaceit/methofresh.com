@@ -402,6 +402,7 @@ class wsit_CartController extends wsit_Controller
                 $item['variant_id'] = (int)$variant['id'];
                 $item['variant_label'] = variant_label($variant);
                 $item['variant_label_bn'] = variant_label($variant, 'bn');
+                $item['variant_label_en'] = variant_label($variant, 'en');
                 $item['weight'] = (float)($variant['weight'] ?? 0);
                 $item['unit_price'] = (float)$variant['price'];
             } else {
@@ -409,6 +410,7 @@ class wsit_CartController extends wsit_Controller
                 $item['variant_id'] = null;
                 $item['variant_label'] = '';
                 $item['variant_label_bn'] = '';
+                $item['variant_label_en'] = '';
                 $item['weight'] = (float)($product['weight'] ?? 0);
                 $item['unit_price'] = (float)$product['price'];
             }

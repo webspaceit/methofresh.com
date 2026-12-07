@@ -145,9 +145,9 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
                 <?php foreach ($order['items'] as $item): ?>
                 <tr class="border-b border-stone-50 last:border-0">
                     <td class="px-4 py-3">
-                        <p class="font-semibold text-stone-800"><?= e($item['product_name']) ?></p>
-                        <?php if ($item['product_name_bn']): ?>
-                        <p class="text-[11px] text-stone-400"><?= e($item['product_name_bn']) ?></p>
+                        <p class="font-semibold text-stone-800"><?= e($item['name_primary'] ?? $item['product_name']) ?></p>
+                        <?php if (($item['name_secondary'] ?? '') !== ''): ?>
+                        <p class="text-[11px] text-stone-400"><?= e($item['name_secondary']) ?></p>
                         <?php endif; ?>
                     </td>
                     <td class="px-4 py-3 text-right text-stone-500"><?= e(format_price((float)$item['price'])) ?></td>
@@ -165,7 +165,7 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
             <?php if ((float)$order['discount'] > 0): ?>
             <div class="flex justify-between text-green-600"><span><?= e(trans('discount')) ?></span><span>-<?= e(format_price((float)$order['discount'])) ?></span></div>
             <?php endif; ?>
-            <div class="flex justify-between"><span class="text-stone-500"><?= e(trans('shipping')) ?></span><span><?= (float)$order['shipping'] > 0 ? e(format_price((float)$order['shipping'])) : e(trans('shipping_free')) ?><?php if (!empty($order['shipping_method'])): ?> <span class="text-xs text-stone-400">(<?= e($order['shipping_method']) ?>)</span><?php endif; ?></span></div>
+            <div class="flex justify-between"><span class="text-stone-500"><?= e(trans('shipping')) ?></span><span><?= (float)$order['shipping'] > 0 ? e(format_price((float)$order['shipping'])) : e(trans('shipping_free')) ?><?php if (($order['shipping_method_label'] ?? '') !== ''): ?> <span class="text-xs text-stone-400">(<?= e($order['shipping_method_label']) ?>)</span><?php endif; ?></span></div>
             <div class="flex justify-between font-bold border-t border-stone-100 pt-2 text-base"><span><?= e(trans('grand_total')) ?></span><span class="text-brand-700"><?= e(format_price((float)$order['total'])) ?></span></div>
         </div>
     </div>

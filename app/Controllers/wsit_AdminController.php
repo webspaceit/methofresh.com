@@ -147,6 +147,17 @@ class wsit_AdminController extends wsit_Controller
             $this->redirect('/mf-dashboard/orders');
         }
 
+        // Product and shipping labels follow the dashboard language, not the
+        // language the order happened to be placed in.
+        foreach ($order['items'] as $index => $item) {
+            $productId = (int)($item['product_id'] ?? 0);
+            $product = $productId > 0 ? $this->productModel->find($productId) : null;
+            [$primary, $secondary] = order_item_names($item, $product);
+            $order['items'][$index]['name_primary'] = $primary;
+            $order['items'][$index]['name_secondary'] = $secondary;
+        }
+        $order['shipping_method_label'] = shipping_method_label($order['shipping_method'] ?? '');
+
         return $this->view('admin/orders/wsit_show', [
             'pageTitle'      => trans('admin_orders') . ' #' . $order['order_number'],
             'steadfastReady' => steadfast_configured(),

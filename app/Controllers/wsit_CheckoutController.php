@@ -322,7 +322,15 @@ class wsit_CheckoutController extends wsit_Controller
                 // travels with the order line (invoices, e-mails, admin).
                 $variantLabel = trim((string)($item['variant_label'] ?? ''));
                 $variantLabelBn = trim((string)($item['variant_label_bn'] ?? ''));
-                $productName = $item['name'] . ($variantLabel !== '' ? ' — ' . $variantLabel : '');
+                // product_name stays the English title (product_name_bn holds
+                // the Bengali one) even when the order came from the Bengali
+                // store, where the cart carries the localized name.
+                $variantLabelEn = trim((string)($item['variant_label_en'] ?? ''));
+                if ($variantLabelEn === '' && $variantLabel !== '' && !has_bengali_text($variantLabel)) {
+                    $variantLabelEn = $variantLabel;
+                }
+                $productNameEn = $this->productNameEn($productId);
+                $productName = ($productNameEn ?? $item['name']) . ($variantLabelEn !== '' ? ' — ' . $variantLabelEn : '');
                 $productNameBn = $this->productNameBn($productId);
                 if ($productNameBn !== null) {
                     $productNameBn .= $variantLabelBn !== '' ? ' — ' . $variantLabelBn : '';
@@ -472,6 +480,15 @@ class wsit_CheckoutController extends wsit_Controller
             'order'          => $order,
             'accountCreated' => $accountCreated,
         ]);
+    }
+
+    private function productNameEn(int $productId): ?string
+    {
+        $product = $this->productModel->find($productId);
+        if ($product === null) {
+            return null;
+        }
+        return trim((string)($product['name_en'] ?? '')) !== '' ? $product['name_en'] : null;
     }
 
     private function productNameBn(int $productId): ?string

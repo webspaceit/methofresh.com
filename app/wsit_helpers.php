@@ -2829,6 +2829,76 @@ function shipping_method_name(array $method, string|null $locale = null): string
     return $en !== '' ? $en : ($bn !== '' ? $bn : trans('shipping'));
 }
 
+/** Whether a string contains Bengali script (used to pick the right language). */
+function has_bengali_text(string $value): bool
+{
+    return preg_match('/[\x{0980}-\x{09FF}]/u', $value) === 1;
+}
+
+/**
+ * Label of the shipping method saved on an order, in the given locale.
+ *
+ * Orders store the method name in the language the customer ordered in, so an
+ * English dashboard would otherwise show the Bengali label of a Bengali order.
+ */
+function shipping_method_label(string|null $stored, string|null $locale = null): string
+{
+    $stored = trim((string)$stored);
+    if ($stored === '') {
+        return '';
+    }
+    $locale = $locale ?? app_locale();
+    foreach (shipping_config()['methods'] as $method) {
+        foreach (['name_en', 'name_bn'] as $field) {
+            if (mb_strtolower(trim((string)($method[$field] ?? ''))) === mb_strtolower($stored)) {
+                return shipping_method_name($method, $locale);
+            }
+        }
+    }
+    return $stored;
+}
+
+/**
+ * Product line names for an order item in the given locale.
+ *
+ * Orders placed on the Bengali storefront wrote the Bengali product title into
+ * `product_name` as well, so the stored pair can hold the same language twice.
+ * The live product row (name_en / name_bn) fills in the missing language.
+ *
+ * @return array{0:string,1:string} primary and secondary label, secondary may be ''
+ */
+function order_item_names(array $item, array|null $product = null, string|null $locale = null): array
+{
+    $locale = $locale ?? app_locale();
+    $en = trim((string)($item['product_name'] ?? ''));
+    $bn = trim((string)($item['product_name_bn'] ?? ''));
+
+    // Keep the chosen size suffix (" — 1 kg") when the base name is replaced.
+    $baseBn = trim((string)($product['name_bn'] ?? ''));
+    $suffix = ($baseBn !== '' && $bn !== '' && str_starts_with($bn, $baseBn))
+        ? mb_substr($bn, mb_strlen($baseBn))
+        : '';
+
+    $productEn = trim((string)($product['name_en'] ?? ''));
+    $productBn = trim((string)($product['name_bn'] ?? ''));
+    if ($productEn !== '' && ($en === '' || has_bengali_text($en))) {
+        $en = $productEn . $suffix;
+    }
+    if ($productBn !== '' && ($bn === '' || !has_bengali_text($bn))) {
+        $bn = $productBn . $suffix;
+    }
+
+    if ($locale === 'bn') {
+        $primary = $bn !== '' ? $bn : $en;
+        $secondary = $primary === $bn ? $en : $bn;
+    } else {
+        $primary = $en !== '' ? $en : $bn;
+        $secondary = $primary === $en ? $bn : $en;
+    }
+
+    return [$primary, $secondary === $primary ? '' : $secondary];
+}
+
 /** The address all storefront mail is sent from and replies to. */
 function mail_from_address(): string
 {
