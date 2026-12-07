@@ -184,6 +184,42 @@ class wsit_Order extends wsit_Model
     }
 
     /**
+     * Update one order line's unit price and quantity, recomputing its total.
+     */
+    public function updateItemPrice(int $itemId, float $price, int $quantity): void
+    {
+        $total = round($price * $quantity, 2);
+        $this->updateRecord($this->itemsTable, [
+            'price'    => $price,
+            'quantity' => $quantity,
+            'total'    => $total,
+        ], ['id' => $itemId]);
+    }
+
+    /**
+     * Recompute an order's subtotal/total from its (possibly edited) line
+     * items, applying the given shipping and discount.
+     */
+    public function recalcOrderTotals(int $orderId, float $shipping, float $discount): void
+    {
+        $rows = $this->fetchAll(
+            "SELECT COALESCE(SUM(total), 0) AS subtotal FROM {$this->itemsTable} WHERE order_id = ?",
+            [$orderId]
+        );
+        $subtotal = (float)($rows[0]['subtotal'] ?? 0);
+        $total = round($subtotal - $discount + $shipping, 2);
+        if ($total < 0) {
+            $total = 0;
+        }
+        $this->updateRecord($this->table, [
+            'subtotal' => $subtotal,
+            'shipping' => $shipping,
+            'discount' => $discount,
+            'total'    => $total,
+        ], ['id' => $orderId]);
+    }
+
+    /**
      * Orders awaiting delivery that have not received a delivery reminder in
      * the last 20 hours — used by the daily messaging cron.
      */

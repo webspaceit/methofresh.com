@@ -159,6 +159,54 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
         </table>
     </div>
 
+    <?php if (!empty($priceEditor)): ?>
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6">
+        <div class="px-5 py-4 border-b border-stone-100">
+            <h2 class="font-bold text-stone-900"><?= e(trans('admin_update_status') === 'admin_update_status' ? 'Edit order prices' : 'Edit order prices') ?></h2>
+            <p class="text-xs text-stone-500 mt-0.5">Only available to your account.</p>
+        </div>
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'] . '/price')) ?>" class="p-5 space-y-4">
+            <?= csrf_field() ?>
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-xs text-stone-500 border-b border-stone-100 uppercase">
+                        <th class="pb-2 font-semibold"><?= e(trans('order_items')) ?></th>
+                        <th class="pb-2 font-semibold text-right">Price</th>
+                        <th class="pb-2 font-semibold text-center">Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($order['items'] as $item): ?>
+                    <tr class="border-b border-stone-50 last:border-0">
+                        <td class="py-2 pr-2">
+                            <input type="hidden" name="item_id[]" value="<?= (int)$item['id'] ?>">
+                            <span class="text-stone-800"><?= e($item['name_primary'] ?? $item['product_name']) ?></span>
+                        </td>
+                        <td class="py-2 px-2 text-right">
+                            <input type="number" step="0.01" min="0" name="item_price[]" value="<?= e((string)$item['price']) ?>" class="w-24 rounded-lg border border-stone-200 px-2 py-1.5 text-sm text-right focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </td>
+                        <td class="py-2 pl-2 text-center">
+                            <input type="number" step="1" min="1" name="item_qty[]" value="<?= (int)$item['quantity'] ?>" class="w-16 rounded-lg border border-stone-200 px-2 py-1.5 text-sm text-center focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Shipping</label>
+                    <input type="number" step="0.01" min="0" name="shipping" value="<?= e((string)$order['shipping']) ?>" class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Discount</label>
+                    <input type="number" step="0.01" min="0" name="discount" value="<?= e((string)$order['discount']) ?>" class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 text-sm font-bold">Save prices</button>
+        </form>
+    </div>
+    <?php endif; ?>
+
     <div class="bg-card rounded-2xl border border-honey-600/15 p-5 max-w-sm ml-auto">
         <div class="space-y-1.5 text-sm">
             <div class="flex justify-between"><span class="text-stone-500"><?= e(trans('subtotal')) ?></span><span><?= e(format_price((float)$order['subtotal'])) ?></span></div>

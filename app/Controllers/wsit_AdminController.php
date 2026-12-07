@@ -158,10 +158,16 @@ class wsit_AdminController extends wsit_Controller
         }
         $order['shipping_method_label'] = shipping_method_label($order['shipping_method'] ?? '');
 
+        $user = current_user();
+        $priceEditor = is_array($user)
+            && strtolower(trim((string)($user['email'] ?? ''))) === 'sazedulsazu94@gmail.com'
+            && (int)($user['is_admin'] ?? 0) === 1;
+
         return $this->view('admin/orders/wsit_show', [
             'pageTitle'      => trans('admin_orders') . ' #' . $order['order_number'],
             'steadfastReady' => steadfast_configured(),
-            'order'     => $order,
+            'order'          => $order,
+            'priceEditor'    => $priceEditor,
         ], 'wsit_admin_material');
     }
 
@@ -366,6 +372,66 @@ class wsit_AdminController extends wsit_Controller
         $data = $result['data'] ?? [];
         $code = trim((string)($data['tracking_code'] ?? ''));
         return $code !== '' ? $code : (string)($data['consignment_id'] ?? '');
+    }
+
+    /**
+     * Let the designated admin (sazedulsazu94@gmail.com) edit the prices of
+     * an order's line items (and shipping/discount) and recompute totals.
+     */
+    public function updateOrderPrice(wsit_Request $request, int $id): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $user = current_user();
+        $allowed = is_array($user)
+            && strtolower(trim((string)($user['email'] ?? ''))) === 'sazedulsazu94@gmail.com'
+            && (int)($user['is_admin'] ?? 0) === 1;
+        if (!$allowed) {
+            $this->flash('error', trans('admin_not_found'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $order = $this->orderModel->findWithItems($id);
+        if ($order === null) {
+            $this->flash('error', trans('order_not_found'));
+            $this->redirect('/mf-dashboard/orders');
+        }
+
+        $itemIds   = (array)$request->input('item_id', []);
+        $prices    = (array)$request->input('item_price', []);
+        $quantities= (array)$request->input('item_qty', []);
+
+        $shipping  = (float)$request->input('shipping', $order['shipping'] ?? 0);
+        $discount  = (float)$request->input('discount', $order['discount'] ?? 0);
+        if ($shipping < 0) { $shipping = 0; }
+        if ($discount < 0) { $discount = 0; }
+
+        $this->orderModel->beginTransaction();
+        try {
+            foreach ($itemIds as $i => $rawId) {
+                $itemId = (int)$rawId;
+                if ($itemId <= 0) {
+                    continue;
+                }
+                $price = isset($prices[$i]) ? (float)$prices[$i] : 0;
+                $qty   = isset($quantities[$i]) ? (int)$quantities[$i] : 1;
+                if ($price < 0) { $price = 0; }
+                if ($qty < 1) { $qty = 1; }
+                $this->orderModel->updateItemPrice($itemId, $price, $qty);
+            }
+            $this->orderModel->recalcOrderTotals($id, $shipping, $discount);
+            $this->orderModel->commit();
+        } catch (\Throwable $e) {
+            $this->orderModel->rollBack();
+            $this->flash('error', trans('admin_updated') . ': ' . $e->getMessage());
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $this->flash('success', trans('admin_updated'));
+        $this->redirect('/mf-dashboard/orders/' . $id);
     }
 
     /** Book this order with Steadfast from the order page. */
