@@ -226,6 +226,94 @@ $isUrlMismatch = $globalLocale !== app_locale();
         </div>
     </div>
 
+    <!-- ── Sidebar logo ── -->
+    <?php
+        $sidebarLogoPath = trim((string) site_setting('sidebar_logo', ''));
+        $sidebarLogo     = $sidebarLogoPath !== '' ? image_url($sidebarLogoPath) : '';
+        $sidebarFallback = sidebar_logo_url();
+    ?>
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="3"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v16"/>
+                </svg>
+            </span>
+            <div>
+                <h2 class="font-bold text-stone-900"><?= e(trans('admin_sidebar_logo')) ?></h2>
+                <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_sidebar_logo_desc')) ?></p>
+            </div>
+        </div>
+
+        <div class="p-5">
+            <div class="flex items-center gap-3 mb-4">
+                <?php if ($sidebarLogo !== ''): ?>
+                    <img src="<?= e($sidebarLogo) ?>" alt="sidebar logo"
+                         class="h-14 w-14 object-contain bg-stone-50 border border-stone-200 rounded-xl p-1">
+                    <span class="text-xs text-stone-500"><?= e(trans('admin_sidebar_logo_current')) ?></span>
+                <?php elseif ($sidebarFallback !== ''): ?>
+                    <img src="<?= e($sidebarFallback) ?>" alt="sidebar logo fallback"
+                         class="h-14 w-14 object-contain bg-stone-50 border border-stone-200 rounded-xl p-1 opacity-60">
+                    <span class="text-xs text-stone-400"><?= e(trans('admin_sidebar_logo_default')) ?></span>
+                <?php else: ?>
+                    <span class="inline-flex h-14 w-14 items-center justify-center rounded-xl bg-brand-700 text-white">
+                        <span class="material-symbols-outlined">eco</span>
+                    </span>
+                    <span class="text-xs text-stone-400"><?= e(trans('admin_sidebar_logo_default')) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <?php if (!empty($uploadedImages)): ?>
+            <div class="mb-4">
+                <p class="text-xs font-semibold text-stone-500 mb-2">Choose from uploaded images</p>
+                <div class="flex flex-wrap gap-2">
+                    <?php foreach ($uploadedImages as $img): ?>
+                    <div class="relative">
+                        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/sidebar-logo')) ?>" class="inline">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="select_logo" value="<?= e($img['path']) ?>">
+                            <button type="submit" title="<?= e($img['name']) ?>"
+                                    class="block rounded-lg overflow-hidden border-2 <?= $sidebarLogo === $img['url'] ? 'border-brand-500' : 'border-stone-200 hover:border-brand-400' ?> transition">
+                                <img src="<?= e($img['url']) ?>" alt="" class="w-12 h-12 object-contain bg-stone-50">
+                            </button>
+                        </form>
+                        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/delete-image')) ?>" class="absolute -top-1 -right-1">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="image_path" value="<?= e($img['path']) ?>">
+                            <button type="submit" data-confirm="<?= e(trans('admin_delete_confirm')) ?>"
+                                    class="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
+                                    title="<?= e(trans('admin_delete')) ?>">×</button>
+                        </form>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/sidebar-logo')) ?>" enctype="multipart/form-data" id="form-sidebar-logo">
+                <?= csrf_field() ?>
+                <div class="space-y-3">
+                    <input type="file" name="sidebar_logo" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
+                           onchange="document.getElementById('form-sidebar-logo').submit()"
+                           class="block w-full text-sm text-stone-600 file:mr-3 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                    <p class="text-xs text-stone-400">PNG, JPG, WebP or SVG — max 2 MB. Square image recommended.</p>
+                    <div class="flex items-center gap-3">
+                        <button type="submit" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 text-sm font-bold transition">
+                            <?= e(trans('admin_sidebar_logo_save')) ?>
+                        </button>
+                        <?php if ($sidebarLogo !== ''): ?>
+                        <button type="submit" name="remove_sidebar_logo" value="1" data-confirm="<?= e(trans('admin_delete_confirm')) ?>"
+                                class="rounded-xl border border-red-200 text-red-600 hover:bg-red-50 px-5 py-2.5 text-sm font-bold transition">
+                            <?= e(trans('admin_sidebar_logo_remove')) ?>
+                        </button>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ── Site favicon ── -->
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">

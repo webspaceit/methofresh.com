@@ -409,7 +409,7 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
     <!-- Top Identity Area (Pinned) -->
     <div class="shrink-0 flex flex-col">
         <div class="px-4 pt-4 pb-3 flex items-center gap-3 border-b border-stone-100">
-            <?php $sidebarLogo = site_logo_url(); ?>
+            <?php $sidebarLogo = sidebar_logo_url(); ?>
             <?php if ($sidebarLogo !== ''): ?>
                 <img src="<?= e($sidebarLogo) ?>" alt="<?= e($t['brand']) ?>"
                      class="w-10 h-10 rounded-xl object-contain bg-white border border-stone-200 p-1 shadow-sm shrink-0">

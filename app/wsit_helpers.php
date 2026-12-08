@@ -645,6 +645,29 @@ function site_logo_url(): string
 }
 
 /**
+ * URL of the logo uploaded specifically for the admin sidebar. Falls back to
+ * the site logo when no separate sidebar logo has been uploaded.
+ */
+function sidebar_logo_url(): string
+{
+    static $url = false;
+    if ($url !== false) {
+        return $url;
+    }
+
+    $url = '';
+    $db = wsit_App::get('db');
+    if ($db !== null) {
+        $row = $db->fetch("SELECT `value` FROM " . table('settings') . " WHERE `key` = 'sidebar_logo' LIMIT 1");
+        $path = trim((string)($row['value'] ?? ''));
+        if ($path !== '') {
+            $url = image_url($path);
+        }
+    }
+    return $url !== '' ? $url : site_logo_url();
+}
+
+/**
  * Returns ['height' => int, 'width' => int] for the logo image tag.
  * Defaults: height 40px, width auto (0 = auto).
  */

@@ -1127,6 +1127,77 @@ class wsit_AdminController extends wsit_Controller
         $this->redirect('/mf-dashboard/settings');
     }
 
+    public function updateSidebarLogo(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        // Pick an already-uploaded image from the server.
+        $selectLogo = trim((string)$request->input('select_logo', ''));
+        if ($selectLogo !== '') {
+            if (str_starts_with($selectLogo, 'assets/img/uploads/') && is_file(public_path($selectLogo))) {
+                $this->settingModel->set('sidebar_logo', $selectLogo);
+                $this->flash('success', trans('admin_sidebar_logo_saved'));
+            } else {
+                $this->flash('error', trans('admin_logo_upload_error'));
+            }
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        // Remove the current sidebar logo.
+        if ($request->input('remove_sidebar_logo') === '1') {
+            $this->removeStoredSidebarLogo();
+            $this->flash('success', trans('admin_sidebar_logo_removed'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $file = $request->file('sidebar_logo');
+        $hasFile = $file !== null && ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK;
+
+        if (!$hasFile) {
+            $this->flash('success', trans('admin_settings_saved'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $allowed = [
+            'image/jpeg'    => 'jpg',
+            'image/png'     => 'png',
+            'image/gif'     => 'gif',
+            'image/webp'    => 'webp',
+            'image/svg+xml' => 'svg',
+        ];
+        $tmpName = (string)($file['tmp_name'] ?? '');
+        $finfo   = new \finfo(FILEINFO_MIME_TYPE);
+        $mime    = $finfo->file($tmpName) ?: (string)($file['type'] ?? '');
+        $ext     = $allowed[$mime] ?? null;
+
+        if ($ext === null || (int)($file['size'] ?? 0) > 2 * 1024 * 1024) {
+            $this->flash('error', trans('admin_logo_upload_error'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $dir = public_path('assets/img/uploads');
+        if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
+            $this->flash('error', trans('admin_logo_upload_error'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $name = 'sidebar-logo-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $dest = $dir . DIRECTORY_SEPARATOR . $name;
+
+        if (!move_uploaded_file($tmpName, $dest)) {
+            $this->flash('error', trans('admin_logo_upload_error'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $this->removeStoredSidebarLogo();
+        $this->settingModel->set('sidebar_logo', 'assets/img/uploads/' . $name);
+        $this->flash('success', trans('admin_sidebar_logo_saved'));
+        $this->redirect('/mf-dashboard/settings');
+    }
+
     public function deleteUploadedImage(wsit_Request $request): void
     {
         if (!verify_csrf($request->input('_token'))) {
@@ -1147,6 +1218,9 @@ class wsit_AdminController extends wsit_Controller
         if ($this->settingModel->get('site_favicon', '') === $path) {
             $this->settingModel->set('site_favicon', '');
         }
+        if ($this->settingModel->get('sidebar_logo', '') === $path) {
+            $this->settingModel->set('sidebar_logo', '');
+        }
 
         @unlink(public_path($path));
         $this->flash('success', trans('admin_deleted'));
@@ -1163,6 +1237,18 @@ class wsit_AdminController extends wsit_Controller
             }
         }
         $this->settingModel->set('site_logo', '');
+    }
+
+    private function removeStoredSidebarLogo(): void
+    {
+        $current = $this->settingModel->get('sidebar_logo', '');
+        if ($current !== '' && str_starts_with($current, 'assets/img/uploads/')) {
+            $file = public_path($current);
+            if (is_file($file)) {
+                @unlink($file);
+            }
+        }
+        $this->settingModel->set('sidebar_logo', '');
     }
 
     public function updateFavicon(wsit_Request $request): void
