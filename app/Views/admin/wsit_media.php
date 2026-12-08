@@ -48,14 +48,15 @@ $typeLabel = static function (string $name): string {
 .mf-media-item:hover .mf-media-caption{opacity:1}
 .mf-media-item.is-active .mf-media-thumb{border-color:var(--mf-accent);box-shadow:0 0 0 3px rgba(15,118,110,.18)}
 .mf-media-item.is-selected .mf-media-thumb{border-color:var(--mf-accent);box-shadow:0 0 0 2px rgba(15,118,110,.45)}
-.mf-media-check{position:absolute;top:8px;left:8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;border:2px solid #fff;background:rgba(28,25,23,.45);color:#fff;opacity:0;transition:opacity .15s,background .15s,transform .15s}
-.mf-media-check .material-symbols-outlined{font-size:15px;line-height:1}
+.mf-media-check{position:absolute;top:8px;left:8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:6px;border:2px solid #a8a29e;background:#fff;color:#fff;opacity:0;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:opacity .15s,background .15s,border-color .15s}
+.mf-media-check:hover{border-color:var(--mf-accent)}
+.mf-media-check .material-symbols-outlined{font-size:16px;line-height:1;opacity:0;transition:opacity .1s}
 .mf-media-item:hover .mf-media-check,
 .mf-media-item.is-selected .mf-media-check,
 .mf-media-grid.is-bulk .mf-media-check,
 .mf-media-grid.is-list .mf-media-check{opacity:1}
 .mf-media-item.is-selected .mf-media-check{background:var(--mf-accent);border-color:var(--mf-accent)}
-.mf-media-check[disabled]{cursor:not-allowed;background:rgba(28,25,23,.25)}
+.mf-media-item.is-selected .mf-media-check .material-symbols-outlined{opacity:1}
 .mf-media-badges{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
 .mf-media-trash{position:absolute;bottom:8px;right:8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.94);border:1px solid #fecaca;color:#dc2626;opacity:0;transition:opacity .15s,background .15s}
 .mf-media-trash:hover{background:#fef2f2}
@@ -67,7 +68,7 @@ $typeLabel = static function (string $name): string {
 .mf-media-grid.is-list .mf-media-item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-bottom:1px solid #e7e5e4}
 .mf-media-grid.is-list .mf-media-item:last-child{border-bottom:0}
 .mf-media-grid.is-list .mf-media-item.is-selected{background:#f0fdfa}
-.mf-media-grid.is-list .mf-media-check{position:static;opacity:1;background:rgba(28,25,23,.06);border-color:#d6d3d1;color:#78716c}
+.mf-media-grid.is-list .mf-media-check{position:static;flex:none;opacity:1;width:20px;height:20px;border-radius:5px;background:#fff;border-color:#a8a29e;box-shadow:none}
 .mf-media-grid.is-list .mf-media-item.is-selected .mf-media-check{background:var(--mf-accent);border-color:var(--mf-accent);color:#fff}
 .mf-media-grid.is-list .mf-media-thumb{width:48px;height:48px;aspect-ratio:auto;flex:none;border-radius:8px;border-width:1px}
 .mf-media-grid.is-list .mf-media-caption,
