@@ -38,6 +38,12 @@ h1{font-size:22px;margin:0 0 4px}
 <div class="invoice">
   <div class="row" style="margin-bottom:20px">
     <div>
+      <?php $logo = site_logo_url(); ?>
+      <?php if ($logo !== ''): ?>
+        <img src="<?= e($logo) ?>" alt="<?= e(trans('site_name')) ?>" style="<?= e(site_logo_style()) ?>;margin-bottom:6px;">
+      <?php else: ?>
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:#194224;color:#fff;font-weight:800;font-size:20px;margin-bottom:6px;"><?= e(mb_substr(trans('site_name'), 0, 1)) ?></span>
+      <?php endif; ?>
       <h1><?= e(trans('site_name')) ?></h1>
       <p class="muted"><?= e(site_setting('footer_address_' . app_locale(), '')) ?></p>
       <p class="muted"><?= e(site_setting('contact_email', '')) ?> · <?= e(site_setting('footer_email', '')) ?></p>
