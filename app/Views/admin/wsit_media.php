@@ -1,7 +1,7 @@
 <?php
-$files     = $files ?? [];
-$totalSize = (int)($totalSize ?? 0);
-$pick      = (string)($pick ?? '');
+$files       = $files ?? [];
+$totalSize   = (int)($totalSize ?? 0);
+$pick        = (string)($pick ?? '');
 $sidebarPath = trim((string)site_setting('sidebar_logo', ''));
 
 $folderOf = static function (string $path): string {
@@ -27,10 +27,52 @@ $folderLabels = [
 ];
 
 $counts = ['all' => count($files), 'uploads' => 0, 'products' => 0, 'categories' => 0, 'other' => 0];
+$months = [];
 foreach ($files as $file) {
     $counts[$folderOf((string)$file['path'])]++;
+    $months[date('Y-m', (int)$file['mtime'])] = date('F Y', (int)$file['mtime']);
 }
+krsort($months);
+
+$typeLabel = static function (string $name): string {
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    return $ext === '' ? 'IMAGE' : strtoupper($ext);
+};
 ?>
+
+<style>
+.mf-media-wrap{--mf-accent:#0f766e}
+.mf-media-thumb{position:relative;display:block;width:100%;aspect-ratio:1/1;background:#fafaf9;border:2px solid #e7e5e4;border-radius:14px;overflow:hidden;transition:border-color .15s, box-shadow .15s}
+.mf-media-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.mf-media-caption{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:10px;line-height:1.25;color:#fff;text-align:left;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
+.mf-media-item:hover .mf-media-caption{opacity:1}
+.mf-media-item.is-active .mf-media-thumb{border-color:var(--mf-accent);box-shadow:0 0 0 3px rgba(15,118,110,.18)}
+.mf-media-item.is-selected .mf-media-thumb{border-color:var(--mf-accent);box-shadow:0 0 0 2px rgba(15,118,110,.45)}
+.mf-media-check{position:absolute;top:8px;left:8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;border:2px solid #fff;background:rgba(28,25,23,.45);color:#fff;opacity:0;transition:opacity .15s,background .15s,transform .15s}
+.mf-media-check .material-symbols-outlined{font-size:15px;line-height:1}
+.mf-media-item:hover .mf-media-check,
+.mf-media-item.is-selected .mf-media-check,
+.mf-media-grid.is-bulk .mf-media-check,
+.mf-media-grid.is-list .mf-media-check{opacity:1}
+.mf-media-item.is-selected .mf-media-check{background:var(--mf-accent);border-color:var(--mf-accent)}
+.mf-media-check[disabled]{cursor:not-allowed;background:rgba(28,25,23,.25)}
+.mf-media-badges{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.mf-media-badge{font-size:9px;font-weight:700;letter-spacing:.02em;padding:2px 6px;border-radius:999px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e}
+.mf-media-badge.is-logo{background:#0f766e;border-color:#0f766e;color:#fff}
+.mf-media-meta{display:none}
+.mf-media-grid.is-list{display:block}
+.mf-media-grid.is-list .mf-media-item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-bottom:1px solid #e7e5e4}
+.mf-media-grid.is-list .mf-media-item:last-child{border-bottom:0}
+.mf-media-grid.is-list .mf-media-item.is-selected{background:#f0fdfa}
+.mf-media-grid.is-list .mf-media-check{position:static;opacity:1;background:rgba(28,25,23,.06);border-color:#d6d3d1;color:#78716c}
+.mf-media-grid.is-list .mf-media-item.is-selected .mf-media-check{background:var(--mf-accent);border-color:var(--mf-accent);color:#fff}
+.mf-media-grid.is-list .mf-media-thumb{width:48px;height:48px;aspect-ratio:auto;flex:none;border-radius:8px;border-width:1px}
+.mf-media-grid.is-list .mf-media-caption,
+.mf-media-grid.is-list .mf-media-badges{display:none}
+.mf-media-grid.is-list .mf-media-meta{display:block;min-width:0;flex:1}
+.mf-media-grid.is-list .mf-media-meta-name{display:block;font-size:12px;font-weight:600;color:#1c1917;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mf-media-grid.is-list .mf-media-meta-sub{display:block;font-size:11px;color:#78716c;margin-top:2px}
+</style>
 
 <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
     <div>
@@ -41,6 +83,11 @@ foreach ($files as $file) {
             · <?= e(format_file_size($totalSize)) ?>
         </p>
     </div>
+    <button type="button" id="mediaAddNew"
+            class="inline-flex items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 text-sm font-bold transition">
+        <span class="material-symbols-outlined text-[19px]">add_photo_alternate</span>
+        <?= e(trans('admin_media_add_new')) ?>
+    </button>
 </div>
 
 <?php if ($pick === 'sidebar_logo'): ?>
@@ -50,154 +97,418 @@ foreach ($files as $file) {
 </div>
 <?php endif; ?>
 
-<!-- Upload -->
-<div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6">
-    <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
-        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-            <span class="material-symbols-outlined text-[20px]">cloud_upload</span>
-        </span>
-        <div>
-            <h2 class="font-bold text-stone-900"><?= e(trans('admin_media_upload')) ?></h2>
-            <p class="text-xs text-stone-500 mt-0.5"><?= e(trans('admin_media_upload_hint')) ?></p>
-        </div>
-    </div>
-    <form method="post" action="<?= e(locale_url('/mf-dashboard/media/upload')) ?>" enctype="multipart/form-data" class="p-5">
+<!-- Upload panel (WordPress-style drop area) -->
+<div id="mediaUploadPanel" class="hidden mb-5">
+    <form method="post" action="<?= e(locale_url('/mf-dashboard/media/upload')) ?>" enctype="multipart/form-data"
+          class="bg-white rounded-2xl border-2 border-dashed border-stone-300 px-5 py-8 text-center">
         <?= csrf_field() ?>
-        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-            <input type="file" name="files[]" multiple required
-                   accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
-                   class="block w-full text-sm text-stone-600 file:mr-3 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
-            <button type="submit" class="shrink-0 rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 text-sm font-bold transition">
-                <?= e(trans('admin_media_upload')) ?>
-            </button>
-        </div>
+        <span class="material-symbols-outlined text-stone-400 text-[42px]">cloud_upload</span>
+        <p class="mt-2 text-sm font-bold text-stone-800"><?= e(trans('admin_media_drop')) ?></p>
+        <p class="mt-1 text-xs text-stone-500"><?= e(trans('admin_media_upload_hint')) ?></p>
+        <label class="mt-4 inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white hover:border-brand-500 px-4 py-2.5 text-sm font-semibold text-stone-700 cursor-pointer transition">
+            <span class="material-symbols-outlined text-[18px]">folder_open</span>
+            <span id="mediaUploadLabel"><?= e(trans('admin_media_select_files')) ?></span>
+            <input type="file" id="mediaFileInput" name="files[]" multiple required class="sr-only"
+                   accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml">
+        </label>
     </form>
 </div>
 
-<!-- Filters -->
-<div class="flex flex-col lg:flex-row lg:items-center gap-3 mb-5">
-    <div class="flex flex-wrap gap-1.5">
+<!-- Toolbar -->
+<div class="bg-white rounded-2xl border border-stone-200 p-3 flex flex-wrap items-center gap-2">
+    <label class="sr-only" for="mediaFolder"><?= e(trans('admin_media_filter')) ?></label>
+    <select id="mediaFolder" class="rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 focus:ring-2 focus:ring-brand-500 focus:outline-none">
         <?php foreach ($folderLabels as $key => $label): ?>
-        <button type="button" data-media-tab="<?= e($key) ?>"
-                class="rounded-full px-3.5 py-1.5 text-xs font-semibold border transition <?= $key === 'all' ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-stone-200 text-stone-600 hover:border-brand-500' ?>">
-            <?= e($label) ?>
-            <span class="opacity-70">(<?= e(format_number($counts[$key])) ?>)</span>
-        </button>
+        <option value="<?= e($key) ?>"><?= e($label) ?> (<?= e(format_number($counts[$key])) ?>)</option>
         <?php endforeach; ?>
-    </div>
-    <div class="relative lg:ml-auto lg:w-72">
+    </select>
+
+    <label class="sr-only" for="mediaDate"><?= e(trans('admin_media_all_dates')) ?></label>
+    <select id="mediaDate" class="rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+        <option value="all"><?= e(trans('admin_media_all_dates')) ?></option>
+        <?php foreach ($months as $value => $label): ?>
+        <option value="<?= e($value) ?>"><?= e($label) ?></option>
+        <?php endforeach; ?>
+    </select>
+
+    <div class="relative flex-1 min-w-[180px]">
         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-[18px] pointer-events-none">search</span>
         <input type="search" id="mediaSearch" autocomplete="off"
                placeholder="<?= e(trans('admin_media_search')) ?>"
-               class="w-full rounded-xl border border-stone-200 bg-white pl-10 pr-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+               class="w-full rounded-lg border border-stone-200 bg-white pl-10 pr-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+    </div>
+
+    <div class="ml-auto flex items-center gap-1">
+        <button type="button" id="mediaBulkToggle"
+                class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-stone-600 hover:border-brand-500 hover:text-brand-700 transition">
+            <?= e(trans('admin_media_bulk_select')) ?>
+        </button>
+        <div class="flex items-center rounded-lg border border-stone-200 overflow-hidden">
+            <button type="button" data-media-view="grid" title="<?= e(trans('admin_media_grid')) ?>"
+                    class="flex h-9 w-9 items-center justify-center bg-brand-600 text-white">
+                <span class="material-symbols-outlined text-[18px]">grid_view</span>
+            </button>
+            <button type="button" data-media-view="list" title="<?= e(trans('admin_media_list')) ?>"
+                    class="flex h-9 w-9 items-center justify-center bg-white text-stone-600 hover:text-brand-700">
+                <span class="material-symbols-outlined text-[18px]">view_list</span>
+            </button>
+        </div>
     </div>
 </div>
 
-<p class="text-xs text-stone-500 mb-4"><?= e(trans('admin_media_hint')) ?></p>
+<p class="mt-3 mb-3 text-xs text-stone-500" id="mediaShowing"></p>
 
-<!-- Grid -->
-<div id="mediaGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-    <?php foreach ($files as $file):
-        $path      = (string)$file['path'];
-        $url       = (string)$file['url'];
-        $folder    = $folderOf($path);
-        $inUse     = media_image_in_use($path);
-        $deletable = media_image_deletable($path);
-        $selected  = $sidebarPath === $path;
-    ?>
-    <div data-media-card data-folder="<?= e($folder) ?>" data-search="<?= e(strtolower($path)) ?>"
-         class="group bg-white rounded-2xl border <?= $selected ? 'border-brand-500 ring-2 ring-brand-200' : 'border-stone-200' ?> overflow-hidden">
-        <a href="<?= e($url) ?>" target="_blank" rel="noopener"
-           class="relative block aspect-square bg-stone-50 overflow-hidden">
-            <img src="<?= e($url) ?>" alt="<?= e($file['name']) ?>" loading="lazy"
-                 class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.03]">
-            <?php if ($selected): ?>
-            <span class="absolute top-2 left-2 rounded-full bg-brand-600 text-white text-[10px] font-bold px-2 py-0.5"><?= e(trans('admin_sidebar_logo')) ?></span>
-            <?php elseif ($inUse): ?>
-            <span class="absolute top-2 left-2 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[10px] font-bold px-2 py-0.5"><?= e(trans('admin_media_in_use')) ?></span>
-            <?php endif; ?>
-        </a>
-        <div class="p-3">
-            <p class="text-xs font-semibold text-stone-800 truncate" title="<?= e($path) ?>"><?= e($file['name']) ?></p>
-            <p class="text-[11px] text-stone-500 mt-0.5"><?= e(format_file_size((int)$file['size'])) ?> · <?= e($folderLabels[$folder]) ?></p>
+<!-- Grid + details -->
+<div class="flex flex-col lg:flex-row lg:items-start gap-5">
+    <div class="flex-1 min-w-0">
 
-            <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/sidebar-logo')) ?>" class="mt-2.5">
-                <?= csrf_field() ?>
-                <input type="hidden" name="select_logo" value="<?= e($path) ?>">
-                <input type="hidden" name="return_to" value="media">
-                <button type="submit"
-                        class="w-full rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 px-2.5 py-2 text-[11px] font-bold transition">
-                    <?= e(trans('admin_media_use_sidebar')) ?>
-                </button>
-            </form>
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaBulkForm"
+              data-confirm="<?= e(trans('admin_media_bulk_confirm')) ?>">
+            <?= csrf_field() ?>
 
-            <div class="mt-2 flex items-center justify-end gap-1.5">
-                <a href="<?= e($url) ?>" target="_blank" rel="noopener" title="<?= e(trans('admin_media_open_file')) ?>"
-                   class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-500 hover:text-brand-700 hover:border-brand-300 transition">
-                    <span class="material-symbols-outlined text-[17px]">open_in_new</span>
-                </a>
-                <?php if ($deletable): ?>
-                <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="image_path" value="<?= e($path) ?>">
-                    <button type="submit" data-confirm="<?= e(trans('admin_delete_confirm')) ?>" title="<?= e(trans('admin_media_delete_file')) ?>"
-                            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition">
-                        <span class="material-symbols-outlined text-[17px]">delete</span>
+            <div id="mediaGrid" class="mf-media-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
+                <?php foreach ($files as $file):
+                    $path      = (string)$file['path'];
+                    $url       = (string)$file['url'];
+                    $name      = (string)$file['name'];
+                    $folder    = $folderOf($path);
+                    $inUse     = media_image_in_use($path);
+                    $deletable = media_image_deletable($path);
+                    $isLogo    = $sidebarPath === $path;
+                ?>
+                <div data-media-card
+                     class="mf-media-item<?= $isLogo ? ' is-active' : '' ?>"
+                     data-folder="<?= e($folder) ?>"
+                     data-search="<?= e(strtolower($path)) ?>"
+                     data-date="<?= e(date('Y-m', (int)$file['mtime'])) ?>"
+                     data-name="<?= e($name) ?>"
+                     data-path="<?= e($path) ?>"
+                     data-url="<?= e($url) ?>"
+                     data-type="<?= e($typeLabel($name)) ?>"
+                     data-size="<?= e(format_file_size((int)$file['size'])) ?>"
+                     data-date-label="<?= e(date('M j, Y', (int)$file['mtime'])) ?>"
+                     data-in-use="<?= $inUse ? '1' : '0' ?>"
+                     data-deletable="<?= $deletable ? '1' : '0' ?>"
+                     data-logo="<?= $isLogo ? '1' : '0' ?>"
+                     data-selected="0">
+
+                    <button type="button" class="mf-media-check" data-media-select
+                            <?= $deletable ? '' : 'disabled' ?>
+                            aria-label="<?= e(trans('admin_media_bulk_select')) ?>">
+                        <span class="material-symbols-outlined">check</span>
                     </button>
-                </form>
-                <?php else: ?>
-                <span title="<?= e($inUse ? trans('admin_media_in_use') : trans('admin_media_delete_error')) ?>"
-                      class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-300 cursor-not-allowed">
-                    <span class="material-symbols-outlined text-[17px]">lock</span>
-                </span>
-                <?php endif; ?>
+
+                    <button type="button" class="mf-media-thumb" data-media-open aria-label="<?= e($name) ?>">
+                        <img src="<?= e($url) ?>" alt="<?= e($name) ?>" loading="lazy">
+                        <span class="mf-media-caption"><?= e($name) ?></span>
+                        <?php if ($isLogo || $inUse || !$deletable): ?>
+                        <span class="mf-media-badges">
+                            <?php if ($isLogo): ?>
+                            <span class="mf-media-badge is-logo"><?= e(trans('admin_sidebar_logo')) ?></span>
+                            <?php elseif ($inUse): ?>
+                            <span class="mf-media-badge"><?= e(trans('admin_media_in_use_short')) ?></span>
+                            <?php else: ?>
+                            <span class="mf-media-badge"><?= e(trans('admin_media_protected_short')) ?></span>
+                            <?php endif; ?>
+                        </span>
+                        <?php endif; ?>
+                    </button>
+
+                    <div class="mf-media-meta">
+                        <span class="mf-media-meta-name"><?= e($name) ?></span>
+                        <span class="mf-media-meta-sub">
+                            <?= e($typeLabel($name)) ?> · <?= e(format_file_size((int)$file['size'])) ?> ·
+                            <?= e(date('M j, Y', (int)$file['mtime'])) ?>
+                            <?php if ($inUse): ?> · <?= e(trans('admin_media_in_use_short')) ?><?php endif; ?>
+                        </span>
+                    </div>
+
+                    <input type="checkbox" name="image_path[]" value="<?= e($path) ?>"
+                           class="hidden" data-media-input <?= $deletable ? '' : 'disabled' ?>>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </form>
+
+        <p id="mediaEmpty" class="hidden py-16 text-center text-sm text-stone-500"><?= e(trans('admin_media_empty')) ?></p>
+
+        <div id="mediaBulkBar" class="hidden sticky bottom-4 mt-4 z-20">
+            <div class="flex flex-wrap items-center gap-3 rounded-2xl bg-stone-900 text-white px-4 py-3 shadow-lg">
+                <span class="text-sm font-semibold" id="mediaBulkCount"></span>
+                <div class="ml-auto flex items-center gap-2">
+                    <button type="submit" form="mediaBulkForm"
+                            class="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-bold transition">
+                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                        <?= e(trans('admin_media_bulk_delete')) ?>
+                    </button>
+                    <button type="button" id="mediaClearSelection"
+                            class="rounded-xl border border-white/25 px-3 py-2 text-xs font-semibold hover:bg-white/10 transition">
+                        <?= e(trans('admin_media_clear')) ?>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
-    <?php endforeach; ?>
-</div>
 
-<p id="mediaEmpty" class="hidden py-16 text-center text-sm text-stone-500"><?= e(trans('admin_media_empty')) ?></p>
+    <!-- Attachment details -->
+    <aside id="mediaDetails" class="hidden w-full lg:w-[336px] shrink-0 lg:sticky lg:top-4">
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-stone-100">
+                <h2 class="text-sm font-bold text-stone-900"><?= e(trans('admin_media_details')) ?></h2>
+                <button type="button" id="mediaDetailsClose"
+                        class="flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 transition">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+            <div class="p-4">
+                <img id="mediaDetailsImage" src="" alt="" class="w-full max-h-56 rounded-xl border border-stone-200 bg-stone-50 object-contain">
+                <p id="mediaDetailsName" class="mt-3 text-sm font-bold text-stone-800 break-all"></p>
+                <p id="mediaDetailsPath" class="mt-1 text-[11px] text-stone-400 break-all"></p>
+
+                <dl class="mt-3 space-y-1.5 text-xs">
+                    <div class="flex justify-between gap-3"><dt class="text-stone-500"><?= e(trans('admin_media_file_type')) ?></dt><dd id="mediaDetailsType" class="font-semibold text-stone-800"></dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-stone-500"><?= e(trans('admin_media_file_size')) ?></dt><dd id="mediaDetailsSize" class="font-semibold text-stone-800"></dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-stone-500"><?= e(trans('admin_media_dimensions')) ?></dt><dd id="mediaDetailsDimensions" class="font-semibold text-stone-800">—</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-stone-500"><?= e(trans('admin_media_uploaded_on')) ?></dt><dd id="mediaDetailsDate" class="font-semibold text-stone-800"></dd></div>
+                </dl>
+
+                <p id="mediaDetailsProtected" class="hidden mt-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800">
+                    <?= e(trans('admin_media_in_use')) ?>
+                </p>
+
+                <div class="mt-4 grid gap-2">
+                    <button type="button" id="mediaCopyUrl"
+                            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-3 py-2.5 text-xs font-bold transition">
+                        <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                        <span id="mediaCopyUrlLabel"><?= e(trans('admin_media_copy_url')) ?></span>
+                    </button>
+                    <a id="mediaOpenFile" href="#" target="_blank" rel="noopener"
+                       class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 px-3 py-2.5 text-xs font-bold text-stone-700 hover:border-brand-500 transition">
+                        <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                        <?= e(trans('admin_media_open_file')) ?>
+                    </a>
+
+                    <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/sidebar-logo')) ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="select_logo" id="mediaSidebarPath" value="">
+                        <input type="hidden" name="return_to" value="media">
+                        <button type="submit"
+                                class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 px-3 py-2.5 text-xs font-bold transition">
+                            <span class="material-symbols-outlined text-[16px]">wallpaper</span>
+                            <?= e(trans('admin_media_use_sidebar')) ?>
+                        </button>
+                    </form>
+
+                    <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaDeleteForm"
+                          data-confirm="<?= e(trans('admin_delete_confirm')) ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="image_path" id="mediaDeletePath" value="">
+                        <button type="submit"
+                                class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 px-3 py-2.5 text-xs font-bold transition">
+                            <span class="material-symbols-outlined text-[16px]">delete</span>
+                            <?= e(trans('admin_media_delete_permanently')) ?>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
 
 <script>
 (function () {
-    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-media-card]'));
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-media-tab]'));
+    var T = {
+        showing: <?= json_encode(trans('admin_media_showing')) ?>,
+        selected: <?= json_encode(trans('admin_media_selected')) ?>,
+        copied: <?= json_encode(trans('admin_media_copied')) ?>,
+        copyUrl: <?= json_encode(trans('admin_media_copy_url')) ?>,
+        uploading: <?= json_encode(trans('admin_media_uploading')) ?>,
+        selectFiles: <?= json_encode(trans('admin_media_select_files')) ?>
+    };
+
+    var grid = document.getElementById('mediaGrid');
+    var items = Array.prototype.slice.call(grid.querySelectorAll('[data-media-card]'));
+    var folderSel = document.getElementById('mediaFolder');
+    var dateSel = document.getElementById('mediaDate');
     var search = document.getElementById('mediaSearch');
     var empty = document.getElementById('mediaEmpty');
-    var activeFolder = 'all';
+    var showing = document.getElementById('mediaShowing');
+    var bulkBar = document.getElementById('mediaBulkBar');
+    var bulkCount = document.getElementById('mediaBulkCount');
+    var bulkToggle = document.getElementById('mediaBulkToggle');
+    var clearBtn = document.getElementById('mediaClearSelection');
+    var viewBtns = Array.prototype.slice.call(document.querySelectorAll('[data-media-view]'));
+    var details = document.getElementById('mediaDetails');
+    var activeCard = null;
 
-    function apply() {
-        var q = (search.value || '').trim().toLowerCase();
-        var visible = 0;
-        cards.forEach(function (card) {
-            var folderOk = activeFolder === 'all' || card.dataset.folder === activeFolder;
-            var searchOk = !q || (card.dataset.search || '').indexOf(q) !== -1;
-            var show = folderOk && searchOk;
-            card.classList.toggle('hidden', !show);
-            if (show) visible++;
+    function fill(tpl, values) {
+        var out = tpl;
+        Object.keys(values).forEach(function (key) {
+            out = out.split('{' + key + '}').join(values[key]);
         });
-        empty.classList.toggle('hidden', visible !== 0);
-        empty.textContent = <?= json_encode(trans('admin_media_empty')) ?>;
+        return out;
     }
 
-    tabs.forEach(function (tab) {
-        tab.addEventListener('click', function () {
-            activeFolder = tab.dataset.mediaTab || 'all';
-            tabs.forEach(function (other) {
-                var active = other === tab;
-                other.classList.toggle('bg-brand-600', active);
-                other.classList.toggle('border-brand-600', active);
-                other.classList.toggle('text-white', active);
-                other.classList.toggle('bg-white', !active);
-                other.classList.toggle('border-stone-200', !active);
-                other.classList.toggle('text-stone-600', !active);
-            });
-            apply();
+    function applyFilters() {
+        var q = (search.value || '').trim().toLowerCase();
+        var folder = folderSel.value;
+        var month = dateSel.value;
+        var visible = 0;
+
+        items.forEach(function (item) {
+            var ok = (folder === 'all' || item.dataset.folder === folder)
+                && (month === 'all' || item.dataset.date === month)
+                && (!q || item.dataset.search.indexOf(q) !== -1);
+            item.classList.toggle('hidden', !ok);
+            if (ok) { visible++; }
+        });
+
+        empty.classList.toggle('hidden', visible !== 0);
+        showing.textContent = fill(T.showing, { n: visible, total: items.length });
+    }
+
+    function selectedItems() {
+        return items.filter(function (item) { return item.dataset.selected === '1'; });
+    }
+
+    function refreshSelection() {
+        var sel = selectedItems();
+        items.forEach(function (item) {
+            item.classList.toggle('is-selected', item.dataset.selected === '1');
+            var input = item.querySelector('[data-media-input]');
+            if (input) { input.checked = item.dataset.selected === '1'; }
+        });
+        bulkBar.classList.toggle('hidden', sel.length === 0);
+        bulkCount.textContent = fill(T.selected, { n: sel.length });
+        grid.classList.toggle('is-bulk', sel.length > 0);
+    }
+
+    function toggleSelect(item) {
+        if (item.dataset.deletable !== '1') { return; }
+        item.dataset.selected = item.dataset.selected === '1' ? '0' : '1';
+        refreshSelection();
+    }
+
+    function openDetails(item) {
+        activeCard = item;
+        items.forEach(function (other) {
+            other.classList.remove('is-active');
+        });
+        item.classList.add('is-active');
+
+        var image = document.getElementById('mediaDetailsImage');
+        image.src = item.dataset.url;
+        document.getElementById('mediaDetailsName').textContent = item.dataset.name;
+        document.getElementById('mediaDetailsPath').textContent = item.dataset.path;
+        document.getElementById('mediaDetailsType').textContent = item.dataset.type;
+        document.getElementById('mediaDetailsSize').textContent = item.dataset.size;
+        document.getElementById('mediaDetailsDate').textContent = item.dataset.dateLabel;
+
+        var dims = document.getElementById('mediaDetailsDimensions');
+        dims.textContent = '—';
+        image.onload = function () {
+            if (image.naturalWidth && image.naturalHeight) {
+                dims.textContent = image.naturalWidth + ' × ' + image.naturalHeight + ' px';
+            }
+        };
+
+        document.getElementById('mediaDetailsProtected').classList.toggle('hidden', item.dataset.inUse !== '1');
+        document.getElementById('mediaOpenFile').href = item.dataset.url;
+        document.getElementById('mediaSidebarPath').value = item.dataset.path;
+        document.getElementById('mediaDeletePath').value = item.dataset.path;
+        document.getElementById('mediaDeleteForm').classList.toggle('hidden', item.dataset.deletable !== '1');
+
+        var copyLabel = document.getElementById('mediaCopyUrlLabel');
+        copyLabel.textContent = T.copyUrl;
+
+        details.classList.remove('hidden');
+        if (window.innerWidth < 1024) {
+            details.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    items.forEach(function (item) {
+        item.querySelector('[data-media-open]').addEventListener('click', function () {
+            openDetails(item);
+        });
+        item.querySelector('[data-media-select]').addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            toggleSelect(item);
         });
     });
 
-    search.addEventListener('input', apply);
-    apply();
+    folderSel.addEventListener('change', applyFilters);
+    dateSel.addEventListener('change', applyFilters);
+    search.addEventListener('input', applyFilters);
+
+    bulkToggle.addEventListener('click', function () {
+        var on = grid.classList.toggle('is-bulk');
+        bulkToggle.classList.toggle('bg-brand-600', on);
+        bulkToggle.classList.toggle('text-white', on);
+        bulkToggle.classList.toggle('border-brand-600', on);
+    });
+
+    clearBtn.addEventListener('click', function () {
+        items.forEach(function (item) { item.dataset.selected = '0'; });
+        refreshSelection();
+        grid.classList.remove('is-bulk');
+        bulkToggle.classList.remove('bg-brand-600', 'text-white', 'border-brand-600');
+    });
+
+    viewBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var isList = btn.dataset.mediaView === 'list';
+            grid.classList.toggle('is-list', isList);
+            viewBtns.forEach(function (other) {
+                var active = other === btn;
+                other.classList.toggle('bg-brand-600', active);
+                other.classList.toggle('text-white', active);
+                other.classList.toggle('bg-white', !active);
+                other.classList.toggle('text-stone-600', !active);
+            });
+        });
+    });
+
+    document.getElementById('mediaDetailsClose').addEventListener('click', function () {
+        details.classList.add('hidden');
+        if (activeCard) { activeCard.classList.remove('is-active'); }
+    });
+
+    document.getElementById('mediaCopyUrl').addEventListener('click', function () {
+        if (!activeCard) { return; }
+        var absolute = new URL(activeCard.dataset.url, window.location.origin).href;
+        var label = document.getElementById('mediaCopyUrlLabel');
+        var done = function () {
+            label.textContent = T.copied;
+            setTimeout(function () { label.textContent = T.copyUrl; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(absolute).then(done, done);
+        } else {
+            window.prompt(T.copyUrl, absolute);
+        }
+    });
+
+    var panel = document.getElementById('mediaUploadPanel');
+    var addNew = document.getElementById('mediaAddNew');
+    addNew.addEventListener('click', function () {
+        var open = panel.classList.toggle('hidden');
+        if (!open) { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
+
+    var input = document.getElementById('mediaFileInput');
+    var uploadLabel = document.getElementById('mediaUploadLabel');
+    input.addEventListener('change', function () {
+        if (input.files && input.files.length) {
+            uploadLabel.textContent = T.uploading;
+            input.form.submit();
+        } else {
+            uploadLabel.textContent = T.selectFiles;
+        }
+    });
+
+    applyFilters();
+    refreshSelection();
 })();
 </script>

@@ -1034,31 +1034,51 @@ class wsit_AdminController extends wsit_Controller
             $this->redirect('/mf-dashboard/media');
         }
 
-        $path = trim((string)$request->input('image_path', ''));
-        $valid = str_starts_with($path, 'assets/img/')
-            && !str_contains($path, '..')
-            && preg_match('/\.(jpe?g|png|gif|webp|svg|ico)$/i', $path)
-            && is_file(public_path($path));
-
-        if (!$valid || !media_image_deletable($path)) {
-            $this->flash('error', trans('admin_media_delete_error'));
-            $this->redirect('/mf-dashboard/media');
+        $paths = $request->input('image_path', []);
+        if (!is_array($paths)) {
+            $paths = [$paths];
         }
 
-        @unlink(public_path($path));
+        $deleted = 0;
+        $blocked = 0;
 
-        // Remove its generated watermark copies too.
-        $name = basename($path);
-        foreach (array_merge(
-            glob(public_path('assets/img/wm/' . $name)) ?: [],
-            glob(public_path('assets/img/wm/*/' . $name)) ?: []
-        ) as $derived) {
-            if (is_file($derived)) {
-                @unlink($derived);
+        foreach ($paths as $path) {
+            $path = trim((string)$path);
+            $valid = str_starts_with($path, 'assets/img/')
+                && !str_contains($path, '..')
+                && preg_match('/\.(jpe?g|png|gif|webp|svg|ico)$/i', $path)
+                && is_file(public_path($path));
+
+            if (!$valid || !media_image_deletable($path)) {
+                $blocked++;
+                continue;
             }
+
+            if (!@unlink(public_path($path))) {
+                $blocked++;
+                continue;
+            }
+
+            // Remove its generated watermark copies too.
+            $name = basename($path);
+            foreach (array_merge(
+                glob(public_path('assets/img/wm/' . $name)) ?: [],
+                glob(public_path('assets/img/wm/*/' . $name)) ?: []
+            ) as $derived) {
+                if (is_file($derived)) {
+                    @unlink($derived);
+                }
+            }
+
+            $deleted++;
         }
 
-        $this->flash('success', trans('admin_media_deleted'));
+        if ($deleted > 0) {
+            $this->flash('success', trans('admin_media_bulk_deleted', ['n' => $deleted]));
+        } elseif ($blocked > 0) {
+            $this->flash('error', trans('admin_media_delete_error'));
+        }
+
         $this->redirect('/mf-dashboard/media');
     }
 
