@@ -947,6 +947,122 @@ class wsit_AdminController extends wsit_Controller
     }
 
     /**
+     * Central Media Library: every image stored under assets/img.
+     */
+    public function mediaLibrary(wsit_Request $request): string
+    {
+        $files = server_images();
+        $totalSize = 0;
+        foreach ($files as $file) {
+            $totalSize += (int)($file['size'] ?? 0);
+        }
+
+        return $this->view('admin/wsit_media', [
+            'pageTitle' => trans('admin_media') . ' | ' . trans('admin'),
+            'files'     => $files,
+            'totalSize' => $totalSize,
+            'pick'      => (string)$request->query('pick', ''),
+        ], 'wsit_admin_material');
+    }
+
+    public function uploadMedia(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/media');
+        }
+
+        $uploads = $_FILES['files'] ?? null;
+        if (!is_array($uploads) || !is_array($uploads['name'] ?? null)) {
+            $this->flash('error', trans('admin_media_upload_error'));
+            $this->redirect('/mf-dashboard/media');
+        }
+
+        $dir = public_path('assets/img/uploads');
+        if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
+            $this->flash('error', trans('admin_media_upload_error'));
+            $this->redirect('/mf-dashboard/media');
+        }
+
+        $allowed = [
+            'image/jpeg'    => 'jpg',
+            'image/png'     => 'png',
+            'image/gif'     => 'gif',
+            'image/webp'    => 'webp',
+            'image/svg+xml' => 'svg',
+        ];
+        $saved = 0;
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $limit = min(count($uploads['name']), 10);
+
+        for ($i = 0; $i < $limit; $i++) {
+            if ((int)($uploads['error'][$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                continue;
+            }
+            if ((int)($uploads['size'][$i] ?? 0) > 2 * 1024 * 1024) {
+                continue;
+            }
+
+            $tmpName = (string)($uploads['tmp_name'][$i] ?? '');
+            if ($tmpName === '' || !is_uploaded_file($tmpName)) {
+                continue;
+            }
+            $mime = $finfo->file($tmpName) ?: '';
+            $ext  = $allowed[$mime] ?? null;
+            if ($ext === null) {
+                continue;
+            }
+
+            $name = 'media-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+            if (move_uploaded_file($tmpName, $dir . DIRECTORY_SEPARATOR . $name)) {
+                $saved++;
+            }
+        }
+
+        if ($saved > 0) {
+            $this->flash('success', trans('admin_media_uploaded', ['n' => $saved]));
+        } else {
+            $this->flash('error', trans('admin_media_upload_error'));
+        }
+        $this->redirect('/mf-dashboard/media');
+    }
+
+    public function deleteMedia(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/media');
+        }
+
+        $path = trim((string)$request->input('image_path', ''));
+        $valid = str_starts_with($path, 'assets/img/')
+            && !str_contains($path, '..')
+            && preg_match('/\.(jpe?g|png|gif|webp|svg|ico)$/i', $path)
+            && is_file(public_path($path));
+
+        if (!$valid || !media_image_deletable($path)) {
+            $this->flash('error', trans('admin_media_delete_error'));
+            $this->redirect('/mf-dashboard/media');
+        }
+
+        @unlink(public_path($path));
+
+        // Remove its generated watermark copies too.
+        $name = basename($path);
+        foreach (array_merge(
+            glob(public_path('assets/img/wm/' . $name)) ?: [],
+            glob(public_path('assets/img/wm/*/' . $name)) ?: []
+        ) as $derived) {
+            if (is_file($derived)) {
+                @unlink($derived);
+            }
+        }
+
+        $this->flash('success', trans('admin_media_deleted'));
+        $this->redirect('/mf-dashboard/media');
+    }
+
+    /**
      * How accounts behave when a customer orders.
      */
     public function updateAccountSettings(wsit_Request $request): void
@@ -1129,9 +1245,13 @@ class wsit_AdminController extends wsit_Controller
 
     public function updateSidebarLogo(wsit_Request $request): void
     {
+        $returnTo = $request->input('return_to') === 'media'
+            ? '/mf-dashboard/media'
+            : '/mf-dashboard/settings';
+
         if (!verify_csrf($request->input('_token'))) {
             $this->flash('error', trans('validate_token'));
-            $this->redirect('/mf-dashboard/settings');
+            $this->redirect($returnTo);
         }
 
         // Pick an image already stored on the server (uploads, product
@@ -1148,14 +1268,14 @@ class wsit_AdminController extends wsit_Controller
             } else {
                 $this->flash('error', trans('admin_logo_upload_error'));
             }
-            $this->redirect('/mf-dashboard/settings');
+            $this->redirect($returnTo);
         }
 
         // Remove the current sidebar logo.
         if ($request->input('remove_sidebar_logo') === '1') {
             $this->removeStoredSidebarLogo();
             $this->flash('success', trans('admin_sidebar_logo_removed'));
-            $this->redirect('/mf-dashboard/settings');
+            $this->redirect($returnTo);
         }
 
         $file = $request->file('sidebar_logo');
@@ -1163,7 +1283,7 @@ class wsit_AdminController extends wsit_Controller
 
         if (!$hasFile) {
             $this->flash('success', trans('admin_settings_saved'));
-            $this->redirect('/mf-dashboard/settings');
+            $this->redirect($returnTo);
         }
 
         $allowed = [
@@ -1180,13 +1300,13 @@ class wsit_AdminController extends wsit_Controller
 
         if ($ext === null || (int)($file['size'] ?? 0) > 2 * 1024 * 1024) {
             $this->flash('error', trans('admin_logo_upload_error'));
-            $this->redirect('/mf-dashboard/settings');
+            $this->redirect($returnTo);
         }
 
         $dir = public_path('assets/img/uploads');
         if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
             $this->flash('error', trans('admin_logo_upload_error'));
-            $this->redirect('/mf-dashboard/settings');
+            $this->redirect($returnTo);
         }
 
         $name = 'sidebar-logo-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
@@ -1194,13 +1314,13 @@ class wsit_AdminController extends wsit_Controller
 
         if (!move_uploaded_file($tmpName, $dest)) {
             $this->flash('error', trans('admin_logo_upload_error'));
-            $this->redirect('/mf-dashboard/settings');
+            $this->redirect($returnTo);
         }
 
         $this->removeStoredSidebarLogo();
         $this->settingModel->set('sidebar_logo', 'assets/img/uploads/' . $name);
         $this->flash('success', trans('admin_sidebar_logo_saved'));
-        $this->redirect('/mf-dashboard/settings');
+        $this->redirect($returnTo);
     }
 
     public function deleteUploadedImage(wsit_Request $request): void

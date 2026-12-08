@@ -45,6 +45,7 @@ $pagesUrl = locale_url('/mf-dashboard/pages');
 $homepageUrl = locale_url('/mf-dashboard/homepage');
 $footerUrl = locale_url('/mf-dashboard/footer');
 $headerUrl = locale_url('/mf-dashboard/header');
+$mediaUrl = locale_url('/mf-dashboard/media');
 $settingsUrl = locale_url('/mf-dashboard/settings');
 $logoutUrl = locale_url('/logout');
 
@@ -101,6 +102,7 @@ $t = $isBn ? [
     'homepage'      => 'হোমপেজ ডিজাইন',
     'footer'        => 'ফুটার ও ইনফো',
     'header'        => 'হেডার ও মেনু',
+    'media'         => 'মিডিয়া লাইব্রেরি',
     'messages'      => 'যোগাযোগ বার্তা',
     'subscribers'   => 'নিউজলেটার সাবস্ক্রাইবার',
     'seo'           => 'SEO সেটিংস',
@@ -159,6 +161,7 @@ $t = $isBn ? [
     'homepage'      => 'Homepage Design',
     'footer'        => 'Footer & Info',
     'header'        => 'Header & Menu',
+    'media'         => 'Media Library',
     'messages'      => 'Contact Messages',
     'subscribers'   => 'Newsletter Subscribers',
     'seo'           => 'SEO Settings',
@@ -484,7 +487,7 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
 
         <!-- 4. Storefront CMS -->
         <div class="flex flex-col gap-0.5" data-menu-group>
-            <?= $catHeader($t['catStorefront'], 'palette', 'purple', '4') ?>
+            <?= $catHeader($t['catStorefront'], 'palette', 'purple', '5') ?>
             <?php $hpOpenNow = $isNavActive('mf-dashboard/homepage'); ?>
             <!-- Homepage Design with a collapsible list of its blocks -->
             <div class="flex flex-col gap-0.5">
@@ -518,6 +521,7 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
             <?= $navLink($pagesUrl, 'article', $t['pages'], $isNavActive('mf-dashboard/pages')) ?>
             <?= $navLink($headerUrl, 'web_asset', $t['header'], $isNavActive('mf-dashboard/header')) ?>
             <?= $navLink($footerUrl, 'view_day', $t['footer'], $isNavActive('mf-dashboard/footer')) ?>
+            <?= $navLink($mediaUrl, 'perm_media', $t['media'], $isNavActive('mf-dashboard/media')) ?>
         </div>
 
         <!-- 5. Finance & Settings -->

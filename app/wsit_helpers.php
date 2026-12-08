@@ -750,6 +750,7 @@ function server_images(): array
                 'path'     => $rel,
                 'url'      => asset_url(substr($rel, strlen('assets/'))),
                 'mtime'    => $file->getMTime() ?: 0,
+                'size'     => $file->getSize() ?: 0,
                 'uploaded' => str_starts_with($rel, 'assets/img/uploads/'),
             ];
         }
@@ -759,6 +760,83 @@ function server_images(): array
 
     usort($images, static fn(array $a, array $b): int => $b['mtime'] <=> $a['mtime']);
     return $images;
+}
+
+/** Human-readable file size for the Media Library. */
+function format_file_size(int $bytes): string
+{
+    if ($bytes >= 1024 * 1024) {
+        return number_format($bytes / (1024 * 1024), 1) . ' MB';
+    }
+    if ($bytes >= 1024) {
+        return number_format($bytes / 1024, 0) . ' KB';
+    }
+    return max(0, $bytes) . ' B';
+}
+
+/**
+ * Basenames of every image the site currently references (settings, products,
+ * categories). Used to protect in-use files from deletion in the Media Library.
+ */
+function media_referenced_image_names(): array
+{
+    static $names = null;
+    if ($names !== null) {
+        return $names;
+    }
+
+    $names = [];
+    $add = static function (?string $value) use (&$names): void {
+        $value = trim((string)$value);
+        if ($value === '') {
+            return;
+        }
+        $names[strtolower(basename(parse_url($value, PHP_URL_PATH) ?: $value))] = true;
+    };
+
+    try {
+        $db = \App\Core\wsit_App::get('db');
+        if ($db === null) {
+            return $names;
+        }
+
+        foreach ($db->fetchAll('SELECT `value` FROM ' . table('settings') . ' WHERE `value` IS NOT NULL') as $row) {
+            $add((string)($row['value'] ?? ''));
+        }
+        foreach ($db->fetchAll('SELECT `image`, `seo_og_image` FROM ' . table('products')) as $row) {
+            $add((string)($row['image'] ?? ''));
+            $add((string)($row['seo_og_image'] ?? ''));
+        }
+        foreach ($db->fetchAll('SELECT `image` FROM ' . table('categories')) as $row) {
+            $add((string)($row['image'] ?? ''));
+        }
+    } catch (\Throwable $e) {
+        return $names;
+    }
+
+    return $names;
+}
+
+function media_image_in_use(string $path): bool
+{
+    $name = strtolower(basename($path));
+    return $name !== '' && isset(media_referenced_image_names()[$name]);
+}
+
+/**
+ * Media Library files that may be deleted: unused uploads and unused old
+ * product/category photos. Bundled design assets are kept protected.
+ */
+function media_image_deletable(string $path): bool
+{
+    if (str_contains($path, '/wm/') || media_image_in_use($path)) {
+        return false;
+    }
+    if (str_starts_with($path, 'assets/img/uploads/')) {
+        return true;
+    }
+    $name = basename($path);
+    return str_starts_with($name, 'prod_') || str_starts_with($name, 'cat_');
 }
 
 function uploaded_images(): array

@@ -95,6 +95,9 @@ $router->post('/mf-dashboard/settings',                    [wsit_AdminController
 $router->post('/mf-dashboard/settings/logo',               [wsit_AdminController::class, 'updateLogo']);
 $router->post('/mf-dashboard/settings/sidebar-logo',       [wsit_AdminController::class, 'updateSidebarLogo']);
 $router->post('/mf-dashboard/settings/favicon',            [wsit_AdminController::class, 'updateFavicon']);
+$router->get('/mf-dashboard/media',                        [wsit_AdminController::class, 'mediaLibrary']);
+$router->post('/mf-dashboard/media/upload',                 [wsit_AdminController::class, 'uploadMedia']);
+$router->post('/mf-dashboard/media/delete',                 [wsit_AdminController::class, 'deleteMedia']);
 $router->post('/mf-dashboard/settings/delete-image',       [wsit_AdminController::class, 'deleteUploadedImage']);
 $router->post('/mf-dashboard/settings/captcha',            [wsit_AdminController::class, 'updateContactCaptcha']);
 $router->post('/mf-dashboard/settings/contact-email',      [wsit_AdminController::class, 'updateContactEmail']);
