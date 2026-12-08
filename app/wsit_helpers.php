@@ -824,19 +824,16 @@ function media_image_in_use(string $path): bool
 }
 
 /**
- * Media Library files that may be deleted: unused uploads and unused old
- * product/category photos. Bundled design assets are kept protected.
+ * Media Library files that may be deleted from the server. The admin can
+ * remove any image the library lists; generated watermark copies and
+ * payment-method icons are not listed, so they stay off limits.
  */
 function media_image_deletable(string $path): bool
 {
-    if (str_contains($path, '/wm/') || media_image_in_use($path)) {
+    if (!str_starts_with($path, 'assets/img/')) {
         return false;
     }
-    if (str_starts_with($path, 'assets/img/uploads/')) {
-        return true;
-    }
-    $name = basename($path);
-    return str_starts_with($name, 'prod_') || str_starts_with($name, 'cat_');
+    return !str_contains($path, '/wm/') && !str_contains($path, '/payment-methods/');
 }
 
 function uploaded_images(): array

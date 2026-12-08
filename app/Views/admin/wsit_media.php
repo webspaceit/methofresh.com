@@ -56,7 +56,10 @@ $typeLabel = static function (string $name): string {
 .mf-media-grid.is-list .mf-media-check{opacity:1}
 .mf-media-item.is-selected .mf-media-check{background:var(--mf-accent);border-color:var(--mf-accent)}
 .mf-media-check[disabled]{cursor:not-allowed;background:rgba(28,25,23,.25)}
-.mf-media-badges{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.mf-media-badges{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
+.mf-media-trash{position:absolute;bottom:8px;right:8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.94);border:1px solid #fecaca;color:#dc2626;opacity:0;transition:opacity .15s,background .15s}
+.mf-media-trash:hover{background:#fef2f2}
+.mf-media-item:hover .mf-media-trash{opacity:1}
 .mf-media-badge{font-size:9px;font-weight:700;letter-spacing:.02em;padding:2px 6px;border-radius:999px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e}
 .mf-media-badge.is-logo{background:#0f766e;border-color:#0f766e;color:#fff}
 .mf-media-meta{display:none}
@@ -69,6 +72,7 @@ $typeLabel = static function (string $name): string {
 .mf-media-grid.is-list .mf-media-thumb{width:48px;height:48px;aspect-ratio:auto;flex:none;border-radius:8px;border-width:1px}
 .mf-media-grid.is-list .mf-media-caption,
 .mf-media-grid.is-list .mf-media-badges{display:none}
+.mf-media-grid.is-list .mf-media-item .mf-media-trash{display:none}
 .mf-media-grid.is-list .mf-media-meta{display:block;min-width:0;flex:1}
 .mf-media-grid.is-list .mf-media-meta-name{display:block;font-size:12px;font-weight:600;color:#1c1917;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mf-media-grid.is-list .mf-media-meta-sub{display:block;font-size:11px;color:#78716c;margin-top:2px}
@@ -193,7 +197,6 @@ $typeLabel = static function (string $name): string {
                      data-selected="0">
 
                     <button type="button" class="mf-media-check" data-media-select
-                            <?= $deletable ? '' : 'disabled' ?>
                             aria-label="<?= e(trans('admin_media_bulk_select')) ?>">
                         <span class="material-symbols-outlined">check</span>
                     </button>
@@ -201,18 +204,24 @@ $typeLabel = static function (string $name): string {
                     <button type="button" class="mf-media-thumb" data-media-open aria-label="<?= e($name) ?>">
                         <img src="<?= e($url) ?>" alt="<?= e($name) ?>" loading="lazy">
                         <span class="mf-media-caption"><?= e($name) ?></span>
-                        <?php if ($isLogo || $inUse || !$deletable): ?>
+                        <?php if ($isLogo || $inUse): ?>
                         <span class="mf-media-badges">
                             <?php if ($isLogo): ?>
                             <span class="mf-media-badge is-logo"><?= e(trans('admin_sidebar_logo')) ?></span>
-                            <?php elseif ($inUse): ?>
-                            <span class="mf-media-badge"><?= e(trans('admin_media_in_use_short')) ?></span>
-                            <?php else: ?>
-                            <span class="mf-media-badge"><?= e(trans('admin_media_protected_short')) ?></span>
+                            <?php endif; ?>
+                            <?php if ($inUse): ?>
+                            <span class="mf-media-badge" title="<?= e(trans('admin_media_in_use_warning')) ?>"><?= e(trans('admin_media_in_use_short')) ?></span>
                             <?php endif; ?>
                         </span>
                         <?php endif; ?>
                     </button>
+
+                    <?php if ($deletable): ?>
+                    <button type="button" class="mf-media-trash" data-media-delete
+                            title="<?= e(trans('admin_media_delete_file')) ?>" aria-label="<?= e(trans('admin_media_delete_file')) ?>">
+                        <span class="material-symbols-outlined text-[16px]">delete</span>
+                    </button>
+                    <?php endif; ?>
 
                     <div class="mf-media-meta">
                         <span class="mf-media-meta-name"><?= e($name) ?></span>
@@ -228,6 +237,12 @@ $typeLabel = static function (string $name): string {
                 </div>
                 <?php endforeach; ?>
             </div>
+        </form>
+
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaQuickDeleteForm"
+              data-confirm="<?= e(trans('admin_media_quick_confirm')) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="image_path" id="mediaQuickDeletePath" value="">
         </form>
 
         <p id="mediaEmpty" class="hidden py-16 text-center text-sm text-stone-500"><?= e(trans('admin_media_empty')) ?></p>
@@ -273,7 +288,7 @@ $typeLabel = static function (string $name): string {
                 </dl>
 
                 <p id="mediaDetailsProtected" class="hidden mt-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800">
-                    <?= e(trans('admin_media_in_use')) ?>
+                    <?= e(trans('admin_media_in_use_warning')) ?>
                 </p>
 
                 <div class="mt-4 grid gap-2">
@@ -389,6 +404,12 @@ $typeLabel = static function (string $name): string {
         refreshSelection();
     }
 
+    function quickDelete(item) {
+        if (item.dataset.deletable !== '1') { return; }
+        document.getElementById('mediaQuickDeletePath').value = item.dataset.path;
+        document.getElementById('mediaQuickDeleteForm').requestSubmit();
+    }
+
     function openDetails(item) {
         activeCard = item;
         items.forEach(function (other) {
@@ -436,6 +457,20 @@ $typeLabel = static function (string $name): string {
             event.stopPropagation();
             toggleSelect(item);
         });
+        var trash = item.querySelector('[data-media-delete]');
+        if (trash) {
+            trash.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                quickDelete(item);
+            });
+            trash.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    quickDelete(item);
+                }
+            });
+        }
     });
 
     folderSel.addEventListener('change', applyFilters);
