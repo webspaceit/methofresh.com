@@ -223,8 +223,9 @@ class wsit_Order extends wsit_Model
                 [$primary] = order_item_names($item, $product, $locale);
                 $qty = (int)($item['quantity'] ?? 1);
                 if ($qty > 1) {
+                    // Bengali lines must not mix Latin digits into the text.
                     $names[] = $locale === 'bn'
-                        ? $primary . ' (' . $qty . 'টি)'
+                        ? $primary . ' (' . format_number($qty) . 'টি)'
                         : $primary . ' (×' . $qty . ')';
                 } else {
                     $names[] = $primary;
