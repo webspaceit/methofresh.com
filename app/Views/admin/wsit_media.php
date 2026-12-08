@@ -69,7 +69,7 @@ $typeLabel = static function (string $name): string {
 .mf-media-grid.is-list .mf-media-item:last-child{border-bottom:0}
 .mf-media-grid.is-list .mf-media-item.is-selected{background:#f0fdfa}
 .mf-media-grid.is-list .mf-media-check{position:static;flex:none;opacity:1;width:20px;height:20px;border-radius:5px;background:#fff;border-color:#a8a29e;box-shadow:none}
-.mf-media-grid.is-list .mf-media-item.is-selected .mf-media-check{background:var(--mf-accent);border-color:var(--mf-accent);color:#fff}
+.mf-media-grid.is-list .mf-media-item.is-selected .mf-media-check{background:#ccfbf1;border-color:var(--mf-accent);color:#333}
 .mf-media-grid.is-list .mf-media-thumb{width:48px;height:48px;aspect-ratio:auto;flex:none;border-radius:8px;border-width:1px}
 .mf-media-grid.is-list .mf-media-caption,
 .mf-media-grid.is-list .mf-media-badges{display:none}
