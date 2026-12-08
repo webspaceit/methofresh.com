@@ -115,7 +115,7 @@ class wsit_PwaController extends wsit_Controller
      */
     public function icon(string $file): void
     {
-        if (!preg_match('/^(maskable-)?(180|192|512)-[a-f0-9]{10}\.png$/', $file, $matches)) {
+        if (!preg_match('/^(maskable-)?(180|192|512)-([a-f0-9]{10})\.png$/', $file, $matches)) {
             $this->notFound();
         }
 
