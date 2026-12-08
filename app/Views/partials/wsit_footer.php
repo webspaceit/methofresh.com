@@ -624,28 +624,24 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      x-transition:leave="transition ease-in duration-200"
      x-transition:leave-start="opacity-100 translate-y-0"
      x-transition:leave-end="opacity-0 translate-y-4"
-      class="mf-order-popup fixed right-4 z-50 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80"
+      class="mf-order-popup fixed z-50 overflow-hidden"
       style="display:none;">
-     <button type="button" @click="stop()" aria-label="Close notification"
-             class="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-stone-600">
-         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
+     <button type="button" @click="stop()" aria-label="Close notification" class="mf-op-close">
+         <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
      </button>
-     <div class="h-1 w-full bg-gradient-to-r from-brand-400 via-brand-500 to-brand-600"></div>
-     <div class="flex items-start gap-3 p-4 pr-5">
-         <div class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 ring-1 ring-brand-100">
-             <svg class="h-5 w-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-             <span class="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white">
-                 <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
-             </span>
+     <div class="mf-op-body">
+         <div class="mf-op-avatar">
+             <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+             <span class="mf-op-dot"></span>
          </div>
-         <div class="min-w-0 flex-1">
-             <p class="text-xs font-medium uppercase tracking-wide text-stone-400" x-text="whenText"></p>
-             <p class="mt-0.5 text-xs text-stone-500" x-text="label"></p>
-             <p class="mf-order-popup-items mt-2 text-sm font-semibold leading-relaxed text-stone-900" x-text="current.items"></p>
-             <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-                 <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+         <div class="mf-op-text">
+             <p class="mf-op-eyebrow"><span class="mf-op-live"></span><span x-text="whenText"></span></p>
+             <p class="mf-op-customer"><span x-text="who"></span><span class="mf-op-muted" x-text="suffix"></span></p>
+             <p class="mf-op-items" x-text="current.items"></p>
+             <span class="mf-op-verified">
+                 <span class="mf-op-check"><svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>
                  <span x-text="metaText"></span>
-             </p>
+             </span>
          </div>
      </div>
  </div>
@@ -660,50 +656,142 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  }
  #mf-recent-order-popup {
      transition: box-shadow .25s ease, transform .25s ease;
-     box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.28);
+     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 34px -10px rgba(15, 23, 42, 0.24);
  }
  #mf-recent-order-popup:hover {
-     box-shadow: 0 20px 48px -12px rgba(15, 23, 42, 0.34);
+     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 20px 44px -10px rgba(15, 23, 42, 0.3);
  }
-  .mf-order-popup {
-      /* Must stay under 100vw minus the right inset, otherwise the card
-         overflows the viewport and gets clipped on narrow phones. */
-      width: min(calc(100vw - 2rem), 320px);
-      /* Own the anchor here instead of relying on the `right-4` utility. */
-      left: auto;
-      right: 1rem;
-      /* The back-to-top button sits on the LEFT, so sinking the card to
-         button height on the right only opens a dead band underneath it.
-         The card gets its own 1.5rem floor plus a small clear band. */
-      bottom: 1.5rem;
-  }
-  @media (max-width: 400px) {
-      .mf-order-popup {
-          width: calc(100vw - 1.75rem);
-          right: 0.875rem;
-      }
-  }
-  /* App install banner already pushes the button up; follow it. */
-  body.mf-app-banner-open .mf-order-popup { bottom: 6.75rem; }
- /* Justify only what can be justified: a 320px card holds ~2 lines, and
-    `justify` there stretches inter-word gaps into visible rivers. The
-    slack only reads well when there is enough room, so it is opt-in. */
- .mf-order-popup-items {
-     text-align: left;
-     text-align: start;
-     overflow-wrap: break-word;
-     word-break: normal;
+ .mf-order-popup {
+     /* Must stay under 100vw minus the right inset, otherwise the card
+        overflows the viewport and gets clipped on narrow phones. */
+     width: min(calc(100vw - 2rem), 340px);
+     /* Own the anchor here instead of relying on the `right-4` utility. */
+     left: auto;
+     right: 1rem;
+     bottom: 1.5rem;
+     background: #ffffff;
+     border: 1px solid rgba(28, 25, 23, 0.08);
+     border-radius: 14px;
  }
- @media (min-width: 480px) {
-     .mf-order-popup-items {
-         text-align: justify;
-         text-justify: inter-word;
+ @media (max-width: 400px) {
+     .mf-order-popup {
+         width: calc(100vw - 1.75rem);
+         right: 0.875rem;
      }
  }
- /* Bengali conjuncts and vowel signs get clipped by tight leading. */
- html[lang="bn"] .mf-order-popup-items {
-     line-height: 1.8;
+ /* App install banner already pushes the button up; follow it. */
+ body.mf-app-banner-open .mf-order-popup { bottom: 6.75rem; }
+
+ .mf-op-close {
+     position: absolute;
+     top: 8px;
+     right: 8px;
+     z-index: 2;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     width: 22px;
+     height: 22px;
+     border: 0;
+     border-radius: 50%;
+     background: transparent;
+     color: #a8a29e;
+     cursor: pointer;
+     transition: background .15s ease, color .15s ease;
  }
+ .mf-op-close:hover { background: #f5f5f4; color: #57534e; }
+ .mf-op-close svg { width: 12px; height: 12px; }
+
+ .mf-op-body {
+     display: flex;
+     align-items: flex-start;
+     gap: 12px;
+     padding: 14px 34px 14px 14px;
+ }
+ .mf-op-avatar {
+     position: relative;
+     flex: none;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     width: 38px;
+     height: 38px;
+     border-radius: 11px;
+     background: #F4F7F4;
+     color: #2D6A4F;
+ }
+ .mf-op-avatar svg { width: 19px; height: 19px; }
+ .mf-op-dot {
+     position: absolute;
+     right: -3px;
+     bottom: -3px;
+     width: 11px;
+     height: 11px;
+     border-radius: 50%;
+     background: #10b981;
+     border: 2px solid #ffffff;
+ }
+ .mf-op-text { min-width: 0; flex: 1; }
+ .mf-op-eyebrow {
+     display: flex;
+     align-items: center;
+     gap: 6px;
+     margin: 0 0 3px;
+     font-size: 10.5px;
+     font-weight: 600;
+     letter-spacing: .07em;
+     text-transform: uppercase;
+     color: #a8a29e;
+ }
+ .mf-op-live {
+     width: 6px;
+     height: 6px;
+     border-radius: 50%;
+     background: #10b981;
+     box-shadow: 0 0 0 3px rgba(16, 185, 129, .14);
+ }
+ .mf-op-customer {
+     margin: 0;
+     font-size: 12.5px;
+     line-height: 1.35;
+     font-weight: 600;
+     color: #1c1917;
+ }
+ .mf-op-customer .mf-op-muted { font-weight: 400; color: #78716c; }
+ .mf-op-items {
+     display: -webkit-box;
+     -webkit-line-clamp: 2;
+     -webkit-box-orient: vertical;
+     overflow: hidden;
+     margin: 5px 0 0;
+     font-size: 12.75px;
+     line-height: 1.45;
+     color: #44403c;
+     text-align: start;
+     overflow-wrap: break-word;
+ }
+ /* Bengali conjuncts and vowel signs get clipped by tight leading. */
+ html[lang="bn"] .mf-op-items { line-height: 1.7; }
+ .mf-op-verified {
+     display: inline-flex;
+     align-items: center;
+     gap: 5px;
+     margin-top: 8px;
+     font-size: 10.5px;
+     font-weight: 600;
+     color: #047857;
+ }
+ .mf-op-check {
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     width: 14px;
+     height: 14px;
+     border-radius: 50%;
+     background: #d1fae5;
+     color: #059669;
+ }
+ .mf-op-check svg { width: 8px; height: 8px; }
  </style>
  <script>
  window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds, locale) {
@@ -720,13 +808,18 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
         get current() {
             return this.orders[this.idx] || { items: '', meta: '' };
         },
-         get label() {
+         get who() {
              const c = this.current;
-             const who = c.name ? (c.name + (c.city ? ' — ' + c.city : '')) : (c.city || '');
-             if (locale === 'bn') {
-                 return who ? (who + ' অর্ডার করেছেন') : 'সাম্প্রতিক অর্ডার';
-             }
-             return who ? (who + ' just ordered') : 'Recent order';
+             const name = c.name || '';
+             const city = c.city || '';
+             if (name && city) return name + ', ' + city;
+             return name || city || (locale === 'bn' ? 'একজন গ্রাহক' : 'A customer');
+         },
+         get suffix() {
+             return locale === 'bn' ? ' অর্ডার করেছেন' : ' just ordered';
+         },
+         get label() {
+             return this.who + this.suffix;
          },
          get whenText() {
              if (locale === 'bn') return 'সাম্প্রতিক অর্ডার';
