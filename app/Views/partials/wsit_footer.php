@@ -592,15 +592,45 @@ $recentPopupEnabled = site_setting('recent_order_popup_enabled', '1') === '1';
 $recentPopupData = [];
 if ($recentPopupEnabled) {
     try {
+        $isBn = $locale === 'bn';
+        $cityList = checkout_cities();
+        // Map a stored city (either spelling) onto the current locale so the
+        // English storefront shows "Dhaka" where the order saved "ঢাকা".
+        $cityLabel = static function (string $stored) use ($cityList, $isBn): string {
+            $stored = trim($stored);
+            if ($stored === '') {
+                return '';
+            }
+            $needle = mb_strtolower($stored);
+            foreach ($cityList as $c) {
+                $en = trim((string)($c['name_en'] ?? ''));
+                $bn = trim((string)($c['name_bn'] ?? ''));
+                if ($needle === mb_strtolower($en) || $needle === mb_strtolower($bn)) {
+                    $label = $isBn ? $bn : $en;
+                    return $label !== '' ? $label : $stored;
+                }
+            }
+            return $stored;
+        };
+
         foreach ((new \App\Models\wsit_Order())->recentWithItems(6) as $o) {
-            $name = trim((string)($o['shipping_name'] ?? ''));
+            // Prefer the account's Bengali name on the Bengali storefront.
+            $name = $isBn ? trim((string)($o['user_name_bn'] ?? '')) : '';
+            if ($name === '') {
+                $name = trim((string)($o['shipping_name'] ?? ''));
+            }
             if ($name !== '') {
                 $parts = preg_split('/\s+/u', $name);
                 $name = $parts[0] ?? $name;
             }
+            // A Latin-only name would leave English text inside the Bengali
+            // card; fall back to a neutral Bengali label instead.
+            if ($isBn && $name !== '' && !has_bengali_text($name)) {
+                $name = '';
+            }
             $recentPopupData[] = [
                 'name'  => $name,
-                'city'  => trim((string)($o['shipping_city'] ?? '')),
+                'city'  => $cityLabel((string)($o['shipping_city'] ?? '')),
                 'items' => trim((string)($o['items_summary'] ?? '')),
             ];
         }
@@ -795,7 +825,12 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  </style>
  <script>
  window.mfRecentOrderPopup = function (orders, showSeconds, intervalSeconds, locale) {
-    locale = (locale === 'bn') ? 'bn' : 'en';
+    // Trust the rendered page language over the baked value, so the card can
+    // never show English labels on a Bengali page (or the reverse).
+    const pageLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    locale = (pageLang === 'bn' || pageLang === 'en')
+        ? pageLang
+        : ((locale === 'bn') ? 'bn' : 'en');
     showSeconds = Math.max(3, Math.min(15, parseInt(showSeconds, 10) || 5));
     intervalSeconds = Math.max(2, Math.min(20, parseInt(intervalSeconds, 10) || 4));
     return {
@@ -810,10 +845,14 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
         },
          get who() {
              const c = this.current;
-             const name = c.name || '';
-             const city = c.city || '';
+             const name = (c.name || '').trim();
+             const city = (c.city || '').trim();
              if (name && city) return name + ', ' + city;
-             return name || city || (locale === 'bn' ? 'একজন গ্রাহক' : 'A customer');
+             if (name) return name;
+             if (city) {
+                 return locale === 'bn' ? city + ' থেকে একজন গ্রাহক' : 'A customer from ' + city;
+             }
+             return locale === 'bn' ? 'একজন গ্রাহক' : 'A customer';
          },
          get suffix() {
              return locale === 'bn' ? ' অর্ডার করেছেন' : ' just ordered';

@@ -377,7 +377,7 @@ class wsit_Order extends wsit_Model
     public function recent(int $limit = 6): array
     {
         return $this->fetchAll(
-            "SELECT o.*, u.name AS user_name FROM {$this->table} o
+            "SELECT o.*, u.name AS user_name, u.name_bn AS user_name_bn FROM {$this->table} o
              LEFT JOIN {$this->usersTable} u ON u.id = o.user_id
              ORDER BY o.created_at DESC LIMIT {$limit}"
         );
@@ -390,24 +390,10 @@ class wsit_Order extends wsit_Model
     public function recentWithItems(int $limit = 6): array
     {
         $orders = $this->recent($limit);
-
-        foreach ($orders as &$order) {
-            $items = $this->fetchAll(
-                "SELECT * FROM {$this->itemsTable} WHERE order_id = ? ORDER BY id ASC",
-                [$order['id']]
-            );
-            $names = [];
-            foreach ($items as $item) {
-                $name = trim((string)($item['product_name_bn'] ?? ''));
-                if ($name === '') {
-                    $name = trim((string)($item['product_name'] ?? ''));
-                }
-                $qty = (int)($item['quantity'] ?? 1);
-                $names[] = $qty > 1 ? $name . ' (' . $qty . 'টি)' : $name;
-            }
-            $order['items_summary'] = implode(', ', $names);
-        }
-        unset($order);
+        // Reuse the locale-aware summary (live product titles fill in the
+        // missing language) so the English storefront does not show Bengali
+        // product names in the popup, or the other way round.
+        $this->attachOrderItemsSummary($orders);
 
         return $orders;
     }
