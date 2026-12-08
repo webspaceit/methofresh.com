@@ -218,10 +218,17 @@ class wsit_PwaController extends wsit_Controller
     {
         $css = public_path('assets/css/app.css');
         $js  = public_path('assets/js/app.js');
-        $version = 'v1-' . max(
+        // The precached app icon is part of the cache too, but a new icon never
+        // touches the CSS/JS bundles: without an icon in the fingerprint, a
+        // device would keep serving the previous icon from its old cache.
+        $mtimes = [
             is_file($css) ? (int) filemtime($css) : 0,
-            is_file($js) ? (int) filemtime($js) : 0
-        );
+            is_file($js) ? (int) filemtime($js) : 0,
+        ];
+        foreach (glob(public_path('assets/app') . '/*.png') ?: [] as $icon) {
+            $mtimes[] = (int) filemtime($icon);
+        }
+        $version = 'v1-' . max($mtimes);
 
         $precache = array_values(array_filter([
             asset_url('css/app.css'),
