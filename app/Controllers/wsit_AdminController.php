@@ -1134,10 +1134,15 @@ class wsit_AdminController extends wsit_Controller
             $this->redirect('/mf-dashboard/settings');
         }
 
-        // Pick an already-uploaded image from the server.
+        // Pick an image already stored on the server (uploads, product
+        // photos, category artwork, etc.).
         $selectLogo = trim((string)$request->input('select_logo', ''));
         if ($selectLogo !== '') {
-            if (str_starts_with($selectLogo, 'assets/img/uploads/') && is_file(public_path($selectLogo))) {
+            $validImage = str_starts_with($selectLogo, 'assets/img/')
+                && !str_contains($selectLogo, '..')
+                && preg_match('/\.(jpe?g|png|gif|webp|svg|ico)$/i', $selectLogo)
+                && is_file(public_path($selectLogo));
+            if ($validImage) {
                 $this->settingModel->set('sidebar_logo', $selectLogo);
                 $this->flash('success', trans('admin_sidebar_logo_saved'));
             } else {

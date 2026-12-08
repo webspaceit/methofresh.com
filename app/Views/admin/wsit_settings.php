@@ -229,8 +229,13 @@ $isUrlMismatch = $globalLocale !== app_locale();
     <!-- ── Sidebar logo ── -->
     <?php
         $sidebarLogoPath = trim((string) site_setting('sidebar_logo', ''));
-        $sidebarLogo     = $sidebarLogoPath !== '' ? image_url($sidebarLogoPath) : '';
+        $sidebarLogo     = $sidebarLogoPath !== ''
+            ? (str_starts_with($sidebarLogoPath, 'assets/')
+                ? asset_url(substr($sidebarLogoPath, strlen('assets/')))
+                : image_url($sidebarLogoPath))
+            : '';
         $sidebarFallback = sidebar_logo_url();
+        $serverImages    = server_images();
     ?>
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
@@ -264,29 +269,33 @@ $isUrlMismatch = $globalLocale !== app_locale();
                 <?php endif; ?>
             </div>
 
-            <?php if (!empty($uploadedImages)): ?>
+            <?php if (!empty($serverImages)): ?>
             <div class="mb-4">
-                <p class="text-xs font-semibold text-stone-500 mb-2">Choose from uploaded images</p>
-                <div class="flex flex-wrap gap-2">
-                    <?php foreach ($uploadedImages as $img): ?>
-                    <div class="relative">
-                        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/sidebar-logo')) ?>" class="inline">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="select_logo" value="<?= e($img['path']) ?>">
-                            <button type="submit" title="<?= e($img['name']) ?>"
-                                    class="block rounded-lg overflow-hidden border-2 <?= $sidebarLogo === $img['url'] ? 'border-brand-500' : 'border-stone-200 hover:border-brand-400' ?> transition">
-                                <img src="<?= e($img['url']) ?>" alt="" class="w-12 h-12 object-contain bg-stone-50">
-                            </button>
-                        </form>
-                        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/delete-image')) ?>" class="absolute -top-1 -right-1">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="image_path" value="<?= e($img['path']) ?>">
-                            <button type="submit" data-confirm="<?= e(trans('admin_delete_confirm')) ?>"
-                                    class="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
-                                    title="<?= e(trans('admin_delete')) ?>">×</button>
-                        </form>
+                <p class="text-xs font-semibold text-stone-500 mb-2">Choose a photo from the server (<?= count($serverImages) ?>)</p>
+                <div class="max-h-80 overflow-y-auto rounded-xl border border-stone-200 p-2">
+                    <div class="grid grid-cols-5 sm:grid-cols-7 gap-2">
+                        <?php foreach ($serverImages as $img): ?>
+                        <div class="relative">
+                            <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/sidebar-logo')) ?>" class="inline">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="select_logo" value="<?= e($img['path']) ?>">
+                                <button type="submit" title="<?= e($img['path']) ?>"
+                                        class="block w-full rounded-lg overflow-hidden border-2 <?= $sidebarLogo === $img['url'] ? 'border-brand-500' : 'border-stone-200 hover:border-brand-400' ?> transition">
+                                    <img src="<?= e($img['url']) ?>" alt="" loading="lazy" class="w-full aspect-square object-cover bg-stone-50">
+                                </button>
+                            </form>
+                            <?php if ($img['uploaded']): ?>
+                            <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/delete-image')) ?>" class="absolute -top-1 -right-1">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="image_path" value="<?= e($img['path']) ?>">
+                                <button type="submit" data-confirm="<?= e(trans('admin_delete_confirm')) ?>"
+                                        class="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
+                                        title="<?= e(trans('admin_delete')) ?>">×</button>
+                            </form>
+                            <?php endif; ?>
+                        </div>
+                        <?php endforeach; ?>
                     </div>
-                    <?php endforeach; ?>
                 </div>
             </div>
             <?php endif; ?>

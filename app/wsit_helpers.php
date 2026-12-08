@@ -661,7 +661,10 @@ function sidebar_logo_url(): string
         $row = $db->fetch("SELECT `value` FROM " . table('settings') . " WHERE `key` = 'sidebar_logo' LIMIT 1");
         $path = trim((string)($row['value'] ?? ''));
         if ($path !== '') {
-            $url = image_url($path);
+            // Use the original file (no watermark stamp) for the sidebar mark.
+            $url = str_starts_with($path, 'assets/')
+                ? asset_url(substr($path, strlen('assets/')))
+                : image_url($path);
         }
     }
     return $url !== '' ? $url : site_logo_url();
@@ -706,6 +709,58 @@ function site_logo_style(): string
  * Returns an array of relative paths like 'assets/img/uploads/foo.png',
  * newest first.
  */
+/**
+ * Every image available on the server under assets/img (product photos,
+ * category artwork, uploads, etc.) for the admin media pickers. Watermarked
+ * copies and payment-method icons are skipped. Newest first.
+ */
+function server_images(): array
+{
+    static $images = null;
+    if ($images !== null) {
+        return $images;
+    }
+
+    $base = public_path('assets/img');
+    if (!is_dir($base)) {
+        return $images = [];
+    }
+
+    $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'ico'];
+    $images  = [];
+
+    try {
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($base, \FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $file) {
+            if (!$file->isFile()) {
+                continue;
+            }
+            $rel = 'assets/img/' . str_replace('\\', '/', substr($file->getPathname(), strlen($base) + 1));
+            if (str_contains($rel, '/wm/') || str_contains($rel, '/payment-methods/')) {
+                continue;
+            }
+            $ext = strtolower($file->getExtension());
+            if (!in_array($ext, $allowed, true)) {
+                continue;
+            }
+            $images[] = [
+                'name'     => $file->getBasename(),
+                'path'     => $rel,
+                'url'      => asset_url(substr($rel, strlen('assets/'))),
+                'mtime'    => $file->getMTime() ?: 0,
+                'uploaded' => str_starts_with($rel, 'assets/img/uploads/'),
+            ];
+        }
+    } catch (\Throwable $e) {
+        return $images = [];
+    }
+
+    usort($images, static fn(array $a, array $b): int => $b['mtime'] <=> $a['mtime']);
+    return $images;
+}
+
 function uploaded_images(): array
 {
     $dir = public_path('assets/img/uploads');
