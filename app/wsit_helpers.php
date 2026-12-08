@@ -756,9 +756,8 @@ function site_app_icon_url(int $size = 192, bool $maskable = false): string
 {
     $size = in_array($size, [180, 192, 512], true) ? $size : 192;
 
-    $source = site_favicon_raster_path();
-    if ($source !== '') {
-        $stamp = substr(sha1($source . '|' . filemtime(public_path($source)) . '|' . $size . '|' . ($maskable ? 'm' : 'a')), 0, 10);
+    $stamp = site_app_icon_stamp($size, $maskable);
+    if ($stamp !== '') {
         return public_url('app-icon/' . ($maskable ? 'maskable-' : '') . $size . '-' . $stamp . '.png');
     }
 
@@ -766,6 +765,21 @@ function site_app_icon_url(int $size = 192, bool $maskable = false): string
         return public_url('assets/app/icon-maskable-512.png');
     }
     return public_url($size === 180 ? 'assets/app/icon-180.png' : 'assets/app/icon-' . $size . '.png');
+}
+
+/**
+ * Fingerprint of the app icon currently served for this size and purpose.
+ * Returns '' when no raster favicon is set (the bundled static icon is used).
+ * wsit_PwaController::icon() only accepts URLs carrying the current stamp, so
+ * a crafted name cannot fill var-cache with throwaway images.
+ */
+function site_app_icon_stamp(int $size, bool $maskable = false): string
+{
+    $source = site_favicon_raster_path();
+    if ($source === '') {
+        return '';
+    }
+    return substr(sha1($source . '|' . filemtime(public_path($source)) . '|' . $size . '|' . ($maskable ? 'm' : 'a')), 0, 10);
 }
 
 /**

@@ -119,7 +119,17 @@ class wsit_PwaController extends wsit_Controller
             $this->notFound();
         }
 
-        $path = $this->faviconIcon((int) $matches[2], $matches[1] !== '');
+        $maskable = $matches[1] !== '';
+        $size     = (int) $matches[2];
+
+        // Only the current fingerprint is honoured: anything else is stale or
+        // made up, and rendering it would fill var-cache with unused images.
+        $stamp = site_app_icon_stamp($size, $maskable);
+        if ($stamp === '' || !hash_equals($stamp, $matches[3])) {
+            $this->notFound();
+        }
+
+        $path = $this->faviconIcon($size, $maskable);
         if ($path === null) {
             $this->notFound();
         }
