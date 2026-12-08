@@ -145,6 +145,50 @@ class wsit_PwaController extends wsit_Controller
         exit;
     }
 
+    /**
+     * /favicon.ico — the icon Google and older browsers fetch by default.
+     *
+     * Google Search only accepts BMP, GIF, ICO, PNG, JPEG, PPM or TIFF for the
+     * favicon shown in results, so the WebP uploaded in Settings → Branding is
+     * ignored there and Google kept an old cached icon. This serves a real
+     * multi-size ICO rendered from that same upload, at the stable root URL
+     * Google documents (see also site_ico_from_png()).
+     */
+    public function faviconIco(): void
+    {
+        $path = $this->faviconIcoPath();
+        if ($path === null) {
+            $this->notFound();
+        }
+
+        if (ob_get_level() > 0) {
+            ob_clean();
+        }
+        header('Content-Type: image/x-icon');
+        header('Content-Length: ' . filesize($path));
+        // A day, not a year: Google refetches the favicon for weeks after a
+        // change, and a long-lived copy would keep the old icon in results.
+        header('Cache-Control: public, max-age=86400');
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
+        exit;
+    }
+
+    /** Path of the .ico built from the uploaded favicon, else the bundled one. */
+    private function faviconIcoPath(): ?string
+    {
+        $source = site_favicon_raster_path();
+        if ($source !== '') {
+            $png = site_app_icon_png($source, 192);
+            if ($png !== null) {
+                return site_ico_from_png($png, [16, 32, 48]);
+            }
+        }
+
+        $fallback = public_path('assets/app/icon-192.png');
+        return is_file($fallback) ? site_ico_from_png($fallback, [16, 32, 48]) : null;
+    }
+
     /** Path of the PNG for this size, generated from the favicon or bundled. */
     private function faviconIcon(int $size, bool $maskable): ?string
     {

@@ -47,6 +47,7 @@ $router->get('/sitemap.xml',            [wsit_SitemapController::class, 'index']
 // ---- Mobile app (PWA) — raw URLs, no locale prefix ----
 $router->addRaw('GET', '/manifest.webmanifest', [wsit_PwaController::class, 'manifest']);
 $router->addRaw('GET', '/app-icon/{file}',       [wsit_PwaController::class, 'icon']);
+$router->addRaw('GET', '/favicon.ico',            [wsit_PwaController::class, 'faviconIco']);
 $router->addRaw('GET', '/sw.js',                [wsit_PwaController::class, 'serviceWorker']);
 $router->addRaw('GET', '/offline',              [wsit_PwaController::class, 'offline']);
 

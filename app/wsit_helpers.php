@@ -854,6 +854,86 @@ function site_app_icon_png(string $source, int $size, bool $maskable = false): ?
 }
 
 /**
+ * Build (and cache) a multi-size .ico from a square PNG.
+ *
+ * Google Search does not accept WebP favicons, and crawlers plus older
+ * browsers ask for /favicon.ico by default, so one real ICO is generated from
+ * the same square PNG the app icons use. Each size is stored as a 32-bit DIB
+ * (BITMAPINFOHEADER + bottom-up BGRA pixels + AND mask), which every ICO
+ * reader understands — PNG-in-ICO is not universally supported.
+ * Returns the absolute path of the .ico, or null when GD cannot read the PNG.
+ */
+function site_ico_from_png(string $pngPath, array $sizes = [16, 32, 48]): ?string
+{
+    if (!function_exists('imagecreatefromstring') || !is_file($pngPath)) {
+        return null;
+    }
+
+    $cacheDir  = base_path('var-cache') . '/app-icons';
+    $cacheFile = $cacheDir . '/favicon-'
+        . substr(sha1($pngPath . '|' . filemtime($pngPath) . '|' . implode(',', $sizes)), 0, 12) . '.ico';
+
+    if (is_file($cacheFile) && filesize($cacheFile) > 0) {
+        return $cacheFile;
+    }
+
+    $data = @file_get_contents($pngPath);
+    $src  = $data === false ? false : @imagecreatefromstring($data);
+    if ($src === false) {
+        return null;
+    }
+    $srcW = imagesx($src);
+    $srcH = imagesy($src);
+
+    $payloads = [];
+    foreach ($sizes as $size) {
+        $size   = (int) $size;
+        $canvas = imagecreatetruecolor($size, $size);
+        imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+        imagecopyresampled($canvas, $src, 0, 0, 0, 0, $size, $size, $srcW, $srcH);
+
+        $pixels = '';
+        for ($y = $size - 1; $y >= 0; $y--) { // DIB rows run bottom-up
+            for ($x = 0; $x < $size; $x++) {
+                $rgb     = imagecolorat($canvas, $x, $y);
+                $pixels .= chr($rgb & 0xFF) . chr(($rgb >> 8) & 0xFF) . chr(($rgb >> 16) & 0xFF) . "\xFF";
+            }
+        }
+        // Opaque image: the AND mask is all zeroes, padded to 4-byte rows.
+        $mask = str_repeat(str_repeat("\0", (int) (ceil($size / 32) * 4)), $size);
+
+        $payloads[] = [
+            'size' => $size,
+            'data' => pack('V', 40) . pack('V', $size) . pack('V', $size * 2)
+                . pack('v', 1) . pack('v', 32)
+                . pack('V', 0) . pack('V', strlen($pixels) + strlen($mask))
+                . pack('V', 0) . pack('V', 0) . pack('V', 0) . pack('V', 0)
+                . $pixels . $mask,
+        ];
+    }
+
+    $count  = count($payloads);
+    $ico    = pack('vvv', 0, 1, $count);
+    $offset = 6 + 16 * $count;
+    foreach ($payloads as $entry) {
+        $dim   = $entry['size'] >= 256 ? 0 : $entry['size'];
+        $ico  .= chr($dim) . chr($dim) . chr(0) . chr(0)
+            . pack('v', 1) . pack('v', 32)
+            . pack('V', strlen($entry['data'])) . pack('V', $offset);
+        $offset += strlen($entry['data']);
+    }
+    foreach ($payloads as $entry) {
+        $ico .= $entry['data'];
+    }
+
+    if (!is_dir($cacheDir)) {
+        @mkdir($cacheDir, 0755, true);
+    }
+
+    return @file_put_contents($cacheFile, $ico) !== false ? $cacheFile : null;
+}
+
+/**
  * Whether the math captcha is required on the storefront contact form.
  * Defaults to enabled until the admin turns it off in Settings.
  */
