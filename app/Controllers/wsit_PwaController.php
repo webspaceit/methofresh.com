@@ -25,30 +25,32 @@ class wsit_PwaController extends wsit_Controller
             $name = app_name();
         }
 
-        $theme  = $this->safeColor(site_setting('header_bg_color'), '#142e1c');
-        $icon   = static fn(string $file): string => public_url('assets/app/' . $file);
+        $theme = $this->safeColor(site_setting('header_bg_color'), '#142e1c');
 
+        // Icons are rendered from the favicon uploaded in Settings → Branding
+        // (see site_app_icon_url() and icon()), so the installed app looks the
+        // same as the browser tab. The bundled artwork is the fallback when no
+        // raster favicon is set.
+        $favicon = site_favicon_url();
         $icons = [
-            ['src' => $icon('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
-            ['src' => $icon('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
-            ['src' => $icon('icon-maskable-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+            ['src' => site_app_icon_url(192), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => site_app_icon_url(512), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => site_app_icon_url(512, true), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
         ];
 
-        // A favicon uploaded from Settings → Branding is a better match for the
-        // installed-app icon than the bundled artwork, so prefer it when set.
-        // Chrome's install criteria are met either way: the 192px and 512px
-        // PNGs below stay in the list as the declared-size fallbacks.
-        $favicon = site_favicon_url();
-        if ($favicon !== '') {
+        // An SVG/ICO favicon cannot be rasterised by GD. Keep it in the list so
+        // browsers that accept it use it for the install icon, while the
+        // bundled PNGs above satisfy the declared-size install criteria.
+        if ($favicon !== '' && site_favicon_raster_path() === '') {
             array_unshift($icons, [
                 'src'     => $favicon,
                 'sizes'   => 'any',
-                'type'    => 'image/webp',
+                'type'    => str_ends_with(strtolower((string) parse_url($favicon, PHP_URL_PATH)), '.svg') ? 'image/svg+xml' : 'image/png',
                 'purpose' => 'any',
             ]);
         }
 
-        $shortcutIcon = [['src' => $icon('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png']];
+        $shortcutIcon = [['src' => site_app_icon_url(192), 'sizes' => '192x192', 'type' => 'image/png']];
 
         $manifest = [
             'id'               => public_url('/'),
@@ -98,6 +100,63 @@ class wsit_PwaController extends wsit_Controller
         header('Content-Type: application/manifest+json; charset=utf-8');
         header('Cache-Control: no-cache, must-revalidate');
         echo json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        exit;
+    }
+
+    /**
+     * PNG app icon derived from the uploaded favicon.
+     *
+     * iOS ignores the manifest and needs a real 180×180 PNG, and Android
+     * launchers pick 192/512 PNGs; the favicon itself is often a single WebP
+     * or a non-square image. This renders the favicon into the required square
+     * PNGs (cropped to fill for "any", inset into the 80% safe zone for
+     * "maskable") and caches them under var-cache/app-icons. The URL carries a
+     * fingerprint, so a new favicon upload produces new files.
+     */
+    public function icon(string $file): void
+    {
+        if (!preg_match('/^(maskable-)?(180|192|512)-[a-f0-9]{10}\.png$/', $file, $matches)) {
+            $this->notFound();
+        }
+
+        $path = $this->faviconIcon((int) $matches[2], $matches[1] !== '');
+        if ($path === null) {
+            $this->notFound();
+        }
+
+        if (ob_get_level() > 0) {
+            ob_clean();
+        }
+        header('Content-Type: image/png');
+        header('Content-Length: ' . filesize($path));
+        header('Cache-Control: public, max-age=31536000, immutable');
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
+        exit;
+    }
+
+    /** Path of the PNG for this size, generated from the favicon or bundled. */
+    private function faviconIcon(int $size, bool $maskable): ?string
+    {
+        $source = site_favicon_raster_path();
+        if ($source !== '') {
+            $generated = site_app_icon_png($source, $size, $maskable);
+            if ($generated !== null) {
+                return $generated;
+            }
+        }
+
+        $fallback = public_path('assets/app/' . ($maskable
+            ? 'icon-maskable-512.png'
+            : ($size === 180 ? 'icon-180.png' : 'icon-' . $size . '.png')));
+        return is_file($fallback) ? $fallback : null;
+    }
+
+    private function notFound(): void
+    {
+        http_response_code(404);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Not found';
         exit;
     }
 

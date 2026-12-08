@@ -17,7 +17,7 @@
 // wsit_PwaController, the service worker is registered in wsit_main.php.
 ?>
 <link rel="manifest" href="<?= e(public_url('manifest.webmanifest')) ?>">
-<link rel="apple-touch-icon" sizes="180x180" href="<?= e(public_url('assets/app/icon-180.png')) ?>">
+<link rel="apple-touch-icon" sizes="180x180" href="<?= e(site_app_icon_url(180)) ?>">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="<?= e(trans('site_name')) ?>">

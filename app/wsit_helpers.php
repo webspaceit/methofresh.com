@@ -726,6 +726,120 @@ function site_favicon_url(): string
 }
 
 /**
+ * Relative path of the uploaded favicon when it is a raster image GD can read.
+ * Returns '' when no favicon is set, or for SVG/ICO uploads that cannot be
+ * rasterised here (the bundled app artwork is used in that case).
+ */
+function site_favicon_raster_path(): string
+{
+    $path = trim((string) site_setting('site_favicon'));
+    if ($path === '' || !str_starts_with($path, 'assets/')) {
+        return '';
+    }
+    if (!in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'], true)) {
+        return '';
+    }
+    return is_file(public_path($path)) ? $path : '';
+}
+
+/**
+ * URL of an installable app icon (phone home screen / app drawer).
+ *
+ * The icon is generated from the favicon uploaded in Settings → Branding, so
+ * the installed app carries exactly the same mark as the browser tab. The URL
+ * is fingerprinted with the source file's mtime: re-uploading a favicon makes
+ * every page emit a new icon URL, so launchers pick the new artwork up instead
+ * of a cached old one. Without a raster favicon the bundled artwork is used.
+ * The PNGs themselves are rendered by wsit_PwaController::icon().
+ */
+function site_app_icon_url(int $size = 192, bool $maskable = false): string
+{
+    $size = in_array($size, [180, 192, 512], true) ? $size : 192;
+
+    $source = site_favicon_raster_path();
+    if ($source !== '') {
+        $stamp = substr(sha1($source . '|' . filemtime(public_path($source)) . '|' . $size . '|' . ($maskable ? 'm' : 'a')), 0, 10);
+        return public_url('app-icon/' . ($maskable ? 'maskable-' : '') . $size . '-' . $stamp . '.png');
+    }
+
+    if ($maskable) {
+        return public_url('assets/app/icon-maskable-512.png');
+    }
+    return public_url($size === 180 ? 'assets/app/icon-180.png' : 'assets/app/icon-' . $size . '.png');
+}
+
+/**
+ * Render (and cache) a square PNG app icon from an image under public/.
+ *
+ * "any" icons are centre-cropped to fill the square; "maskable" icons are
+ * inset into the central 80% safe zone so Android can crop them to any shape.
+ * The padding colour is sampled from the source's top-left corner, so a
+ * full-bleed favicon keeps its own background instead of gaining a frame.
+ * Returns the absolute path of the PNG, or null when GD is unavailable or the
+ * image cannot be read (SVG/ICO, corrupted upload).
+ */
+function site_app_icon_png(string $source, int $size, bool $maskable = false): ?string
+{
+    if (!function_exists('imagecreatefromstring')) {
+        return null;
+    }
+
+    $sourceFile = public_path($source);
+    if (!is_file($sourceFile)) {
+        return null;
+    }
+
+    $cacheDir  = base_path('var-cache') . '/app-icons';
+    $cacheFile = $cacheDir . '/' . ($maskable ? 'maskable-' : '') . $size . '-'
+        . substr(sha1($source . '|' . filemtime($sourceFile)), 0, 12) . '.png';
+
+    if (is_file($cacheFile) && filesize($cacheFile) > 0) {
+        return $cacheFile;
+    }
+
+    $data  = @file_get_contents($sourceFile);
+    $image = $data === false ? false : @imagecreatefromstring($data);
+    if ($image === false) {
+        return null;
+    }
+
+    $width  = imagesx($image);
+    $height = imagesy($image);
+    $canvas = imagecreatetruecolor($size, $size);
+
+    $corner = imagecolorsforindex($image, imagecolorat($image, 0, 0));
+    if (($corner['alpha'] ?? 0) > 0) {
+        $corner = ['red' => 255, 'green' => 255, 'blue' => 255];
+    }
+    $background = imagecolorallocate($canvas, $corner['red'], $corner['green'], $corner['blue']);
+    imagefilledrectangle($canvas, 0, 0, $size - 1, $size - 1, $background);
+
+    $target = $maskable ? (int) round($size * 0.8) : $size;
+    $scale  = $target / max(1, min($width, $height));
+    $drawW  = max(1, (int) round($width * $scale));
+    $drawH  = max(1, (int) round($height * $scale));
+    imagecopyresampled(
+        $canvas,
+        $image,
+        (int) round(($size - $drawW) / 2),
+        (int) round(($size - $drawH) / 2),
+        0,
+        0,
+        $drawW,
+        $drawH,
+        $width,
+        $height
+    );
+
+    if (!is_dir($cacheDir)) {
+        @mkdir($cacheDir, 0755, true);
+    }
+    $written = @imagepng($canvas, $cacheFile, 9);
+
+    return ($written && is_file($cacheFile) && filesize($cacheFile) > 0) ? $cacheFile : null;
+}
+
+/**
  * Whether the math captcha is required on the storefront contact form.
  * Defaults to enabled until the admin turns it off in Settings.
  */
