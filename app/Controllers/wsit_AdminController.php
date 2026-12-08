@@ -171,6 +171,30 @@ class wsit_AdminController extends wsit_Controller
         ], 'wsit_admin_material');
     }
 
+    public function orderInvoice(int $id): string
+    {
+        $order = $this->orderModel->findWithItems($id);
+
+        if ($order === null) {
+            $this->flash('error', trans('order_not_found'));
+            $this->redirect('/mf-dashboard/orders');
+        }
+
+        foreach ($order['items'] as $index => $item) {
+            $productId = (int)($item['product_id'] ?? 0);
+            $product = $productId > 0 ? $this->productModel->find($productId) : null;
+            [$primary, $secondary] = order_item_names($item, $product);
+            $order['items'][$index]['name_primary'] = $primary;
+            $order['items'][$index]['name_secondary'] = $secondary;
+        }
+        $order['shipping_method_label'] = shipping_method_label($order['shipping_method'] ?? '');
+
+        return $this->render('admin/orders/wsit_invoice', [
+            'pageTitle' => trans('invoice') . ' #' . $order['order_number'],
+            'order'     => $order,
+        ]);
+    }
+
     public function deleteOrdersBulk(wsit_Request $request): void
     {
         if (!verify_csrf($request->input('_token'))) {

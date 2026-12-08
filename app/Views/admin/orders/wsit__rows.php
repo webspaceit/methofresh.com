@@ -38,6 +38,6 @@ $paymentLabels = [
     </td>
     <td class="px-4 py-3"><span class="inline-block rounded-full px-2.5 py-1 text-[11px] font-bold <?= $statusColors[$order['status']] ?? 'bg-stone-100 text-stone-600' ?>"><?= e($statusLabels[$order['status']] ?? $order['status']) ?></span></td>
     <td class="px-4 py-3 text-stone-500"><?= e(format_date($order['created_at'], 'd M Y H:i')) ?></td>
-    <td class="px-4 py-3 text-right"><a href="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'])) ?>" class="inline-block rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:border-brand-600 hover:text-brand-700"><?= e(trans('view')) ?></a></td>
+    <td class="px-4 py-3 text-right"><div class="inline-flex gap-1.5"><a href="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'])) ?>" class="inline-block rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:border-brand-600 hover:text-brand-700"><?= e(trans('view')) ?></a><a href="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'] . '/invoice')) ?>" target="_blank" class="inline-block rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:border-brand-600 hover:text-brand-700"><?= e(trans('invoice') ?? 'Invoice') ?></a></div></td>
 </tr>
 <?php endforeach; ?>

@@ -385,6 +385,8 @@ return [
     'action'             => 'Action',
     'view'               => 'View',
     'order_details'      => 'Order Details',
+    'invoice'            => 'Invoice',
+    'print'              => 'Print',
     'ordered_on'         => 'Ordered on',
     'status_pending'     => 'Pending',
     'status_processing'  => 'Processing',

@@ -27,6 +27,7 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
             <p class="text-sm text-stone-500 mt-1"><?= e(format_date($order['created_at'])) ?></p>
         </div>
         <span class="inline-block rounded-full px-3 py-1.5 text-xs font-bold <?= $statusColors[$order['status']] ?? 'bg-stone-100 text-stone-600' ?>"><?= e($statusLabels[$order['status']] ?? $order['status']) ?></span>
+        <a href="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'] . '/invoice')) ?>" target="_blank" class="inline-block rounded-lg bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 text-sm font-bold"><?= e(trans('invoice') ?? 'Invoice') ?></a>
     </div>
 
     <div class="grid md:grid-cols-3 gap-4 mb-6">

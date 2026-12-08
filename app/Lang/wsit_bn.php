@@ -388,6 +388,8 @@ return [
     'action'             => 'অ্যাকশন',
     'view'               => 'দেখুন',
     'order_details'      => 'অর্ডারের বিবরণ',
+    'invoice'            => 'চালান',
+    'print'              => 'প্রিন্ট',
     'ordered_on'         => 'অর্ডারের তারিখ',
     'status_pending'     => 'অপেক্ষমাণ',
     'status_processing'  => 'প্রক্রিয়াধীন',

@@ -113,6 +113,7 @@ $router->get('/mf-dashboard/orders',                       [wsit_AdminController
 $router->get('/mf-dashboard/orders/search',                [wsit_AdminController::class, 'ordersJson']);
 $router->get('/mf-dashboard/search',                       [wsit_AdminController::class, 'searchJson']);
 $router->get('/mf-dashboard/orders/{id}',                  [wsit_AdminController::class, 'orderShow']);
+$router->get('/mf-dashboard/orders/{id}/invoice',         [wsit_AdminController::class, 'orderInvoice']);
 $router->post('/mf-dashboard/orders/bulk-delete',       [wsit_AdminController::class, 'deleteOrdersBulk']);
 $router->post('/mf-dashboard/orders/{id}/status',          [wsit_AdminController::class, 'updateStatus']);
 $router->post('/mf-dashboard/orders/{id}/price',          [wsit_AdminController::class, 'updateOrderPrice']);
