@@ -409,9 +409,15 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
     <!-- Top Identity Area (Pinned) -->
     <div class="shrink-0 flex flex-col">
         <div class="px-4 pt-4 pb-3 flex items-center gap-3 border-b border-stone-100">
-            <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-sm text-primary-fixed shrink-0">
-                <span class="material-symbols-outlined text-[22px]">eco</span>
-            </div>
+            <?php $sidebarLogo = site_logo_url(); ?>
+            <?php if ($sidebarLogo !== ''): ?>
+                <img src="<?= e($sidebarLogo) ?>" alt="<?= e($t['brand']) ?>"
+                     class="w-10 h-10 rounded-xl object-contain bg-white border border-stone-200 p-1 shadow-sm shrink-0">
+            <?php else: ?>
+                <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-sm text-primary-fixed shrink-0">
+                    <span class="material-symbols-outlined text-[22px]">eco</span>
+                </div>
+            <?php endif; ?>
             <div class="flex flex-col min-w-0">
                 <span class="text-base font-bold text-stone-900 leading-tight truncate"><?= e($t['brand']) ?></span>
                 <span class="text-[10px] text-stone-600 uppercase tracking-widest font-semibold"><?= e($t['tagline']) ?></span>
