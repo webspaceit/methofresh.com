@@ -171,7 +171,7 @@ $typeLabel = static function (string $name): string {
               data-confirm="<?= e(trans('admin_media_bulk_confirm')) ?>">
             <?= csrf_field() ?>
 
-            <div id="mediaGrid" class="mf-media-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
+            <div id="mediaGrid" class="mf-media-grid grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-12 2xl:grid-cols-14 gap-2">
                 <?php foreach ($files as $file):
                     $path      = (string)$file['path'];
                     $url       = (string)$file['url'];
