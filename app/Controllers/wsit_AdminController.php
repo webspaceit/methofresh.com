@@ -971,15 +971,33 @@ class wsit_AdminController extends wsit_Controller
      */
     public function mediaList(wsit_Request $request): void
     {
+        $folderOf = static function (string $path): string {
+            if (str_contains($path, '/uploads/')) {
+                return 'uploads';
+            }
+            $name = basename($path);
+            if (str_starts_with($name, 'prod_')) {
+                return 'products';
+            }
+            if (str_starts_with($name, 'cat_')) {
+                return 'categories';
+            }
+            return 'other';
+        };
+
         $images = [];
         foreach (server_images() as $file) {
+            $mtime = (int)($file['mtime'] ?? 0);
+            $path  = (string)$file['path'];
             $images[] = [
-                'name' => (string)$file['name'],
-                'url'  => (string)$file['url'],
-                'path' => (string)$file['path'],
-                'type' => strtoupper(pathinfo((string)$file['name'], PATHINFO_EXTENSION)),
-                'size' => format_file_size((int)($file['size'] ?? 0)),
-                'date' => date('M j, Y', (int)($file['mtime'] ?? 0)),
+                'name'   => (string)$file['name'],
+                'url'    => (string)$file['url'],
+                'path'   => $path,
+                'type'   => strtoupper(pathinfo((string)$file['name'], PATHINFO_EXTENSION)),
+                'size'   => format_file_size((int)($file['size'] ?? 0)),
+                'date'   => date('M j, Y', $mtime),
+                'month'  => date('Y-m', $mtime),
+                'folder' => $folderOf($path),
             ];
         }
 
@@ -991,7 +1009,16 @@ class wsit_AdminController extends wsit_Controller
 
     public function uploadMedia(wsit_Request $request): void
     {
+        $isAjax = strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'
+            || str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+
         if (!verify_csrf($request->input('_token'))) {
+            if ($isAjax) {
+                header('Content-Type: application/json; charset=utf-8');
+                http_response_code(403);
+                echo json_encode(['ok' => false, 'error' => trans('validate_token')]);
+                exit;
+            }
             $this->flash('error', trans('validate_token'));
             $this->redirect('/mf-dashboard/media');
         }
@@ -1041,6 +1068,19 @@ class wsit_AdminController extends wsit_Controller
             if (move_uploaded_file($tmpName, $dir . DIRECTORY_SEPARATOR . $name)) {
                 $saved++;
             }
+        }
+
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo json_encode([
+                'ok'       => $saved > 0,
+                'uploaded' => $saved,
+                'message'  => $saved > 0
+                    ? trans('admin_media_uploaded', ['n' => $saved])
+                    : trans('admin_media_upload_error'),
+            ], JSON_UNESCAPED_SLASHES);
+            exit;
         }
 
         if ($saved > 0) {

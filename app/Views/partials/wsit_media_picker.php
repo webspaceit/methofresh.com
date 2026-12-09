@@ -14,6 +14,9 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
 .mf-pk-x{margin-left:auto;flex:none;width:2.25rem;height:2.25rem;border-radius:10px;border:1px solid #e7e5e4;background:#fff;color:#57534e;font-size:1.15rem;line-height:1;cursor:pointer}
 .mf-pk-search{padding:.75rem 1.25rem;border-bottom:1px solid #e7e5e4}
 .mf-pk-search input{width:100%;border:1px solid #d6d3d1;border-radius:10px;padding:.55rem .75rem;font-size:.875rem;background:#fff}
+.mf-pk-filters{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.6rem 1.25rem;border-bottom:1px solid #e7e5e4;background:#fafaf9}
+.mf-pk-filters select{border:1px solid #d6d3d1;border-radius:8px;padding:.35rem .5rem;font-size:.75rem;background:#fff}
+.mf-pk-filters .mf-pk-tool{padding:.35rem .7rem}
 .mf-pk-tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.6rem 1.25rem;border-bottom:1px solid #e7e5e4;background:#fff}
 .mf-pk-tool{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .7rem;border:1px solid #d6d3d1;border-radius:8px;background:#fff;color:#57534e;font-size:.75rem;font-weight:600;cursor:pointer}
 .mf-pk-tool:hover{background:#f5f5f4}
@@ -64,6 +67,23 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
     <div class="mf-pk-search">
         <input type="search" data-mf-pk-search placeholder="<?= e(trans('admin_media_search')) ?>" autocomplete="off">
     </div>
+    <div class="mf-pk-filters">
+        <select data-mf-pk-folder aria-label="<?= e(trans('admin_media_filter')) ?>">
+            <option value="all"><?= e(trans('admin_media_all')) ?></option>
+            <option value="uploads"><?= e(trans('admin_media_uploads')) ?></option>
+            <option value="products"><?= e(trans('admin_media_products')) ?></option>
+            <option value="categories"><?= e(trans('admin_media_categories')) ?></option>
+            <option value="other"><?= e(trans('admin_media_other')) ?></option>
+        </select>
+        <select data-mf-pk-date aria-label="<?= e(trans('admin_media_all_dates')) ?>">
+            <option value="all"><?= e(trans('admin_media_all_dates')) ?></option>
+        </select>
+        <button type="button" class="mf-pk-tool" data-mf-pk-upload>
+            <span class="material-symbols-outlined" style="font-size:16px">upload</span>
+            <?= e(trans('admin_media_add_new')) ?>
+        </button>
+        <input type="file" data-mf-pk-file multiple hidden accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml">
+    </div>
     <div class="mf-pk-tools">
         <button type="button" class="mf-pk-tool" data-mf-pk-selectall><?= e(trans('admin_media_bulk_select')) ?></button>
         <button type="button" class="mf-pk-tool is-danger" data-mf-pk-delete disabled><?= e(trans('admin_media_bulk_delete')) ?></button>
@@ -89,6 +109,7 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
 (function () {
     var endpoint = <?= json_encode($mediaPickerUrl) ?>;
     var deleteEndpoint = <?= json_encode(locale_url('/mf-dashboard/media/delete')) ?>;
+    var uploadEndpoint = <?= json_encode(locale_url('/mf-dashboard/media/upload')) ?>;
     var csrf = <?= json_encode(csrf_token()) ?>;
     var text = <?= json_encode([
         'button'    => trans('admin_media_picker_button'),
@@ -101,6 +122,10 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
         'confirm'   => trans('admin_media_bulk_confirm'),
         'deleted'   => trans('admin_media_bulk_deleted'),
         'deleteErr' => trans('admin_media_delete_error'),
+        'uploading' => trans('admin_media_uploading'),
+        'uploaded'  => trans('admin_media_uploaded'),
+        'uploadErr' => trans('admin_media_upload_error'),
+        'allDates'  => trans('admin_media_all_dates'),
     ]) ?>;
 
     var dialog = document.getElementById('mfMediaPicker');
@@ -116,6 +141,10 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
     var selectAllBtn = dialog.querySelector('[data-mf-pk-selectall]');
     var deleteBtn    = dialog.querySelector('[data-mf-pk-delete]');
     var noteEl       = dialog.querySelector('[data-mf-pk-note]');
+    var folderSel    = dialog.querySelector('[data-mf-pk-folder]');
+    var dateSel      = dialog.querySelector('[data-mf-pk-date]');
+    var uploadBtn    = dialog.querySelector('[data-mf-pk-upload]');
+    var fileInput    = dialog.querySelector('[data-mf-pk-file]');
 
     var images   = null;
     var selected = null;
@@ -132,10 +161,7 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
         if (marked.length > 0) {
             note(text.selected.replace('{n}', marked.length));
         }
-        var visible = (images || []).filter(function (image) {
-            var query = (searchEl.value || '').trim().toLowerCase();
-            return query === '' || image.name.toLowerCase().indexOf(query) !== -1;
-        });
+        var visible = visibleImages();
         selectAllBtn.disabled = visible.length === 0;
     }
 
@@ -149,11 +175,42 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
         statusEl = p;
     }
 
-    function render() {
+    function visibleImages() {
         var query = (searchEl.value || '').trim().toLowerCase();
-        var list = (images || []).filter(function (image) {
-            return query === '' || image.name.toLowerCase().indexOf(query) !== -1;
+        var folder = folderSel.value;
+        var month = dateSel.value;
+        return (images || []).filter(function (image) {
+            return (folder === 'all' || image.folder === folder)
+                && (month === 'all' || image.month === month)
+                && (query === '' || image.name.toLowerCase().indexOf(query) !== -1);
         });
+    }
+
+    function populateDates() {
+        var months = {};
+        (images || []).forEach(function (image) {
+            if (image.month) { months[image.month] = true; }
+        });
+        var current = dateSel.value;
+        dateSel.innerHTML = '';
+        var all = document.createElement('option');
+        all.value = 'all';
+        all.textContent = text.allDates;
+        dateSel.appendChild(all);
+        Object.keys(months).sort().reverse().forEach(function (value) {
+            var opt = document.createElement('option');
+            opt.value = value;
+            var d = new Date(value + '-01');
+            opt.textContent = isNaN(d.getTime()) ? value : d.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+            dateSel.appendChild(opt);
+        });
+        if (Array.prototype.some.call(dateSel.options, function (o) { return o.value === current; })) {
+            dateSel.value = current;
+        }
+    }
+
+    function render() {
+        var list = visibleImages();
 
         grid.querySelectorAll('.mf-pk-item, [data-mf-pk-status]').forEach(function (node) { node.remove(); });
 
@@ -236,8 +293,8 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
         previewEl.textContent = text.none;
     }
 
-    function load() {
-        if (images !== null) {
+    function load(force) {
+        if (images !== null && !force) {
             render();
             return;
         }
@@ -249,6 +306,7 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
             })
             .then(function (data) {
                 images = Array.isArray(data.images) ? data.images : [];
+                populateDates();
                 render();
             })
             .catch(function () {
@@ -268,10 +326,7 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
     }
 
     selectAllBtn.addEventListener('click', function () {
-        var query = (searchEl.value || '').trim().toLowerCase();
-        var visible = (images || []).filter(function (image) {
-            return query === '' || image.name.toLowerCase().indexOf(query) !== -1;
-        });
+        var visible = visibleImages();
         var allMarked = visible.length > 0 && visible.every(function (image) {
             return marked.indexOf(image.path) !== -1;
         });
@@ -348,6 +403,46 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
     });
 
     searchEl.addEventListener('input', render);
+    folderSel.addEventListener('change', render);
+    dateSel.addEventListener('change', render);
+
+    uploadBtn.addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function () {
+        if (!fileInput.files || !fileInput.files.length) { return; }
+        uploadBtn.disabled = true;
+        var label = uploadBtn.innerHTML;
+        uploadBtn.innerHTML = text.uploading;
+        var body = new FormData();
+        body.append('_token', csrf);
+        Array.prototype.forEach.call(fileInput.files, function (file) {
+            body.append('files[]', file);
+        });
+        fetch(uploadEndpoint, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: body
+        })
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                fileInput.value = '';
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = label;
+                if (data && data.ok) {
+                    note((data.message || text.uploaded).replace('{n}', data.uploaded || 0));
+                    images = null;
+                    load(true);
+                } else {
+                    note((data && data.message) || text.uploadErr, true);
+                }
+            })
+            .catch(function () {
+                fileInput.value = '';
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = label;
+                note(text.uploadErr, true);
+            });
+    });
 
     dialog.querySelectorAll('[data-mf-pk-close]').forEach(function (button) {
         button.addEventListener('click', function () { dialog.close(); });
