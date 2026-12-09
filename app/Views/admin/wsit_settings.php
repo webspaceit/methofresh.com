@@ -17,7 +17,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     <?php endif; ?>
 </div>
 
-<div class="max-w-xl space-y-6">
+<div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
     <!-- ── Default site language: frontend ── -->
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
