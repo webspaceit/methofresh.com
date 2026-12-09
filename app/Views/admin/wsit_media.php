@@ -172,7 +172,7 @@ $typeLabel = static function (string $name): string {
 <div class="flex flex-col lg:flex-row lg:items-start gap-5">
     <div class="flex-1 min-w-0">
 
-        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaBulkForm" data-no-confirm="1">
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaBulkForm">
             <?= csrf_field() ?>
 
             <div id="mediaGrid" class="mf-media-grid grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-12 2xl:grid-cols-14 gap-2">
@@ -244,7 +244,7 @@ $typeLabel = static function (string $name): string {
             </div>
         </form>
 
-        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaQuickDeleteForm" data-no-confirm="1">
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaQuickDeleteForm">
             <?= csrf_field() ?>
             <input type="hidden" name="image_path" id="mediaQuickDeletePath" value="">
         </form>
@@ -576,9 +576,9 @@ $typeLabel = static function (string $name): string {
     });
 
     // Bulk delete button handler
-    var bulkDeleteBtn = document.querySelector('button[form="mediaBulkForm"]');
-    if (bulkDeleteBtn) {
-        bulkDeleteBtn.addEventListener('click', function (event) {
+    var bulkForm = document.getElementById('mediaBulkForm');
+    if (bulkForm) {
+        bulkForm.addEventListener('submit', function (event) {
             event.preventDefault();
             var selectedPaths = [];
             items.forEach(function (item) {

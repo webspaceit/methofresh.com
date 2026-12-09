@@ -41,7 +41,7 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
     </form>
 </div>
 
-<form method="post" action="<?= e(locale_url('/mf-dashboard/orders/bulk-delete')) ?>" id="bulkDeleteForm" data-confirm="<?= e(trans('admin_confirm_delete')) ?>">
+<form method="post" action="<?= e(locale_url('/mf-dashboard/orders/bulk-delete')) ?>" id="bulkDeleteForm">
     <?= csrf_field() ?>
     <div class="mb-3 flex items-center gap-2">
         <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-sm font-semibold"><?= e(trans('admin_delete_selected')) ?></button>
@@ -120,5 +120,53 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
             cb.checked = selectAll.checked;
         });
     });
+})();
+</script>
+<script>
+(function () {
+    const bulkForm = document.getElementById('bulkDeleteForm');
+    if (!bulkForm) { return; }
+    
+    bulkForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        
+        const checkboxes = document.querySelectorAll('.order-cb:checked');
+        if (checkboxes.length === 0) {
+            showOrderToast('<?= trans('admin_no_selection') ?>', true);
+            return;
+        }
+        
+        const formData = new FormData(bulkForm);
+        const csrf = document.querySelector('[name="_token"]');
+        if (csrf) formData.set('_token', csrf.value);
+        
+        fetch('<?= e(locale_url('/mf-dashboard/orders/bulk-delete')) ?>', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            showOrderToast(data.message || '<?= trans('admin_deleted') ?>');
+            // Refresh the order list
+            setTimeout(() => location.reload(), 500);
+        })
+        .catch(err => {
+            showOrderToast('<?= trans('admin_error') ?>', true);
+        });
+    });
+    
+    function showOrderToast(message, isError) {
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-4 right-4 max-w-sm px-4 py-3 rounded-lg shadow-lg text-sm text-white z-50 ' +
+                         (isError ? 'bg-red-600' : 'bg-green-600');
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s ease-out';
+            setTimeout(() => toast.remove(), 300);
+        }, 2500);
+    }
 })();
 </script>

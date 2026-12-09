@@ -25,8 +25,14 @@
     var pendingForm = null;
     var pendingSubmitter = null;
     var pendingAction = null;
+    var pendingResolver = null;
 
     function closeDialog() {
+        if (pendingResolver) {
+            var resolve = pendingResolver;
+            pendingResolver = null;
+            resolve(false);
+        }
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         modal.setAttribute('aria-hidden', 'true');
@@ -42,6 +48,14 @@
         modal.setAttribute('aria-hidden', 'false');
         confirmButton.focus();
     }
+
+    // Promise form for interactive controls that need the same confirmation UI.
+    window.mfConfirm = function (prompt) {
+        return new Promise(function (resolve) {
+            pendingResolver = resolve;
+            openDialog(prompt);
+        });
+    };
 
     document.addEventListener('click', function (event) {
         var action = event.target.closest('[data-confirm-click]');
@@ -77,6 +91,15 @@
         if (event.target === modal) closeDialog();
     });
     confirmButton.addEventListener('click', function () {
+        if (pendingResolver) {
+            var resolve = pendingResolver;
+            pendingResolver = null;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.setAttribute('aria-hidden', 'true');
+            resolve(true);
+            return;
+        }
         if (pendingAction) {
             var action = pendingAction;
             closeDialog();

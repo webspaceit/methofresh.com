@@ -343,9 +343,12 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
         render();
     });
 
-    deleteBtn.addEventListener('click', function () {
+    deleteBtn.addEventListener('click', async function () {
         if (marked.length === 0) { return; }
-        if (!window.confirm(text.confirm)) { return; }
+        var confirmed = typeof window.mfConfirm === 'function'
+            ? await window.mfConfirm(text.confirm)
+            : window.confirm(text.confirm);
+        if (!confirmed) { return; }
 
         var paths = marked.slice();
         deleteBtn.disabled = true;
