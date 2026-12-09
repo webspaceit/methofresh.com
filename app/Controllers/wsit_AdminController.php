@@ -1097,6 +1097,22 @@ class wsit_AdminController extends wsit_Controller
             $deleted++;
         }
 
+        // The Media Library picker dialog asks for JSON and stays open.
+        $wantsJson = stripos((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''), 'xmlhttprequest') !== false
+            || stripos((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json') !== false;
+        if ($wantsJson) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo json_encode([
+                'deleted' => $deleted,
+                'blocked' => $blocked,
+                'message' => $deleted > 0
+                    ? trans('admin_media_bulk_deleted', ['n' => $deleted])
+                    : trans('admin_media_delete_error'),
+            ], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+            exit;
+        }
+
         if ($deleted > 0) {
             $this->flash('success', trans('admin_media_bulk_deleted', ['n' => $deleted]));
         } elseif ($blocked > 0) {

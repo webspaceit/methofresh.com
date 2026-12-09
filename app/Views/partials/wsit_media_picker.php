@@ -14,6 +14,19 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
 .mf-pk-x{margin-left:auto;flex:none;width:2.25rem;height:2.25rem;border-radius:10px;border:1px solid #e7e5e4;background:#fff;color:#57534e;font-size:1.15rem;line-height:1;cursor:pointer}
 .mf-pk-search{padding:.75rem 1.25rem;border-bottom:1px solid #e7e5e4}
 .mf-pk-search input{width:100%;border:1px solid #d6d3d1;border-radius:10px;padding:.55rem .75rem;font-size:.875rem;background:#fff}
+.mf-pk-tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.6rem 1.25rem;border-bottom:1px solid #e7e5e4;background:#fff}
+.mf-pk-tool{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .7rem;border:1px solid #d6d3d1;border-radius:8px;background:#fff;color:#57534e;font-size:.75rem;font-weight:600;cursor:pointer}
+.mf-pk-tool:hover{background:#f5f5f4}
+.mf-pk-tool:disabled{opacity:.45;cursor:not-allowed}
+.mf-pk-tool.is-danger{border-color:#fecaca;background:#fef2f2;color:#dc2626}
+.mf-pk-tool.is-danger:hover{background:#fee2e2}
+.mf-pk-note{margin-left:auto;font-size:.72rem;color:#0f766e}
+.mf-pk-note.is-error{color:#dc2626}
+.mf-pk-check{position:absolute;top:5px;left:5px;z-index:2;display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;border:2px solid #a8a29e;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:pointer}
+.mf-pk-check .material-symbols-outlined{font-size:14px;line-height:1;opacity:0;color:#fff}
+.mf-pk-item.is-checked .mf-pk-check{background:#0f766e;border-color:#0f766e}
+.mf-pk-item.is-checked .mf-pk-check .material-symbols-outlined{opacity:1}
+.mf-pk-item.is-checked{box-shadow:0 0 0 2px rgba(15,118,110,.45)}
 .mf-pk-body{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1rem;padding:1rem 1.25rem}
 .mf-pk-grid{display:grid;grid-template-columns:repeat(auto-fill,96px);align-items:start;align-content:start;gap:.6rem;max-height:54vh;overflow-y:auto;overflow-x:hidden;padding-right:.25rem}
 .mf-pk-item{position:relative;display:block;box-sizing:border-box;width:100%;height:auto;margin:0;padding:0;aspect-ratio:1/1;border:2px solid #e7e5e4;border-radius:12px;background:#fff;cursor:pointer;overflow:hidden}
@@ -51,6 +64,11 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
     <div class="mf-pk-search">
         <input type="search" data-mf-pk-search placeholder="<?= e(trans('admin_media_search')) ?>" autocomplete="off">
     </div>
+    <div class="mf-pk-tools">
+        <button type="button" class="mf-pk-tool" data-mf-pk-selectall><?= e(trans('admin_media_bulk_select')) ?></button>
+        <button type="button" class="mf-pk-tool is-danger" data-mf-pk-delete disabled><?= e(trans('admin_media_bulk_delete')) ?></button>
+        <span class="mf-pk-note" data-mf-pk-note></span>
+    </div>
     <div class="mf-pk-body">
         <div class="mf-pk-grid" data-mf-pk-grid>
             <p class="mf-pk-status" data-mf-pk-status><?= e(trans('admin_media_picker_loading')) ?></p>
@@ -70,12 +88,19 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
 <script>
 (function () {
     var endpoint = <?= json_encode($mediaPickerUrl) ?>;
+    var deleteEndpoint = <?= json_encode(locale_url('/mf-dashboard/media/delete')) ?>;
+    var csrf = <?= json_encode(csrf_token()) ?>;
     var text = <?= json_encode([
-        'button'  => trans('admin_media_picker_button'),
-        'empty'   => trans('admin_media_picker_empty'),
-        'loading' => trans('admin_media_picker_loading'),
-        'none'    => trans('admin_media_picker_none'),
-        'failed'  => trans('admin_media_picker_failed'),
+        'button'    => trans('admin_media_picker_button'),
+        'empty'     => trans('admin_media_picker_empty'),
+        'loading'   => trans('admin_media_picker_loading'),
+        'none'      => trans('admin_media_picker_none'),
+        'failed'    => trans('admin_media_picker_failed'),
+        'selectAll' => trans('admin_media_bulk_select'),
+        'selected'  => trans('admin_media_selected'),
+        'confirm'   => trans('admin_media_bulk_confirm'),
+        'deleted'   => trans('admin_media_bulk_deleted'),
+        'deleteErr' => trans('admin_media_delete_error'),
     ]) ?>;
 
     var dialog = document.getElementById('mfMediaPicker');
@@ -88,10 +113,31 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
     var nameEl    = dialog.querySelector('[data-mf-pk-name]');
     var infoEl    = dialog.querySelector('[data-mf-pk-info]');
     var useBtn    = dialog.querySelector('[data-mf-pk-use]');
+    var selectAllBtn = dialog.querySelector('[data-mf-pk-selectall]');
+    var deleteBtn    = dialog.querySelector('[data-mf-pk-delete]');
+    var noteEl       = dialog.querySelector('[data-mf-pk-note]');
 
     var images   = null;
     var selected = null;
     var target   = null;
+    var marked   = [];
+
+    function note(message, isError) {
+        noteEl.textContent = message || '';
+        noteEl.className = 'mf-pk-note' + (isError ? ' is-error' : '');
+    }
+
+    function updateTools() {
+        deleteBtn.disabled = marked.length === 0;
+        if (marked.length > 0) {
+            note(text.selected.replace('{n}', marked.length));
+        }
+        var visible = (images || []).filter(function (image) {
+            var query = (searchEl.value || '').trim().toLowerCase();
+            return query === '' || image.name.toLowerCase().indexOf(query) !== -1;
+        });
+        selectAllBtn.disabled = visible.length === 0;
+    }
 
     function setStatus(message) {
         grid.querySelectorAll('.mf-pk-item').forEach(function (node) { node.remove(); });
@@ -116,13 +162,17 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
             empty.className = 'mf-pk-status';
             empty.textContent = images === null ? text.loading : text.empty;
             grid.appendChild(empty);
+            updateTools();
             return;
         }
 
         list.forEach(function (image) {
             var button = document.createElement('button');
             button.type = 'button';
-            button.className = 'mf-pk-item' + (selected && selected.url === image.url ? ' is-active' : '');
+            var isMarked = marked.indexOf(image.path) !== -1;
+            button.className = 'mf-pk-item'
+                + (selected && selected.url === image.url ? ' is-active' : '')
+                + (isMarked ? ' is-checked' : '');
             button.title = image.name;
 
             var img = document.createElement('img');
@@ -142,6 +192,24 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
             label.textContent = image.name;
             button.appendChild(label);
 
+            var check = document.createElement('span');
+            check.className = 'mf-pk-check';
+            check.setAttribute('role', 'checkbox');
+            check.setAttribute('aria-checked', isMarked ? 'true' : 'false');
+            check.setAttribute('title', image.name);
+            var tick = document.createElement('span');
+            tick.className = 'material-symbols-outlined';
+            tick.textContent = 'check';
+            check.appendChild(tick);
+            check.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                var at = marked.indexOf(image.path);
+                if (at === -1) { marked.push(image.path); } else { marked.splice(at, 1); }
+                render();
+            });
+            button.appendChild(check);
+
             button.addEventListener('click', function () {
                 selected = image;
                 useBtn.disabled = false;
@@ -157,6 +225,15 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
 
             grid.appendChild(button);
         });
+
+        updateTools();
+    }
+
+    function resetPanel() {
+        useBtn.disabled = true;
+        nameEl.textContent = '';
+        infoEl.textContent = '';
+        previewEl.textContent = text.none;
     }
 
     function load() {
@@ -182,14 +259,71 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
     function open(input) {
         target = input;
         selected = null;
+        marked = [];
         searchEl.value = '';
-        useBtn.disabled = true;
-        nameEl.textContent = '';
-        infoEl.textContent = '';
-        previewEl.textContent = text.none;
+        resetPanel();
+        note('');
         dialog.showModal();
         load();
     }
+
+    selectAllBtn.addEventListener('click', function () {
+        var query = (searchEl.value || '').trim().toLowerCase();
+        var visible = (images || []).filter(function (image) {
+            return query === '' || image.name.toLowerCase().indexOf(query) !== -1;
+        });
+        var allMarked = visible.length > 0 && visible.every(function (image) {
+            return marked.indexOf(image.path) !== -1;
+        });
+        if (allMarked) {
+            marked = marked.filter(function (path) {
+                return !visible.some(function (image) { return image.path === path; });
+            });
+        } else {
+            visible.forEach(function (image) {
+                if (marked.indexOf(image.path) === -1) { marked.push(image.path); }
+            });
+        }
+        note('');
+        render();
+    });
+
+    deleteBtn.addEventListener('click', function () {
+        if (marked.length === 0) { return; }
+        if (!window.confirm(text.confirm)) { return; }
+
+        var paths = marked.slice();
+        deleteBtn.disabled = true;
+        var body = new FormData();
+        body.append('_token', csrf);
+        paths.forEach(function (path) { body.append('image_path[]', path); });
+
+        fetch(deleteEndpoint, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: body
+        })
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                images = (images || []).filter(function (image) {
+                    return paths.indexOf(image.path) === -1;
+                });
+                marked = [];
+                if (selected && paths.indexOf(selected.path) !== -1) {
+                    selected = null;
+                    resetPanel();
+                }
+                render();
+                var removed = data && typeof data.deleted !== 'undefined' ? Number(data.deleted) : paths.length;
+                note((data && data.message) || text.deleted.replace('{n}', removed), removed === 0);
+                deleteBtn.disabled = true;
+            })
+            .catch(function () {
+                deleteBtn.disabled = false;
+                note(text.deleteErr, true);
+            });
+    });
 
     useBtn.addEventListener('click', function () {
         if (!selected || !target) { return; }
