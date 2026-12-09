@@ -15,7 +15,7 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
 .mf-pk-search{padding:.75rem 1.25rem;border-bottom:1px solid #e7e5e4}
 .mf-pk-search input{width:100%;border:1px solid #d6d3d1;border-radius:10px;padding:.55rem .75rem;font-size:.875rem;background:#fff}
 .mf-pk-body{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1rem;padding:1rem 1.25rem}
-.mf-pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));align-items:start;align-content:start;gap:.6rem;max-height:54vh;overflow-y:auto;overflow-x:hidden;padding-right:.25rem}
+.mf-pk-grid{display:grid;grid-template-columns:repeat(auto-fill,96px);align-items:start;align-content:start;gap:.6rem;max-height:54vh;overflow-y:auto;overflow-x:hidden;padding-right:.25rem}
 .mf-pk-item{position:relative;display:block;box-sizing:border-box;width:100%;height:auto;margin:0;padding:0;aspect-ratio:1/1;border:2px solid #e7e5e4;border-radius:12px;background:#fff;cursor:pointer;overflow:hidden}
 .mf-pk-item:hover{border-color:#a8a29e}
 .mf-pk-item img{position:absolute;top:0;left:0;display:block;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;padding:5px;object-fit:contain;background:#fff}
@@ -129,6 +129,13 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
             img.src = image.url;
             img.alt = image.name;
             img.loading = 'lazy';
+            // Inline sizes: no outside stylesheet rule can squash the thumbnail.
+            img.style.cssText = 'position:absolute;top:0;left:0;display:block;box-sizing:border-box;'
+                + 'width:100%;height:100%;padding:6px;object-fit:contain;object-position:center;'
+                + 'background:#fff;max-width:none;max-height:none;';
+            button.style.cssText = 'position:relative;display:block;box-sizing:border-box;'
+                + 'width:100%;height:96px;margin:0;padding:0;border:2px solid #e7e5e4;'
+                + 'border-radius:12px;background:#fff;overflow:hidden;cursor:pointer;';
             button.appendChild(img);
 
             var label = document.createElement('b');
