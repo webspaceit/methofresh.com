@@ -42,8 +42,8 @@ $typeLabel = static function (string $name): string {
 
 <style>
 .mf-media-wrap{--mf-accent:#0f766e}
-.mf-media-thumb{position:relative;display:block;width:100%;aspect-ratio:1/1;background:#fafaf9;border:2px solid #e7e5e4;border-radius:14px;overflow:hidden;transition:border-color .15s, box-shadow .15s}
-.mf-media-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.mf-media-thumb{position:relative;display:block;width:100%;height:auto;aspect-ratio:1/1;background:#fff;border:2px solid #e7e5e4;border-radius:14px;overflow:hidden;transition:border-color .15s, box-shadow .15s}
+.mf-media-thumb img{position:absolute;top:0;left:0;display:block;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;padding:4px;object-fit:contain;background:#fff}
 .mf-media-caption{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:10px;line-height:1.25;color:#fff;text-align:left;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
 .mf-media-item:hover .mf-media-caption{opacity:1}
 .mf-media-item.is-active .mf-media-thumb{border-color:var(--mf-accent);box-shadow:0 0 0 3px rgba(15,118,110,.18)}
@@ -70,7 +70,7 @@ $typeLabel = static function (string $name): string {
 .mf-media-grid.is-list .mf-media-item.is-selected{background:#f0fdfa}
 .mf-media-grid.is-list .mf-media-check{position:static;flex:none;opacity:1;width:20px;height:20px;border-radius:5px;background:#fff;border-color:#a8a29e;box-shadow:none}
 .mf-media-grid.is-list .mf-media-item.is-selected .mf-media-check{background:#ccfbf1;border-color:var(--mf-accent);color:#333}
-.mf-media-grid.is-list .mf-media-thumb{width:48px;height:48px;aspect-ratio:auto;flex:none;border-radius:8px;border-width:1px}
+.mf-media-grid.is-list .mf-media-thumb{width:48px;height:48px;min-height:48px;aspect-ratio:auto;flex:none;border-radius:8px;border-width:1px}
 .mf-media-grid.is-list .mf-media-caption,
 .mf-media-grid.is-list .mf-media-badges{display:none}
 .mf-media-grid.is-list .mf-media-item .mf-media-trash{display:none}
