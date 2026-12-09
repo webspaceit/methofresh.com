@@ -172,7 +172,7 @@ $typeLabel = static function (string $name): string {
 <div class="flex flex-col lg:flex-row lg:items-start gap-5">
     <div class="flex-1 min-w-0">
 
-        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaBulkForm">
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaBulkForm" data-no-confirm="1">
             <?= csrf_field() ?>
 
             <div id="mediaGrid" class="mf-media-grid grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-12 2xl:grid-cols-14 gap-2">
@@ -244,7 +244,7 @@ $typeLabel = static function (string $name): string {
             </div>
         </form>
 
-        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaQuickDeleteForm">
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaQuickDeleteForm" data-no-confirm="1">
             <?= csrf_field() ?>
             <input type="hidden" name="image_path" id="mediaQuickDeletePath" value="">
         </form>

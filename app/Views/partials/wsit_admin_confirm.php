@@ -58,6 +58,7 @@
     document.addEventListener('submit', function (event) {
         var form = event.target;
         if (!(form instanceof HTMLFormElement) || form.dataset.confirmed === 'true') return;
+        if (form.dataset.noConfirm === '1') return;
         var prompt = event.submitter && event.submitter.getAttribute('data-confirm');
         prompt = prompt || form.getAttribute('data-confirm');
         if (!prompt) {
