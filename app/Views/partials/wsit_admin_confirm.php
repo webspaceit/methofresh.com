@@ -1,6 +1,11 @@
+<style>
+#admin-confirm-modal { width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:1rem; border:0; background:transparent; color:inherit; }
+#admin-confirm-modal[open] { display:flex; }
+#admin-confirm-modal::backdrop { background:rgba(2,6,23,.55); }
+</style>
 <dialog id="admin-confirm-modal" data-default-confirm="<?= e(trans('admin_media_bulk_confirm')) ?>"
-     class="fixed inset-0 z-[110] m-0 h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-slate-950/55 p-4"
-     style="background-color:rgba(2,6,23,.55);color:inherit" role="presentation">
+     class="fixed inset-0 z-[110] m-0 h-full w-full max-h-none max-w-none items-center justify-center border-0 p-4"
+     aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message">
     <section class="w-full max-w-md rounded-lg bg-white px-6 py-7 text-center shadow-2xl sm:px-8"
              role="alertdialog" aria-modal="true" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message">
         <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-amber-300 text-3xl font-light text-amber-500">!</div>
@@ -27,27 +32,26 @@
     var pendingAction = null;
     var pendingResolver = null;
 
-    function closeDialog() {
-        if (pendingResolver) {
-            var resolve = pendingResolver;
-            pendingResolver = null;
-            resolve(false);
-        }
+    function closeDialog(confirmed) {
         if (modal.open) modal.close();
         pendingForm = null;
         pendingSubmitter = null;
         pendingAction = null;
+        if (pendingResolver) {
+            var resolve = pendingResolver;
+            pendingResolver = null;
+            resolve(confirmed === true);
+        }
     }
 
     function openDialog(prompt) {
         message.textContent = prompt || modal.getAttribute('data-default-confirm') || '';
         if (!modal.open) modal.showModal();
-        modal.classList.add('flex');
         confirmButton.focus();
     }
 
-    // Promise form for interactive controls that need the same confirmation UI.
     window.mfConfirm = function (prompt) {
+        if (modal.open) return Promise.resolve(false);
         return new Promise(function (resolve) {
             pendingResolver = resolve;
             openDialog(prompt);
@@ -55,6 +59,7 @@
     };
 
     document.addEventListener('click', function (event) {
+        if (event.target.closest('#mfMediaPicker')) return;
         var action = event.target.closest('[data-confirm-click]');
         if (!action || action.dataset.confirmed === 'true') return;
         event.preventDefault();
@@ -83,25 +88,22 @@
         openDialog(prompt);
     }, true);
 
-    cancel.addEventListener('click', closeDialog);
-    modal.addEventListener('click', function (event) {
-        if (event.target === modal) closeDialog();
-    });
+    cancel.addEventListener('click', function () { closeDialog(false); });
     modal.addEventListener('cancel', function (event) {
         event.preventDefault();
-        closeDialog();
+        closeDialog(false);
+    });
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) closeDialog(false);
     });
     confirmButton.addEventListener('click', function () {
         if (pendingResolver) {
-            var resolve = pendingResolver;
-            pendingResolver = null;
-            if (modal.open) modal.close();
-            resolve(true);
+            closeDialog(true);
             return;
         }
         if (pendingAction) {
             var action = pendingAction;
-            closeDialog();
+            closeDialog(true);
             action();
             return;
         }
@@ -109,12 +111,9 @@
         var form = pendingForm;
         var submitter = pendingSubmitter;
         form.dataset.confirmed = 'true';
-        closeDialog();
+        closeDialog(true);
         if (form.requestSubmit) form.requestSubmit(submitter || undefined);
         else form.submit();
-    });
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeDialog();
     });
 })();
 </script>

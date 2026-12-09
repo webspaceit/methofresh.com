@@ -345,13 +345,18 @@ $mediaPickerUrl = locale_url('/mf-dashboard/media/list');
 
     deleteBtn.addEventListener('click', async function () {
         if (marked.length === 0) { return; }
-        var confirmed = typeof window.mfConfirm === 'function'
-            ? await window.mfConfirm(text.confirm)
-            : window.confirm(text.confirm);
-        if (!confirmed) { return; }
+        if (typeof window.mfConfirm !== 'function') {
+            note(text.deleteErr, true);
+            return;
+        }
+        deleteBtn.disabled = true;
+        var confirmed = await window.mfConfirm(text.confirm);
+        if (!confirmed) {
+            deleteBtn.disabled = marked.length === 0;
+            return;
+        }
 
         var paths = marked.slice();
-        deleteBtn.disabled = true;
         var body = new FormData();
         body.append('_token', csrf);
         paths.forEach(function (path) { body.append('image_path[]', path); });
