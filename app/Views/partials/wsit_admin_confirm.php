@@ -1,6 +1,6 @@
-<div id="admin-confirm-modal" data-default-confirm="<?= e(trans('admin_media_bulk_confirm')) ?>"
-     class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/55 p-4"
-     role="presentation" aria-hidden="true">
+<dialog id="admin-confirm-modal" data-default-confirm="<?= e(trans('admin_media_bulk_confirm')) ?>"
+     class="fixed inset-0 z-[110] m-0 h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-slate-950/55 p-4"
+     style="background-color:rgba(2,6,23,.55);color:inherit" role="presentation">
     <section class="w-full max-w-md rounded-lg bg-white px-6 py-7 text-center shadow-2xl sm:px-8"
              role="alertdialog" aria-modal="true" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-message">
         <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-amber-300 text-3xl font-light text-amber-500">!</div>
@@ -15,7 +15,7 @@
             </button>
         </div>
     </section>
-</div>
+</dialog>
 <script>
 (function () {
     var modal = document.getElementById('admin-confirm-modal');
@@ -33,9 +33,7 @@
             pendingResolver = null;
             resolve(false);
         }
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        modal.setAttribute('aria-hidden', 'true');
+        if (modal.open) modal.close();
         pendingForm = null;
         pendingSubmitter = null;
         pendingAction = null;
@@ -43,9 +41,8 @@
 
     function openDialog(prompt) {
         message.textContent = prompt || modal.getAttribute('data-default-confirm') || '';
-        modal.classList.remove('hidden');
+        if (!modal.open) modal.showModal();
         modal.classList.add('flex');
-        modal.setAttribute('aria-hidden', 'false');
         confirmButton.focus();
     }
 
@@ -90,13 +87,15 @@
     modal.addEventListener('click', function (event) {
         if (event.target === modal) closeDialog();
     });
+    modal.addEventListener('cancel', function (event) {
+        event.preventDefault();
+        closeDialog();
+    });
     confirmButton.addEventListener('click', function () {
         if (pendingResolver) {
             var resolve = pendingResolver;
             pendingResolver = null;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            modal.setAttribute('aria-hidden', 'true');
+            if (modal.open) modal.close();
             resolve(true);
             return;
         }
