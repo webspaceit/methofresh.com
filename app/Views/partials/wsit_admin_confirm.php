@@ -1,4 +1,4 @@
-<div id="admin-confirm-modal" data-default-confirm="<?= e(trans('admin_delete_confirm')) ?>"
+<div id="admin-confirm-modal" data-default-confirm="<?= e(trans('admin_media_bulk_confirm')) ?>"
      class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/55 p-4"
      role="presentation" aria-hidden="true">
     <section class="w-full max-w-md rounded-lg bg-white px-6 py-7 text-center shadow-2xl sm:px-8"
