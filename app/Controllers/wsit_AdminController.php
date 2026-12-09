@@ -965,6 +965,30 @@ class wsit_AdminController extends wsit_Controller
         ], 'wsit_admin_material');
     }
 
+    /**
+     * JSON image list for the Media Library picker buttons that sit next to
+     * every image upload field in the dashboard.
+     */
+    public function mediaList(wsit_Request $request): void
+    {
+        $images = [];
+        foreach (server_images() as $file) {
+            $images[] = [
+                'name' => (string)$file['name'],
+                'url'  => (string)$file['url'],
+                'path' => (string)$file['path'],
+                'type' => strtoupper(pathinfo((string)$file['name'], PATHINFO_EXTENSION)),
+                'size' => format_file_size((int)($file['size'] ?? 0)),
+                'date' => date('M j, Y', (int)($file['mtime'] ?? 0)),
+            ];
+        }
+
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['images' => $images], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
+
     public function uploadMedia(wsit_Request $request): void
     {
         if (!verify_csrf($request->input('_token'))) {

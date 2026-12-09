@@ -216,6 +216,7 @@ $adminPath = current_page_path();
     </main>
 </div>
 
+<?php include views_path('partials/wsit_media_picker.php'); ?>
 <?php include views_path('partials/wsit_admin_confirm.php'); ?>
 <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </body>

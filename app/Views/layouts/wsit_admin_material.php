@@ -689,6 +689,7 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
 .admin-table tbody tr:hover { background: #f1f5f9; }
 .admin-table tbody tr:last-child td { border-bottom: 0; }
 </style>
+<?php include views_path('partials/wsit_media_picker.php'); ?>
 <?php include views_path('partials/wsit_admin_confirm.php'); ?>
 <script>
 // Sidebar "Search menu". Filters the nav items by their label and hides the

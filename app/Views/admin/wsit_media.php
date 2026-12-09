@@ -113,7 +113,7 @@ $typeLabel = static function (string $name): string {
         <label class="mt-4 inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white hover:border-brand-500 px-4 py-2.5 text-sm font-semibold text-stone-700 cursor-pointer transition">
             <span class="material-symbols-outlined text-[18px]">folder_open</span>
             <span id="mediaUploadLabel"><?= e(trans('admin_media_select_files')) ?></span>
-            <input type="file" id="mediaFileInput" name="files[]" multiple required class="sr-only"
+            <input type="file" id="mediaFileInput" name="files[]" multiple required data-no-media-picker class="sr-only"
                    accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml">
         </label>
     </form>
