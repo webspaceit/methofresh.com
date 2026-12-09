@@ -77,6 +77,11 @@ $typeLabel = static function (string $name): string {
 .mf-media-grid.is-list .mf-media-meta{display:block;min-width:0;flex:1}
 .mf-media-grid.is-list .mf-media-meta-name{display:block;font-size:12px;font-weight:600;color:#1c1917;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mf-media-grid.is-list .mf-media-meta-sub{display:block;font-size:11px;color:#78716c;margin-top:2px}
+@keyframes fadeOut {
+    from { opacity:1; transform:translateY(0) }
+    to { opacity:0; transform:translateY(4px) }
+}
+.fade-out { animation:fadeOut 0.3s ease-out forwards !important }
 </style>
 
 <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
@@ -167,8 +172,7 @@ $typeLabel = static function (string $name): string {
 <div class="flex flex-col lg:flex-row lg:items-start gap-5">
     <div class="flex-1 min-w-0">
 
-        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaBulkForm"
-              data-confirm="<?= e(trans('admin_media_bulk_confirm')) ?>">
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaBulkForm">
             <?= csrf_field() ?>
 
             <div id="mediaGrid" class="mf-media-grid grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-12 2xl:grid-cols-14 gap-2">
@@ -240,8 +244,7 @@ $typeLabel = static function (string $name): string {
             </div>
         </form>
 
-        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaQuickDeleteForm"
-              data-confirm="<?= e(trans('admin_media_quick_confirm')) ?>">
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/media/delete')) ?>" id="mediaQuickDeleteForm">
             <?= csrf_field() ?>
             <input type="hidden" name="image_path" id="mediaQuickDeletePath" value="">
         </form>
@@ -407,8 +410,47 @@ $typeLabel = static function (string $name): string {
 
     function quickDelete(item) {
         if (item.dataset.deletable !== '1') { return; }
-        document.getElementById('mediaQuickDeletePath').value = item.dataset.path;
-        document.getElementById('mediaQuickDeleteForm').requestSubmit();
+        deleteMediaViaAjax([item.dataset.path], item);
+    }
+
+    function deleteMediaViaAjax(paths, card) {
+        var form = new FormData();
+        paths.forEach(function (path) {
+            form.append('image_path[]', path);
+        });
+        var csrf = document.querySelector('[name="_token"]');
+        if (csrf) form.append('_token', csrf.value);
+        
+        fetch('<?= e(locale_url('/mf-dashboard/media/delete')) ?>', {
+            method: 'POST',
+            body: form,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (card) {
+                card.classList.add('fade-out');
+                setTimeout(function () { card.remove(); }, 300);
+            }
+            showMediaToast(data.message);
+            applyFilters();
+        })
+        .catch(function (err) {
+            showMediaToast('<?= trans('admin_media_delete_error') ?>', true);
+        });
+    }
+
+    function showMediaToast(message, isError) {
+        var toast = document.createElement('div');
+        toast.className = 'fixed bottom-4 right-4 max-w-sm px-4 py-3 rounded-lg shadow-lg text-sm text-white z-50 ' +
+                         (isError ? 'bg-red-600' : 'bg-green-600');
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(function () {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s ease-out';
+            setTimeout(function () { toast.remove(); }, 300);
+        }, 2500);
     }
 
     function openDetails(item) {
@@ -532,6 +574,30 @@ $typeLabel = static function (string $name): string {
         var open = panel.classList.toggle('hidden');
         if (!open) { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     });
+
+    // Bulk delete button handler
+    var bulkDeleteBtn = document.querySelector('button[form="mediaBulkForm"]');
+    if (bulkDeleteBtn) {
+        bulkDeleteBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            var selectedPaths = [];
+            items.forEach(function (item) {
+                if (item.dataset.selected === '1' && item.dataset.deletable === '1') {
+                    selectedPaths.push(item.dataset.path);
+                }
+            });
+            if (selectedPaths.length === 0) {
+                showMediaToast('<?= trans('admin_media_select_files') ?>', true);
+                return;
+            }
+            deleteMediaViaAjax(selectedPaths, null);
+            // Clear selection
+            items.forEach(function (item) { item.dataset.selected = '0'; });
+            refreshSelection();
+            grid.classList.remove('is-bulk');
+            bulkToggle.classList.remove('bg-brand-600', 'text-white', 'border-brand-600');
+        });
+    }
 
     var input = document.getElementById('mediaFileInput');
     var uploadLabel = document.getElementById('mediaUploadLabel');
