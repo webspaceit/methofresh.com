@@ -1083,6 +1083,10 @@ class wsit_AdminController extends wsit_Controller
                 continue;
             }
 
+            // If the logo, favicon or sidebar logo also uses this file, give
+            // each of them its own copy so they survive this deletion.
+            $this->detachSharedImage($path);
+
             // Remove its generated watermark copies too.
             $name = basename($path);
             foreach (array_merge(
@@ -1396,6 +1400,14 @@ class wsit_AdminController extends wsit_Controller
             $this->redirect('/mf-dashboard/settings');
         }
 
+        // Another image setting may use the same file; keep its own copy.
+        // The form says which block the delete button belongs to.
+        $section = (string)$request->input('section', 'logo');
+        $keepKey = $section === 'favicon'
+            ? 'site_favicon'
+            : ($section === 'sidebar' ? 'sidebar_logo' : 'site_logo');
+        $this->detachSharedImage($path, $keepKey);
+
         // Keep the setting consistent if the deleted file was in use.
         if ($this->settingModel->get('site_logo', '') === $path) {
             $this->settingModel->set('site_logo', '');
@@ -1412,10 +1424,58 @@ class wsit_AdminController extends wsit_Controller
         $this->redirect('/mf-dashboard/settings');
     }
 
+    /**
+     * Image settings (site logo, favicon, sidebar logo) can point to the same
+     * uploaded file. Before that file is deleted, every other setting that
+     * uses it gets its own copy, so deleting one image never removes another.
+     */
+    private function detachSharedImage(string $path, string $keepKey = ''): void
+    {
+        $map = [
+            'site_logo'    => 'logo',
+            'site_favicon' => 'favicon',
+            'sidebar_logo' => 'sidebar-logo',
+        ];
+
+        foreach ($map as $key => $prefix) {
+            if ($key === $keepKey) {
+                continue;
+            }
+            if ($this->settingModel->get($key, '') !== $path) {
+                continue;
+            }
+
+            $copy = $this->copyUploadedImage($path, $prefix);
+            if ($copy !== '') {
+                $this->settingModel->set($key, $copy);
+            }
+        }
+    }
+
+    private function copyUploadedImage(string $path, string $prefix): string
+    {
+        $source = public_path($path);
+        if (!is_file($source)) {
+            return '';
+        }
+
+        $dir = public_path('assets/img/uploads');
+        if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
+            return '';
+        }
+
+        $ext = strtolower(pathinfo($source, PATHINFO_EXTENSION)) ?: 'png';
+        $name = $prefix . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $dest = $dir . DIRECTORY_SEPARATOR . $name;
+
+        return @copy($source, $dest) ? 'assets/img/uploads/' . $name : '';
+    }
+
     private function removeStoredLogo(): void
     {
         $current = $this->settingModel->get('site_logo', '');
         if ($current !== '' && str_starts_with($current, 'assets/img/uploads/')) {
+            $this->detachSharedImage($current, 'site_logo');
             $file = public_path($current);
             if (is_file($file)) {
                 @unlink($file);
@@ -1428,6 +1488,7 @@ class wsit_AdminController extends wsit_Controller
     {
         $current = $this->settingModel->get('sidebar_logo', '');
         if ($current !== '' && str_starts_with($current, 'assets/img/uploads/')) {
+            $this->detachSharedImage($current, 'sidebar_logo');
             $file = public_path($current);
             if (is_file($file)) {
                 @unlink($file);
@@ -1518,6 +1579,7 @@ class wsit_AdminController extends wsit_Controller
     {
         $current = $this->settingModel->get('site_favicon', '');
         if ($current !== '' && str_starts_with($current, 'assets/img/uploads/')) {
+            $this->detachSharedImage($current, 'site_favicon');
             $file = public_path($current);
             if (is_file($file)) {
                 @unlink($file);

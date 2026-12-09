@@ -172,6 +172,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
                         <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/delete-image')) ?>" class="absolute -top-1 -right-1">
                             <?= csrf_field() ?>
                             <input type="hidden" name="image_path" value="<?= e($img['path']) ?>">
+                            <input type="hidden" name="section" value="logo">
                             <button type="submit" data-confirm="<?= e(trans('admin_delete_confirm')) ?>"
                                     class="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
                                     title="<?= e(trans('admin_delete')) ?>">×</button>
@@ -349,6 +350,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
                         <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/delete-image')) ?>" class="absolute -top-1 -right-1">
                             <?= csrf_field() ?>
                             <input type="hidden" name="image_path" value="<?= e($img['path']) ?>">
+                            <input type="hidden" name="section" value="favicon">
                             <button type="submit" data-confirm="<?= e(trans('admin_delete_confirm')) ?>"
                                     class="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
                                     title="<?= e(trans('admin_delete')) ?>">×</button>
