@@ -266,24 +266,57 @@ class IncomingMessageHandler
 
         $base = rtrim((string)config('app.base_url', ''), '/');
         $lines = [$this->text('msg_product_header', ['{query}' => $query])];
-        $currency = '৳';
 
         foreach ($matches as $product) {
             $name = trim((string)($product['name_bn'] ?? ''));
             if ($name === '') {
                 $name = (string)($product['name_en'] ?? '');
             }
-            $price = $product['sale_price'] !== null && $product['sale_price'] !== ''
-                ? (float)$product['sale_price']
-                : (float)($product['price'] ?? 0);
-            $priceText = $currency . ' ' . $this->templates->bnDigits(number_format($price, 0));
+            $priceText = $this->priceText($product);
             // The chatbot speaks Bengali, so link to the Bengali page.
             $link = $base . '/bn/products/' . rawurlencode((string)($product['slug'] ?? ''));
-            $lines[] = "\n• {$name} — {$priceText}\n{$link}";
+            $lines[] = "\n• {$name}" . ($priceText !== '' ? " — {$priceText}" : '') . "\n{$link}";
         }
 
         $lines[] = "\n" . $this->text('msg_product_footer');
         $this->send($channel, $to, implode('', $lines));
+    }
+
+    /**
+     * Price line for one product. A product is sold in sizes (২৫০ গ্রাম,
+     * ৫০০ গ্রাম, …), so quote the real size prices from the shop instead of
+     * the old single price on the product row. Products without sizes keep
+     * the product-row price.
+     */
+    private function priceText(array $product): string
+    {
+        $fmt = fn(float $value): string => '৳' . $this->templates->bnDigits(number_format($value, 0));
+
+        $sizes = [];
+        try {
+            $sizes = product_sizes((int)($product['id'] ?? 0));
+        } catch (\Throwable) {
+        }
+
+        $parts = [];
+        foreach ($sizes as $size) {
+            if (count($parts) >= 4) {
+                break;
+            }
+            $label = variant_label($size, 'bn');
+            $current = (float)price_display($size)['current'];
+            if ($current <= 0) {
+                continue;
+            }
+            $parts[] = ($label !== '' ? $label . ' ' : '') . $fmt($current);
+        }
+
+        if ($parts === []) {
+            $current = (float)price_display($product)['current'];
+            return $current > 0 ? $fmt($current) : '';
+        }
+
+        return implode(' · ', $parts);
     }
 
     private function handover(string $channel, string $to, string $text, array $conversation): void
