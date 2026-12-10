@@ -402,6 +402,18 @@ class IncomingMessageHandler
             }
         }
 
+        // A bare product name such as "গুড়" matches none of the keywords
+        // above, so check the catalogue before falling back to the menu.
+        $bare = trim($text);
+        if (mb_strlen($bare) >= 2 && !$this->isMenuLabel($bare)) {
+            try {
+                if ($this->products->suggest($bare, 1) !== []) {
+                    return 'products';
+                }
+            } catch (\Throwable) {
+            }
+        }
+
         return 'unknown';
     }
 
