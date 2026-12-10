@@ -308,20 +308,28 @@ class wsit_AdminController extends wsit_Controller
 
             // A confirmed order can be booked with Steadfast straight away; the
             // API call is best effort so a courier problem never blocks the
-            // status change itself.
-            if ($order !== null
+            // status change itself. The flash always says what happened to the
+            // courier booking, so the admin never has to guess whether the
+            // order went out.
+            $steadfastCfg = steadfast_settings();
+            $autoCandidate = $order !== null
                 && $status === 'processing'
                 && $oldStatus === 'pending'
-                && empty($order['steadfast_consignment_id'])
-                && steadfast_configured()
-                && steadfast_settings()['auto_submit']
-            ) {
-                $result = $this->bookSteadfast($id, $order);
-                if ($result['ok']) {
-                    $message .= ' ' . trans('admin_steadfast_sent', ['code' => $this->steadfastCode($result)]);
+                && empty($order['steadfast_consignment_id']);
+
+            if ($autoCandidate) {
+                if (!steadfast_configured()) {
+                    $message .= ' ' . trans('admin_steadfast_not_sent_not_ready');
+                } elseif (!$steadfastCfg['auto_submit']) {
+                    $message .= ' ' . trans('admin_steadfast_not_sent_auto_off');
                 } else {
-                    $flashKey = 'error';
-                    $message .= ' ' . trans('admin_steadfast_failed') . ' ' . steadfast_error_text($result['error']);
+                    $result = $this->bookSteadfast($id, $order);
+                    if ($result['ok']) {
+                        $message .= ' ' . trans('admin_steadfast_sent', ['code' => $this->steadfastCode($result)]);
+                    } else {
+                        $flashKey = 'error';
+                        $message .= ' ' . trans('admin_steadfast_failed') . ' ' . steadfast_error_text($result['error']);
+                    }
                 }
             }
 

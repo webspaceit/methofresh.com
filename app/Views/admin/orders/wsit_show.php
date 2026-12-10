@@ -64,6 +64,20 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
                     <?php endforeach; ?>
                 </select>
                 <button type="submit" class="mt-3 w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 text-sm font-bold"><?= e(trans('admin_save')) ?></button>
+                <?php
+                $sfAutoCfg   = steadfast_settings();
+                $sfAutoReady = steadfast_configured();
+                $sfAutoOn    = $sfAutoReady && $sfAutoCfg['auto_submit'];
+                ?>
+                <p class="mt-2 text-[11px] leading-relaxed <?= $sfAutoOn ? 'text-brand-700' : ($sfAutoReady ? 'text-amber-700' : 'text-stone-400') ?>">
+                    <?php if (!$sfAutoReady): ?>
+                    <?= e(trans('admin_steadfast_not_configured')) ?>
+                    <?php elseif ($sfAutoOn): ?>
+                    <?= e(trans('admin_steadfast_auto_on_note')) ?>
+                    <?php else: ?>
+                    <?= e(trans('admin_steadfast_auto_off_note')) ?>
+                    <?php endif; ?>
+                </p>
             </form>
         </div>
     </div>
