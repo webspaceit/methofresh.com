@@ -80,15 +80,15 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
             <span class="absolute top-4 left-4 bg-red-600 text-white text-sm font-bold px-3 py-1.5 rounded-xl">-<?= e(format_number((int)$priceInfo['discount'])) ?>%</span>
             <?php endif; ?>
             <?php if (count($galleryUrls) > 1): ?>
-            <button type="button" @click="previous()" aria-label="Previous product image" class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-brand-800 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
+            <button type="button" @click="previous()" aria-label="Previous product image" class="absolute left-3 top-1/2 -translate-y-1/2 z-10 focus:outline-none focus:ring-2 focus:ring-brand-500" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #14532d;border-radius:9999px;color:#14532d;box-shadow:0 2px 8px rgba(0,0,0,.28);">
+                <svg style="width:24px;height:24px;display:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
             </button>
-            <button type="button" @click="next()" aria-label="Next product image" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-brand-800 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+            <button type="button" @click="next()" aria-label="Next product image" class="absolute right-3 top-1/2 -translate-y-1/2 z-10 focus:outline-none focus:ring-2 focus:ring-brand-500" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #14532d;border-radius:9999px;color:#14532d;box-shadow:0 2px 8px rgba(0,0,0,.28);">
+                <svg style="width:24px;height:24px;display:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
             </button>
-            <div class="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-black/35 px-3 py-2">
+            <div class="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2 rounded-full px-3 py-2" style="align-items:center;background:rgba(255,255,255,.96);box-shadow:0 2px 8px rgba(0,0,0,.28);">
                 <?php foreach ($galleryUrls as $slideIndex => $_galleryUrl): ?>
-                <button type="button" @click="goTo(<?= (int)$slideIndex ?>)" :aria-label="'Show image <?= (int)$slideIndex + 1 ?>'" :aria-current="index === <?= (int)$slideIndex ?> ? 'true' : null" class="h-2.5 w-2.5 rounded-full transition" :class="index === <?= (int)$slideIndex ?> ? 'bg-white' : 'bg-white/50 hover:bg-white/80'"></button>
+                <button type="button" @click="goTo(<?= (int)$slideIndex ?>)" :aria-label="'Show image <?= (int)$slideIndex + 1 ?>'" :aria-current="index === <?= (int)$slideIndex ?> ? 'true' : null" class="rounded-full focus:outline-none focus:ring-2 focus:ring-brand-500" style="width:12px;height:12px;border:1px solid #14532d;" :style="index === <?= (int)$slideIndex ?> ? 'background:#14532d' : 'background:#d1d5db'"></button>
                 <?php endforeach; ?>
             </div>
             <?php endif; ?>
@@ -96,7 +96,7 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
             <?php if (count($galleryUrls) > 1): ?>
             <div class="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Product image thumbnails">
                 <?php foreach ($galleryUrls as $thumbnailIndex => $galleryUrl): ?>
-                <button type="button" @click="goTo(<?= (int)$thumbnailIndex ?>)" aria-label="Show product image <?= (int)$thumbnailIndex + 1 ?>" :aria-current="index === <?= (int)$thumbnailIndex ?> ? 'true' : null" class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 focus:outline-none focus:ring-2 focus:ring-brand-500" :class="index === <?= (int)$thumbnailIndex ?> ? 'border-brand-600' : 'border-honey-600/20 hover:border-brand-400'">
+                <button type="button" @click="goTo(<?= (int)$thumbnailIndex ?>)" aria-label="Show product image <?= (int)$thumbnailIndex + 1 ?>" :aria-current="index === <?= (int)$thumbnailIndex ?> ? 'true' : null" class="shrink-0 overflow-hidden rounded-xl border-2 focus:outline-none focus:ring-2 focus:ring-brand-500" style="width:76px;height:76px" :class="index === <?= (int)$thumbnailIndex ?> ? 'border-brand-600' : 'border-honey-600/20 hover:border-brand-400'">
                     <img src="<?= e($galleryUrl) ?>" alt="" class="h-full w-full object-cover">
                 </button>
                 <?php endforeach; ?>
