@@ -1106,13 +1106,13 @@ $isUrlMismatch = $globalLocale !== app_locale();
                     <label class="block text-xs font-semibold text-stone-600 mb-1">Replace image</label>
                     <input type="file" name="intro_image" accept="image/png,image/jpeg,image/gif,image/webp"
                            class="block w-full text-sm text-stone-600 file:mr-3 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
-                    <p class="text-xs text-stone-400 mt-1">JPG, PNG, WebP or GIF — max 5 MB.</p>
+                    <p class="text-xs text-stone-400 mt-1">JPG, PNG, WebP or GIF. A wide image (16:9) looks best.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-stone-600 mb-1">Replace video</label>
                     <input type="file" name="intro_video" accept="video/mp4,video/webm,video/quicktime" data-no-media-picker
                            class="block w-full text-sm text-stone-600 file:mr-3 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
-                    <p class="text-xs text-stone-400 mt-1">MP4 or WebM — max 25 MB. Keep it short (5–15 seconds).</p>
+                    <p class="text-xs text-stone-400 mt-1">MP4 or WebM. Keep it short (5–15 seconds) and small so it loads fast.</p>
                 </div>
             </div>
 

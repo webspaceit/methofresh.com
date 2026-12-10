@@ -1851,8 +1851,17 @@ class wsit_AdminController extends wsit_Controller
 
         $error = '';
 
+        // PHP drops a file that is larger than upload_max_filesize; say so
+        // instead of reporting a save that did not happen.
+        foreach ([$request->file('intro_image'), $request->file('intro_video')] as $upload) {
+            $code = (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE);
+            if ($code === UPLOAD_ERR_INI_SIZE || $code === UPLOAD_ERR_FORM_SIZE) {
+                $error = 'That file is larger than this server accepts. Use a smaller image (under 2 MB) or a short compressed video.';
+            }
+        }
+
         $image = $request->file('intro_image');
-        if ($image !== null && ($image['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+        if ($error === '' && $image !== null && ($image['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
             $path = $this->storeIntroMedia($image, 'image');
             if ($path === '') {
                 $error = 'The intro image was not saved. Use JPG, PNG, WebP or GIF, max 5 MB.';
