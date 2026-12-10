@@ -85,16 +85,14 @@ class MessengerService
         ];
 
         $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, HttpTls::apply([
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
             CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 12,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-        ]);
+        ]));
 
         $body     = curl_exec($ch);
         $status   = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -111,7 +109,7 @@ class MessengerService
         if (!$ok) {
             $error = (string)($response['error']['message'] ?? '');
             if ($error === '') {
-                $error = $curlErr !== '' ? $curlErr : 'HTTP ' . $status;
+                $error = $curlErr !== '' ? HttpTls::describeFailure($curlErr) : 'HTTP ' . $status;
             }
         }
 

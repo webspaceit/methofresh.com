@@ -13,6 +13,7 @@ use App\Models\wsit_Product;
 use App\Models\wsit_SearchLog;
 use App\Models\wsit_Setting;
 use App\Models\wsit_User;
+use App\Services\Messaging\HttpTls;
 
 class wsit_AdminController extends wsit_Controller
 {
@@ -2548,10 +2549,8 @@ class wsit_AdminController extends wsit_Controller
             . '&dt=t&q=' . urlencode($text);
 
         $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, HttpTls::apply([
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
             CURLOPT_TIMEOUT        => 10,
             CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_FOLLOWLOCATION => true,
@@ -2560,7 +2559,7 @@ class wsit_AdminController extends wsit_Controller
                 'Accept: application/json',
                 'Accept-Language: en-US,en;q=0.9',
             ],
-        ]);
+        ]));
         $response = curl_exec($ch);
 
         if (!is_string($response) || $response === '') {
@@ -2600,10 +2599,8 @@ class wsit_AdminController extends wsit_Controller
             . '&q=' . urlencode($text);
 
         $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, HttpTls::apply([
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
             CURLOPT_TIMEOUT        => 10,
             CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_FOLLOWLOCATION => true,
@@ -2612,7 +2609,7 @@ class wsit_AdminController extends wsit_Controller
                 'Accept: application/json',
                 'Accept-Language: en-US,en;q=0.9',
             ],
-        ]);
+        ]));
         $response = curl_exec($ch);
 
         if (!is_string($response) || $response === '') {
@@ -2679,15 +2676,13 @@ class wsit_AdminController extends wsit_Controller
         }
 
         $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        curl_setopt_array($ch, HttpTls::apply([
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
             CURLOPT_TIMEOUT        => 10,
             CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_USERAGENT      => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-        ]);
+        ]));
         $response = curl_exec($ch);
 
         if (!is_string($response) || $response === '') {
