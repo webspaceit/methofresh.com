@@ -88,7 +88,7 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
             </button>
             <div class="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2 rounded-full px-3 py-2" style="align-items:center;background:rgba(255,255,255,.96);box-shadow:0 2px 8px rgba(0,0,0,.28);">
                 <?php foreach ($galleryUrls as $slideIndex => $_galleryUrl): ?>
-                <button type="button" @click="goTo(<?= (int)$slideIndex ?>)" :aria-label="'Show image <?= (int)$slideIndex + 1 ?>'" :aria-current="index === <?= (int)$slideIndex ?> ? 'true' : null" class="rounded-full focus:outline-none focus:ring-2 focus:ring-brand-500" style="width:12px;height:12px;border:1px solid #14532d;" :style="index === <?= (int)$slideIndex ?> ? 'background:#14532d' : 'background:#d1d5db'"></button>
+                <button type="button" @click="goTo(<?= (int)$slideIndex ?>)" aria-label="Show image <?= (int)$slideIndex + 1 ?>" :aria-current="index === <?= (int)$slideIndex ?> ? 'true' : null" class="rounded-full focus:outline-none focus:ring-2 focus:ring-brand-500" style="display:block;box-sizing:border-box;flex:0 0 12px;width:12px;min-width:12px;height:12px;min-height:12px;padding:0;margin:0;border:1px solid #14532d;" :style="index === <?= (int)$slideIndex ?> ? 'background:#14532d' : 'background:#d1d5db'"></button>
                 <?php endforeach; ?>
             </div>
             <?php endif; ?>
