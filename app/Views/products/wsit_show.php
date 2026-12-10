@@ -93,6 +93,15 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
             </div>
             <?php endif; ?>
             </div>
+            <?php if (count($galleryUrls) > 1): ?>
+            <div class="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Product image thumbnails">
+                <?php foreach ($galleryUrls as $thumbnailIndex => $galleryUrl): ?>
+                <button type="button" @click="goTo(<?= (int)$thumbnailIndex ?>)" aria-label="Show product image <?= (int)$thumbnailIndex + 1 ?>" :aria-current="index === <?= (int)$thumbnailIndex ?> ? 'true' : null" class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 focus:outline-none focus:ring-2 focus:ring-brand-500" :class="index === <?= (int)$thumbnailIndex ?> ? 'border-brand-600' : 'border-honey-600/20 hover:border-brand-400'">
+                    <img src="<?= e($galleryUrl) ?>" alt="" class="h-full w-full object-cover">
+                </button>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
         </div>
 
         <!-- Info -->
