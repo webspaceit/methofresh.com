@@ -65,19 +65,21 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
                 </select>
                 <button type="submit" class="mt-3 w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 text-sm font-bold"><?= e(trans('admin_save')) ?></button>
                 <?php
-                $sfAutoCfg   = steadfast_settings();
-                $sfAutoReady = steadfast_configured();
-                $sfAutoOn    = $sfAutoReady && $sfAutoCfg['auto_submit'];
+                $sfAutoCfg = steadfast_settings();
+                $sfReady   = steadfast_configured();
+                $sfBooked  = !empty($order['steadfast_consignment_id']);
                 ?>
-                <p class="mt-2 text-[11px] leading-relaxed <?= $sfAutoOn ? 'text-brand-700' : ($sfAutoReady ? 'text-amber-700' : 'text-stone-400') ?>">
-                    <?php if (!$sfAutoReady): ?>
-                    <?= e(trans('admin_steadfast_not_configured')) ?>
-                    <?php elseif ($sfAutoOn): ?>
-                    <?= e(trans('admin_steadfast_auto_on_note')) ?>
-                    <?php else: ?>
-                    <?= e(trans('admin_steadfast_auto_off_note')) ?>
-                    <?php endif; ?>
-                </p>
+                <?php if ($sfReady && !$sfBooked && $order['status'] !== 'cancelled'): ?>
+                <label class="mt-3 flex items-start gap-2 rounded-xl border border-brand-600/30 bg-brand-50/60 px-3 py-2.5 cursor-pointer">
+                    <input type="checkbox" name="send_steadfast" value="1" <?= $sfAutoCfg['auto_submit'] ? 'checked' : '' ?> class="mt-0.5 w-4 h-4 rounded text-brand-600 focus:ring-brand-500">
+                    <span class="text-xs leading-relaxed text-stone-700">
+                        <span class="block font-bold text-stone-900"><?= e(trans('admin_steadfast_send_with_status')) ?></span>
+                        <?= e(trans('admin_steadfast_send_with_status_hint')) ?>
+                    </span>
+                </label>
+                <?php elseif (!$sfReady): ?>
+                <p class="mt-2 text-[11px] leading-relaxed text-stone-400"><?= e(trans('admin_steadfast_not_configured')) ?></p>
+                <?php endif; ?>
             </form>
         </div>
     </div>

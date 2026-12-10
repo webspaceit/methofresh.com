@@ -306,22 +306,16 @@ class wsit_AdminController extends wsit_Controller
             $message  = trans('admin_updated');
             $flashKey = 'success';
 
-            // A confirmed order can be booked with Steadfast straight away; the
-            // API call is best effort so a courier problem never blocks the
-            // status change itself. The flash always says what happened to the
-            // courier booking, so the admin never has to guess whether the
-            // order went out.
-            $steadfastCfg = steadfast_settings();
-            $autoCandidate = $order !== null
-                && $status === 'processing'
-                && $oldStatus === 'pending'
-                && empty($order['steadfast_consignment_id']);
+            // The admin chooses on the status form whether this update also
+            // books the parcel. The Settings switch only says if the box starts
+            // ticked. Nothing goes to Steadfast when the box is clear.
+            $sendSteadfast = $request->input('send_steadfast') === '1';
 
-            if ($autoCandidate) {
-                if (!steadfast_configured()) {
+            if ($order !== null && $sendSteadfast && $status !== 'cancelled') {
+                if (!empty($order['steadfast_consignment_id'])) {
+                    $message .= ' ' . trans('admin_steadfast_already');
+                } elseif (!steadfast_configured()) {
                     $message .= ' ' . trans('admin_steadfast_not_sent_not_ready');
-                } elseif (!$steadfastCfg['auto_submit']) {
-                    $message .= ' ' . trans('admin_steadfast_not_sent_auto_off');
                 } else {
                     $result = $this->bookSteadfast($id, $order);
                     if ($result['ok']) {
@@ -331,6 +325,14 @@ class wsit_AdminController extends wsit_Controller
                         $message .= ' ' . trans('admin_steadfast_failed') . ' ' . steadfast_error_text($result['error']);
                     }
                 }
+            } elseif ($order !== null
+                && !$sendSteadfast
+                && $status === 'processing'
+                && $oldStatus === 'pending'
+                && empty($order['steadfast_consignment_id'])
+                && steadfast_configured()
+            ) {
+                $message .= ' ' . trans('admin_steadfast_not_sent_unticked');
             }
 
             $this->flash($flashKey, $message);
