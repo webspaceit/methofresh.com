@@ -4998,6 +4998,60 @@ function facebook_pixel_track(string $event, array $params = []): string
  *
  * @return array{enabled: bool, api_key: string, secret_key: string, base_url: string, auto_submit: bool}
  */
+/**
+ * Storefront intro popup: one image or one video, a short title, text and an
+ * optional button. Everything comes from Dashboard → Settings → Intro popup.
+ * The Bengali fields fall back to the English text when they are empty.
+ *
+ * @return array{enabled: bool, type: string, image_url: string, video_url: string,
+ *               title: string, text: string, cta_label: string, cta_url: string,
+ *               delay: int, repeat_days: int}
+ */
+function intro_popup_config(): array
+{
+    $isBn  = app_locale() === 'bn';
+    $pair  = static function (string $key) use ($isBn): string {
+        $en = site_setting($key . '_en', '');
+        $bn = site_setting($key . '_bn', '');
+        $value = $isBn ? $bn : $en;
+        if ($value === '') {
+            $value = $isBn ? $en : $bn;
+        }
+        return $value;
+    };
+
+    $imagePath = site_setting('intro_image', '');
+    $videoPath = site_setting('intro_video', '');
+    $imageUrl  = $imagePath !== '' ? public_url($imagePath) : '';
+    $videoUrl  = $videoPath !== '' ? public_url($videoPath) : '';
+
+    $type = site_setting('intro_media_type', 'image') === 'video' ? 'video' : 'image';
+    if ($type === 'video' && $videoUrl === '') {
+        $type = 'image';
+    }
+    if ($type === 'image' && $imageUrl === '' && $videoUrl !== '') {
+        $type = 'video';
+    }
+
+    $ctaUrl = trim(site_setting('intro_cta_url', ''));
+    if ($ctaUrl !== '' && !preg_match('#^(https?:)?//#i', $ctaUrl) && !str_starts_with($ctaUrl, 'mailto:')) {
+        $ctaUrl = locale_url($ctaUrl);
+    }
+
+    return [
+        'enabled'     => site_setting('intro_enabled', '0') === '1' && ($imageUrl !== '' || $videoUrl !== ''),
+        'type'        => $type,
+        'image_url'   => $imageUrl,
+        'video_url'   => $videoUrl,
+        'title'       => $pair('intro_title'),
+        'text'        => $pair('intro_text'),
+        'cta_label'   => $pair('intro_cta_label'),
+        'cta_url'     => $ctaUrl,
+        'delay'       => max(0, min(10, (int)site_setting('intro_delay', '1'))),
+        'repeat_days' => max(0, min(365, (int)site_setting('intro_repeat_days', '1'))),
+    ];
+}
+
 function steadfast_settings(): array
 {
     return [

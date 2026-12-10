@@ -16,6 +16,7 @@ $locale = app_locale();
     </main>
 
     <?php include views_path('partials/wsit_footer.php'); ?>
+    <?php include views_path('partials/wsit_intro-popup.php'); ?>
     <?php include views_path('partials/wsit_app-banner.php'); ?>
     <?php include views_path('partials/wsit_cart-drawer.php'); ?>
     <?php include views_path('partials/wsit_flash.php'); ?>

@@ -1819,6 +1819,122 @@ class wsit_AdminController extends wsit_Controller
         $this->redirect('/mf-dashboard/settings');
     }
 
+    /**
+     * Storefront intro popup: enable switch, texts, one image or one video and
+     * how often a visitor sees it again. Media files are uploaded here; the
+     * texts live in the settings table.
+     */
+    public function updateIntroPopup(wsit_Request $request): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/settings');
+        }
+
+        $this->settingModel->set('intro_enabled', $request->input('intro_enabled') === '1' ? '1' : '0');
+        $this->settingModel->set('intro_media_type', $request->input('intro_media_type') === 'video' ? 'video' : 'image');
+
+        foreach ([ 'intro_title_en', 'intro_title_bn', 'intro_text_en', 'intro_text_bn', 'intro_cta_label_en', 'intro_cta_label_bn' ] as $key) {
+            $this->settingModel->set($key, mb_substr(trim((string)$request->input($key, '')), 0, 400));
+        }
+
+        $this->settingModel->set('intro_cta_url', mb_substr(trim((string)$request->input('intro_cta_url', '')), 0, 300));
+        $this->settingModel->set('intro_delay', (string)max(0, min(10, (int)$request->input('intro_delay', 1))));
+        $this->settingModel->set('intro_repeat_days', (string)max(0, min(365, (int)$request->input('intro_repeat_days', 1))));
+
+        if ($request->input('remove_intro_image') === '1') {
+            $this->settingModel->set('intro_image', '');
+        }
+        if ($request->input('remove_intro_video') === '1') {
+            $this->settingModel->set('intro_video', '');
+        }
+
+        $error = '';
+
+        $image = $request->file('intro_image');
+        if ($image !== null && ($image['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $path = $this->storeIntroMedia($image, 'image');
+            if ($path === '') {
+                $error = 'The intro image was not saved. Use JPG, PNG, WebP or GIF, max 5 MB.';
+            } else {
+                $this->settingModel->set('intro_image', $path);
+            }
+        }
+
+        $video = $request->file('intro_video');
+        if ($error === '' && $video !== null && ($video['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $path = $this->storeIntroMedia($video, 'video');
+            if ($path === '') {
+                $error = 'The intro video was not saved. Use MP4 or WebM, max 25 MB.';
+            } else {
+                $this->settingModel->set('intro_video', $path);
+            }
+        }
+
+        if ($error !== '') {
+            $this->flash('error', $error);
+        } else {
+            $this->flash('success', 'Intro popup saved.');
+        }
+        $this->redirect('/mf-dashboard/settings');
+    }
+
+    /**
+     * Store one intro image or video in public/assets and return its path
+     * relative to public/ ('' when the file is rejected).
+     */
+    private function storeIntroMedia(array $file, string $kind): string
+    {
+        $tmp = (string)($file['tmp_name'] ?? '');
+        if ($tmp === '' || !is_uploaded_file($tmp)) {
+            return '';
+        }
+
+        if ($kind === 'image') {
+            $allowed = [
+                'image/jpeg' => 'jpg',
+                'image/png'  => 'png',
+                'image/gif'  => 'gif',
+                'image/webp' => 'webp',
+            ];
+            $limit   = 5 * 1024 * 1024;
+            $folder  = 'assets/img/uploads';
+            $prefix  = 'intro-';
+        } else {
+            $allowed = [
+                'video/mp4'       => 'mp4',
+                'video/webm'      => 'webm',
+                'video/quicktime' => 'mov',
+            ];
+            $limit  = 25 * 1024 * 1024;
+            $folder = 'assets/video';
+            $prefix = 'intro-';
+        }
+
+        if ((int)($file['size'] ?? 0) > $limit) {
+            return '';
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime  = $finfo->file($tmp) ?: '';
+        $ext   = $allowed[$mime] ?? null;
+        if ($ext === null) {
+            return '';
+        }
+
+        $dir = public_path($folder);
+        if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
+            return '';
+        }
+
+        $name = $prefix . date('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.' . $ext;
+        if (!move_uploaded_file($tmp, $dir . DIRECTORY_SEPARATOR . $name)) {
+            return '';
+        }
+
+        return $folder . '/' . $name;
+    }
+
     public function updateCheckoutCities(wsit_Request $request): void
     {
         if (!verify_csrf($request->input('_token'))) {

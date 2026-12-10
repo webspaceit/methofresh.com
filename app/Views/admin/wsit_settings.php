@@ -1019,6 +1019,173 @@ $isUrlMismatch = $globalLocale !== app_locale();
         </script>
     </div>
 
+    <!-- ── Intro popup (image or video) ── -->
+    <?php
+    $introCfg    = intro_popup_config();
+    $introImage  = site_setting('intro_image', '');
+    $introVideo  = site_setting('intro_video', '');
+    $introField  = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none';
+    ?>
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="2" y="4" width="20" height="16" rx="3"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 9l5 3-5 3V9z"/>
+                </svg>
+            </span>
+            <div>
+                <h2 class="font-bold text-stone-900">Intro popup</h2>
+                <p class="text-xs text-stone-500 mt-0.5">Announcement popup with an image or a video, shown when a visitor opens the storefront.</p>
+            </div>
+            <?php if ($introCfg['enabled']): ?>
+            <span class="ml-auto shrink-0 text-[10px] font-bold uppercase tracking-wide bg-brand-600 text-white px-2 py-0.5 rounded-full">Active</span>
+            <?php endif; ?>
+        </div>
+
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/settings/intro-popup')) ?>" enctype="multipart/form-data" class="p-5 space-y-5">
+            <?= csrf_field() ?>
+
+            <label class="flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition <?= $introCfg['enabled'] ? 'border-brand-500 bg-brand-50' : 'border-stone-200 hover:border-stone-300' ?>">
+                <input type="checkbox" name="intro_enabled" value="1" <?= $introCfg['enabled'] ? 'checked' : '' ?> class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500">
+                <div class="flex-1">
+                    <p class="font-bold text-stone-900 text-sm">Show intro popup on the storefront</p>
+                    <p class="text-xs text-stone-500 mt-0.5">Needs an image or a video saved below. The popup stays off until it has media.</p>
+                </div>
+            </label>
+
+            <!-- Media type -->
+            <div>
+                <p class="text-xs font-semibold text-stone-600 mb-2">Popup media</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition <?= $introCfg['type'] === 'image' ? 'border-brand-500 bg-brand-50' : 'border-stone-200 hover:border-stone-300' ?>">
+                        <input type="radio" name="intro_media_type" value="image" <?= $introCfg['type'] === 'image' ? 'checked' : '' ?> class="w-4 h-4 text-brand-600 focus:ring-brand-500">
+                        <span class="text-sm font-semibold text-stone-800">Image</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition <?= $introCfg['type'] === 'video' ? 'border-brand-500 bg-brand-50' : 'border-stone-200 hover:border-stone-300' ?>">
+                        <input type="radio" name="intro_media_type" value="video" <?= $introCfg['type'] === 'video' ? 'checked' : '' ?> class="w-4 h-4 text-brand-600 focus:ring-brand-500">
+                        <span class="text-sm font-semibold text-stone-800">Video</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Current media -->
+            <?php if ($introImage !== '' || $introVideo !== ''): ?>
+            <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-3">
+                <p class="text-xs font-semibold text-stone-600">Current media</p>
+                <?php if ($introImage !== ''): ?>
+                <div class="flex items-center gap-3">
+                    <img src="<?= e(public_url($introImage)) ?>" alt="" class="h-16 w-24 object-cover rounded-lg border border-stone-200 bg-white">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-semibold text-stone-700 truncate"><?= e(basename($introImage)) ?></p>
+                        <label class="mt-1 inline-flex items-center gap-2 text-xs text-red-600">
+                            <input type="checkbox" name="remove_intro_image" value="1" class="h-4 w-4 rounded border-red-300 text-red-500 focus:ring-red-400">
+                            Remove image
+                        </label>
+                    </div>
+                </div>
+                <?php endif; ?>
+                <?php if ($introVideo !== ''): ?>
+                <div class="flex items-center gap-3">
+                    <video src="<?= e(public_url($introVideo)) ?>" muted playsinline preload="metadata"
+                           class="h-16 w-24 object-cover rounded-lg border border-stone-200 bg-black"></video>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-semibold text-stone-700 truncate"><?= e(basename($introVideo)) ?></p>
+                        <label class="mt-1 inline-flex items-center gap-2 text-xs text-red-600">
+                            <input type="checkbox" name="remove_intro_video" value="1" class="h-4 w-4 rounded border-red-300 text-red-500 focus:ring-red-400">
+                            Remove video
+                        </label>
+                    </div>
+                </div>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Replace image</label>
+                    <input type="file" name="intro_image" accept="image/png,image/jpeg,image/gif,image/webp"
+                           class="block w-full text-sm text-stone-600 file:mr-3 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                    <p class="text-xs text-stone-400 mt-1">JPG, PNG, WebP or GIF — max 5 MB.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Replace video</label>
+                    <input type="file" name="intro_video" accept="video/mp4,video/webm,video/quicktime" data-no-media-picker
+                           class="block w-full text-sm text-stone-600 file:mr-3 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                    <p class="text-xs text-stone-400 mt-1">MP4 or WebM — max 25 MB. Keep it short (5–15 seconds).</p>
+                </div>
+            </div>
+
+            <!-- Texts -->
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Title (<?= e(trans('admin_lang_en')) ?>)</label>
+                    <input type="text" name="intro_title_en" value="<?= e(site_setting('intro_title_en', '')) ?>" maxlength="120"
+                           placeholder="Fresh from the farm" class="<?= $introField ?>">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Title (<?= e(trans('admin_lang_bn')) ?>)</label>
+                    <input type="text" name="intro_title_bn" value="<?= e(site_setting('intro_title_bn', '')) ?>" maxlength="120"
+                           placeholder="খামার থেকে তাজা" class="<?= $introField ?> font-bengali">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Text (<?= e(trans('admin_lang_en')) ?>)</label>
+                    <textarea name="intro_text_en" rows="3" maxlength="400" placeholder="Pure gur, spices and flour, delivered to your door."
+                              class="<?= $introField ?>"><?= e(site_setting('intro_text_en', '')) ?></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Text (<?= e(trans('admin_lang_bn')) ?>)</label>
+                    <textarea name="intro_text_bn" rows="3" maxlength="400" placeholder="খাঁটি গুড়, মসলা ও আটা — আপনার দরজায়।"
+                              class="<?= $introField ?> font-bengali"><?= e(site_setting('intro_text_bn', '')) ?></textarea>
+                </div>
+            </div>
+            <p class="text-xs text-stone-400 -mt-2">The Bengali storefront shows the Bengali text. The English storefront shows the English text. An empty translation falls back to the other language.</p>
+
+            <!-- Button -->
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Button label (<?= e(trans('admin_lang_en')) ?>)</label>
+                    <input type="text" name="intro_cta_label_en" value="<?= e(site_setting('intro_cta_label_en', '')) ?>" maxlength="40"
+                           placeholder="Shop now" class="<?= $introField ?>">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Button label (<?= e(trans('admin_lang_bn')) ?>)</label>
+                    <input type="text" name="intro_cta_label_bn" value="<?= e(site_setting('intro_cta_label_bn', '')) ?>" maxlength="40"
+                           placeholder="এখনই কিনুন" class="<?= $introField ?> font-bengali">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-stone-600 mb-1">Button link</label>
+                <input type="text" name="intro_cta_url" value="<?= e(site_setting('intro_cta_url', '')) ?>" maxlength="300"
+                       placeholder="/products" class="<?= $introField ?>">
+                <p class="text-xs text-stone-400 mt-1">A site path like <code>/products</code> or a full https:// link. The button is hidden when this is empty.</p>
+            </div>
+
+            <!-- Timing -->
+            <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Show after (seconds)</label>
+                    <input type="number" name="intro_delay" min="0" max="10" value="<?= (int)$introCfg['delay'] ?>"
+                           class="<?= $introField ?>">
+                    <p class="text-xs text-stone-400 mt-1">Small delay lets the page paint first (0–10).</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1">Do not show again for (days)</label>
+                    <input type="number" name="intro_repeat_days" min="0" max="365" value="<?= (int)$introCfg['repeat_days'] ?>"
+                           class="<?= $introField ?>">
+                    <p class="text-xs text-stone-400 mt-1">0 = show on every visit. 1 = once a day.</p>
+                </div>
+            </div>
+
+            <div class="pt-1">
+                <button type="submit"
+                        class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 text-sm font-bold transition">
+                    <?= e(trans('admin_save')) ?>
+                </button>
+            </div>
+        </form>
+    </div>
+
     <!-- ── Recent order popup ── -->
     <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
