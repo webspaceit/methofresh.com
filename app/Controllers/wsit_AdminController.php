@@ -674,7 +674,9 @@ class wsit_AdminController extends wsit_Controller
 
             $fields = [];
             $status = strtolower(trim((string)($response['data']['delivery_status'] ?? '')));
-            if ($status !== '') {
+            // "unknown" means Steadfast has no state for the parcel yet; keep
+            // the saved label instead of overwriting it with nothing useful.
+            if ($status !== '' && $status !== 'unknown') {
                 $fields['steadfast_status'] = mb_substr($status, 0, 50);
             }
             $tracking = trim((string)($response['data']['tracking_code'] ?? ''));
