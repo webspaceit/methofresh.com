@@ -8,11 +8,33 @@ class wsit_Product extends wsit_Model
 {
     protected string $table = 'products';
     private string $categories;
+    private string $imagesTable;
 
     public function __construct()
     {
         parent::__construct();
         $this->categories = table('categories');
+        $this->imagesTable = table('product_images');
+    }
+
+    public function imagesForProduct(int $productId): array
+    {
+        return $this->fetchAll(
+            "SELECT image FROM {$this->imagesTable} WHERE product_id = ? ORDER BY sort_order, id",
+            [$productId]
+        );
+    }
+
+    public function addImages(int $productId, array $images): void
+    {
+        if (!$images) {
+            return;
+        }
+        $stmt = $this->pdo->prepare("INSERT INTO {$this->imagesTable} (product_id, image, sort_order) VALUES (?, ?, ?)");
+        $next = (int)$this->fetchColumn("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM {$this->imagesTable} WHERE product_id = ?", [$productId]);
+        foreach ($images as $image) {
+            $stmt->execute([$productId, $image, $next++]);
+        }
     }
 
     public function find(int $id): ?array

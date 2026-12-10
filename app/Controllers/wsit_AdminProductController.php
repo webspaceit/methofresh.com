@@ -168,6 +168,7 @@ class wsit_AdminProductController extends wsit_Controller
             'product'   => null,
             'categories'=> $categories,
             'variants'  => [],
+            'productImages' => [],
         ], 'wsit_admin_material');
     }
 
@@ -184,6 +185,7 @@ class wsit_AdminProductController extends wsit_Controller
             'product'   => $product,
             'categories'=> $categories,
             'variants'  => $this->variantModel->forProduct($id, false),
+            'productImages' => $this->productModel->imagesForProduct($id),
         ], 'wsit_admin_material');
     }
 
@@ -232,12 +234,16 @@ class wsit_AdminProductController extends wsit_Controller
         $data = $this->collectData($request);
         $data['slug'] = $this->uniqueSlug($data['slug']);
 
-        $image = $this->handleUpload($request);
-        if ($image !== null) {
-            $data['image'] = $image;
+        $primaryImage = $this->handleUpload($request);
+        $images = $this->handleUploads($request);
+        if ($primaryImage !== null) {
+            $data['image'] = $primaryImage;
+        } elseif ($images) {
+            $data['image'] = array_shift($images);
         }
 
         $newId = $this->productModel->create($data);
+        $this->productModel->addImages($newId, $images);
         $this->variantModel->sync($newId, $request->inputArray('variants'));
         $this->flash('success', trans('admin_product_saved'));
         $this->redirect('/mf-dashboard/products');
@@ -253,12 +259,14 @@ class wsit_AdminProductController extends wsit_Controller
         $data = $this->collectData($request);
         $data['slug'] = $this->uniqueSlug($data['slug'], $id);
 
-        $image = $this->handleUpload($request);
-        if ($image !== null) {
-            $data['image'] = $image;
+        $primaryImage = $this->handleUpload($request);
+        $images = $this->handleUploads($request);
+        if ($primaryImage !== null) {
+            $data['image'] = $primaryImage;
         }
 
         $this->productModel->update($id, $data);
+        $this->productModel->addImages($id, $images);
         $this->variantModel->sync($id, $request->inputArray('variants'));
         $this->flash('success', trans('admin_product_saved'));
         $this->redirect('/mf-dashboard/products/' . $id . '/edit');
@@ -358,28 +366,50 @@ class wsit_AdminProductController extends wsit_Controller
         return $slug;
     }
 
+    private function storeImage(string $tmpName): ?string
+    {
+        $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $type = $finfo->file($tmpName) ?: '';
+        if (!isset($allowed[$type])) {
+            return null;
+        }
+        $name = 'prod_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $allowed[$type];
+        if (!move_uploaded_file($tmpName, public_path('assets/img/' . $name))) {
+            return null;
+        }
+        $path = 'assets/img/' . $name;
+        image_watermark_apply($path);
+        return $path;
+    }
+
     private function handleUpload(wsit_Request $request): ?string
     {
         $file = $request->file('image');
         if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             return null;
         }
+        return $this->storeImage((string)($file['tmp_name'] ?? ''));
+    }
 
-        $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
-        $tmpName = (string)($file['tmp_name'] ?? '');
-        $finfo   = new \finfo(FILEINFO_MIME_TYPE);
-        $type    = $finfo->file($tmpName) ?: ($file['type'] ?? '');
-        if (!isset($allowed[$type])) {
-            return null;
+    private function handleUploads(wsit_Request $request): array
+    {
+        $files = $request->file('images');
+        if (!is_array($files) || !isset($files['name']) || !is_array($files['name'])) {
+            return [];
         }
 
-        $name = 'prod_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $allowed[$type];
-        $target = public_path('assets/img/' . $name);
-        if (!move_uploaded_file($tmpName, $target)) {
-            return null;
+        $saved = [];
+        foreach ($files['name'] as $index => $_originalName) {
+            if (($files['error'][$index] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                continue;
+            }
+            $tmpName = (string)($files['tmp_name'][$index] ?? '');
+            $path = $this->storeImage($tmpName);
+            if ($path !== null) {
+                $saved[] = $path;
+            }
         }
-        // Write the watermarked copy straight away; image_url() then serves it.
-        image_watermark_apply('assets/img/' . $name);
-        return 'assets/img/' . $name;
+        return $saved;
     }
 }

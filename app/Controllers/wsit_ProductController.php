@@ -455,6 +455,10 @@ class wsit_ProductController extends wsit_Controller
             'product'         => $product,
             'related'         => $related,
             'variants'        => $this->variantModel->forProduct((int)$product['id']),
+            'productImages'   => array_values(array_filter(array_map(
+                static fn(array $row): string => (string)$row['image'],
+                $this->productModel->imagesForProduct((int)$product['id'])
+            ))),
         ]);
     }
 

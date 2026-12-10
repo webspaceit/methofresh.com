@@ -153,10 +153,21 @@ $variantJson = json_encode($variantRows, JSON_UNESCAPED_UNICODE) ?: '[]';
 
         <div class="grid sm:grid-cols-3 gap-4 items-center">
             <div>
-                <label class="text-xs font-semibold text-stone-500"><?= e(trans('admin_import_file')) ?></label>
-                <input type="file" name="image" accept="image/*" class="mt-1 block w-full text-sm text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                <label class="text-xs font-semibold text-stone-500">Main product image</label>
+                <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" class="mt-1 block w-full text-sm text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                <p class="mt-1 text-[11px] text-stone-400">Choose a new file to <?= $isEdit ? 'replace' : 'set' ?> the main image.</p>
                 <?php if (!empty($p['image'])): ?>
-                <p class="mt-1 text-[11px] text-green-600">✓ <?= basename($p['image']) ?></p>
+                <img src="<?= e(image_url($p['image'], '', 96)) ?>" alt="Main product image" class="mt-2 h-14 w-14 rounded-lg border object-cover">
+                <?php endif; ?>
+                <label class="mt-4 block text-xs font-semibold text-stone-500">Additional product images</label>
+                <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="mt-1 block w-full text-sm text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                <p class="mt-1 text-[11px] text-stone-400">Select multiple images to add to the product gallery.</p>
+                <?php if (!empty($productImages)): ?>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    <?php foreach ($productImages as $productImage): ?>
+                    <img src="<?= e(image_url($productImage['image'], '', 96)) ?>" alt="Product image" class="h-14 w-14 rounded-lg border object-cover">
+                    <?php endforeach; ?>
+                </div>
                 <?php endif; ?>
             </div>
             <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">

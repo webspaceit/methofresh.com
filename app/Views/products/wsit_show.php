@@ -3,6 +3,9 @@ $priceInfo = price_display($product);
 $productName = $product['name'] ?? '';
 $image = $product['image'] ?? '';
 $imgUrl = image_url($image, $productName, 600);
+$galleryImages = array_values(array_unique(array_merge([$image], $productImages ?? [])));
+$galleryImages = array_values(array_filter($galleryImages, static fn($path) => is_string($path) && $path !== ''));
+$galleryUrls = array_map(static fn($path) => image_url($path, $productName, 900), $galleryImages);
 $inStock = (int)($product['stock'] ?? 0) > 0;
 $productPrice = $priceInfo['current'];
 $currency = app_locale() === 'bn' ? 'BDT' : 'USD';
@@ -68,10 +71,21 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
 
     <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
         <!-- Image -->
-        <div class="relative rounded-3xl overflow-hidden bg-honey-100/40 border border-honey-600/15 aspect-square lg:sticky lg:top-24">
-            <img src="<?= e($imgUrl) ?>" alt="<?= e($product['name']) ?>" class="w-full h-full object-cover">
+        <div class="lg:sticky lg:top-24 self-start" x-data="{ activeImage: <?= e(json_encode($galleryUrls[0] ?? $imgUrl)) ?> }">
+            <div class="relative rounded-3xl overflow-hidden bg-honey-100/40 border border-honey-600/15 aspect-square">
+            <img :src="activeImage" src="<?= e($imgUrl) ?>" alt="<?= e($product['name']) ?>" class="w-full h-full object-cover">
             <?php if ($priceInfo['discount'] > 0): ?>
             <span class="absolute top-4 left-4 bg-red-600 text-white text-sm font-bold px-3 py-1.5 rounded-xl">-<?= e(format_number((int)$priceInfo['discount'])) ?>%</span>
+            <?php endif; ?>
+            </div>
+            <?php if (count($galleryUrls) > 1): ?>
+            <div class="mt-3 flex flex-wrap gap-2" aria-label="Product images">
+                <?php foreach ($galleryUrls as $galleryUrl): ?>
+                <button type="button" @click="activeImage = <?= e(json_encode($galleryUrl)) ?>" class="h-16 w-16 overflow-hidden rounded-xl border border-honey-600/20 hover:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <img src="<?= e($galleryUrl) ?>" alt="<?= e($product['name']) ?>" class="h-full w-full object-cover">
+                </button>
+                <?php endforeach; ?>
+            </div>
             <?php endif; ?>
         </div>
 
