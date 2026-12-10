@@ -147,6 +147,22 @@ class wsit_Conversation extends wsit_Model
         return $ts !== false && $ts >= time() - 86400;
     }
 
+    /**
+     * Remove the Messenger thread for a PSID after a Meta data-deletion
+     * request. Returns the number of threads removed.
+     */
+    public function deleteByPsid(string $psid): int
+    {
+        if ($psid === '') {
+            return 0;
+        }
+        $stmt = $this->query(
+            "DELETE FROM {$this->table} WHERE channel = 'messenger' AND psid = ?",
+            [$psid]
+        );
+        return $stmt->rowCount();
+    }
+
     public function all(string $status = '', int $limit = 30, int $offset = 0): array
     {
         $where = '';

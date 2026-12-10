@@ -155,6 +155,22 @@ class wsit_MessageLog extends wsit_Model
         );
     }
 
+    /**
+     * Remove every logged message for one recipient (used by the Meta
+     * data-deletion callback). Returns the number of rows removed.
+     */
+    public function deleteByRecipient(string $channel, string $recipient): int
+    {
+        if (!in_array($channel, ['whatsapp', 'messenger'], true) || $recipient === '') {
+            return 0;
+        }
+        $stmt = $this->query(
+            "DELETE FROM {$this->table} WHERE channel = ? AND recipient = ?",
+            [$channel, $recipient]
+        );
+        return $stmt->rowCount();
+    }
+
     public function deleteOlderThan(int $days): int
     {
         $days = max(1, $days);

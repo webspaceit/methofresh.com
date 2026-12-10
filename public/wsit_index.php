@@ -194,6 +194,8 @@ $router->addRaw('GET',  '/api/whatsapp/webhook',           [wsit_WhatsAppWebhook
 $router->addRaw('POST', '/api/whatsapp/webhook',           [wsit_WhatsAppWebhookController::class, 'handle']);
 $router->addRaw('GET',  '/api/messenger/webhook',          [wsit_MessengerWebhookController::class, 'verify']);
 $router->addRaw('POST', '/api/messenger/webhook',          [wsit_MessengerWebhookController::class, 'handle']);
+$router->addRaw('GET',  '/api/messenger/data-deletion',     [wsit_MessengerWebhookController::class, 'deletionStatus']);
+$router->addRaw('POST', '/api/messenger/data-deletion',     [wsit_MessengerWebhookController::class, 'dataDeletion']);
 
 // ---- Errors ----
 $router->get('/404',                               [wsit_ErrorController::class, 'notFound']);
