@@ -8,6 +8,7 @@ $fbReady  = (bool)($fbReady ?? false);
 $waWebhookUrl = (string)($waWebhookUrl ?? '');
 $fbWebhookUrl = (string)($fbWebhookUrl ?? '');
 $enabled  = (string)($values['enabled'] ?? '0') === '1';
+$msgDefaults = (array)($msgDefaults ?? []);
 
 $v = static fn(string $key, string $default = ''): string => (string)($values[$key] ?? $default);
 
@@ -197,6 +198,41 @@ $input = static function (string $name, string $label, string $value, string $ty
                 </button>
             </div>
             <p class="font-body-sm text-body-sm text-on-surface-variant mt-1"><?= e($L('Subscribe to messages, messaging_postbacks and message_deliveries.', 'messages, messaging_postbacks ও message_deliveries ইভেন্টে সাবস্ক্রাইব করুন।')) ?></p>
+        </div>
+    </section>
+
+    <!-- Chatbot message texts -->
+    <section class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[22px] text-tertiary">chat_bubble</span>
+            <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold"><?= e($L('Chatbot messages', 'চ্যাটবটের মেসেজ')) ?></h2>
+        </div>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">
+            <?= e($L(
+                'Edit the replies the bot sends. Leave a box empty to use the built-in text shown in it. {app} becomes the site name, {query} becomes what the customer typed.',
+                'বট যে রিপ্লাই পাঠায় তা এখানে বদলান। ঘর খালি রাখলে ভেতরে দেখানো ডিফল্ট টেক্সট ব্যবহার হবে। {app} = সাইটের নাম, {query} = গ্রাহক যা লিখেছেন।'
+            )) ?>
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+            <?php
+            $area = static function (string $name, string $label, string $value, string $default) use ($L): void {
+                ?>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label-md text-label-md text-on-surface font-semibold"><?= e($label) ?></span>
+                    <textarea name="<?= e($name) ?>" rows="3" placeholder="<?= e($default) ?>"
+                              class="rounded-xl border border-surface-container-high bg-surface px-3 py-2.5 font-body-sm text-body-sm text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/40"><?= e($value) ?></textarea>
+                </label>
+                <?php
+            };
+            $area('msg_welcome', $L('Welcome + menu', 'স্বাগতম ও মেনু'), $v('msg_welcome'), (string)($msgDefaults['msg_welcome'] ?? ''));
+            $area('msg_menu_fallback', $L('Menu (not understood)', 'মেনু (বুঝতে পারেনি)'), $v('msg_menu_fallback'), (string)($msgDefaults['msg_menu_fallback'] ?? ''));
+            $area('msg_order_prompt', $L('Ask for order number', 'অর্ডার নম্বর চাওয়া'), $v('msg_order_prompt'), (string)($msgDefaults['msg_order_prompt'] ?? ''));
+            $area('msg_handover', $L('Agent handover', 'এজেন্ট হ্যান্ডঅভার'), $v('msg_handover'), (string)($msgDefaults['msg_handover'] ?? ''));
+            $area('msg_product_prompt', $L('Ask for product name', 'পণ্যের নাম চাওয়া'), $v('msg_product_prompt'), (string)($msgDefaults['msg_product_prompt'] ?? ''));
+            $area('msg_product_header', $L('Product results title', 'পণ্যের ফলাফলের শিরোনাম'), $v('msg_product_header'), (string)($msgDefaults['msg_product_header'] ?? ''));
+            $area('msg_product_none', $L('No product found', 'পণ্য পাওয়া যায়নি'), $v('msg_product_none'), (string)($msgDefaults['msg_product_none'] ?? ''));
+            $area('msg_product_footer', $L('After product list', 'পণ্য তালিকার পরে'), $v('msg_product_footer'), (string)($msgDefaults['msg_product_footer'] ?? ''));
+            ?>
         </div>
     </section>
 

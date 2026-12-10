@@ -209,7 +209,7 @@ class IncomingMessageHandler
             $this->send(
                 $channel,
                 $to,
-                "অর্ডারের সর্বশেষ অবস্থা জানতে আপনার অর্ডার নম্বরটি পাঠান।\nউদাহরণ: MF-261021-AB12CD",
+                $this->text('msg_order_prompt'),
                 [['id' => 'human', 'title' => 'এজেন্টের সাথে কথা']]
             );
             return;
@@ -248,7 +248,7 @@ class IncomingMessageHandler
             $this->send(
                 $channel,
                 $to,
-                "কোন পণ্যটি খুঁজছেন? নাম লিখে পাঠান — যেমন: গুড়, হলুদ গুঁড়া, চালের আটা।"
+                $this->text('msg_product_prompt')
             );
             return;
         }
@@ -258,15 +258,14 @@ class IncomingMessageHandler
             $this->send(
                 $channel,
                 $to,
-                "দুঃখিত, \"{$query}\" নামে কোনো পণ্য পাওয়া যায়নি।\n"
-                . 'অন্য নামে খুঁজুন বা "এজেন্ট" লিখে আমাদের সাথে কথা বলুন।',
+                $this->text('msg_product_none', ['{query}' => $query]),
                 [['id' => 'human', 'title' => 'এজেন্টের সাথে কথা']]
             );
             return;
         }
 
         $base = rtrim((string)config('app.base_url', ''), '/');
-        $lines = ["🔎 \"{$query}\" এর জন্য পাওয়া গেল:"];
+        $lines = [$this->text('msg_product_header', ['{query}' => $query])];
         $currency = '৳';
 
         foreach ($matches as $product) {
@@ -283,7 +282,7 @@ class IncomingMessageHandler
             $lines[] = "\n• {$name} — {$priceText}\n{$link}";
         }
 
-        $lines[] = "\nঅর্ডার করতে ওয়েবসাইটে যান অথবা \"এজেন্ট\" লিখুন।";
+        $lines[] = "\n" . $this->text('msg_product_footer');
         $this->send($channel, $to, implode('', $lines));
     }
 
@@ -294,7 +293,7 @@ class IncomingMessageHandler
         $this->send(
             $channel,
             $to,
-            'ধন্যবাদ! আপনার অনুরোধ আমাদের কাছে পৌঁছেছে। আমাদের একজন প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।'
+            $this->text('msg_handover')
         );
 
         try {
@@ -312,9 +311,7 @@ class IncomingMessageHandler
 
     private function sendMenu(string $channel, string $to, bool $fallback = false): void
     {
-        $text = $fallback
-            ? "দুঃখিত, আমি বুঝতে পারিনি। নিচের অপশন থেকে বেছে নিন অথবা \"এজেন্ট\" লিখুন।"
-            : "আসসালামু আলাইকুম! " . app_name() . "-এ আপনাকে স্বাগতম।\nকীভাবে সাহায্য করতে পারি?";
+        $text = $this->text($fallback ? 'msg_menu_fallback' : 'msg_welcome');
 
         $this->send($channel, $to, $text, [
             ['id' => 'order_status', 'title' => 'অর্ডার স্ট্যাটাস'],
@@ -421,6 +418,22 @@ class IncomingMessageHandler
     /**
      * Strip conversational filler so "গুড়ের দাম কত" becomes "গুড়".
      */
+    /**
+     * A dashboard-editable bot reply. An empty setting keeps the built-in
+     * default from MessagingConfig::chatbotDefaults().
+     *
+     * @param array<string,string> $replace
+     */
+    private function text(string $key, array $replace = []): string
+    {
+        $text = trim($this->config->get($key, ''));
+        if ($text === '') {
+            $text = MessagingConfig::chatbotDefaults()[$key] ?? '';
+        }
+
+        return strtr($text, $replace + ['{app}' => app_name()]);
+    }
+
     /**
      * True when the text is one of the chatbot's own menu labels, sent back
      * by a button tap or quick reply.

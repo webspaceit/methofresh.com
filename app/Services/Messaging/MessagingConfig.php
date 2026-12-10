@@ -49,7 +49,7 @@ class MessagingConfig
             'fb_app_secret'              => '',
             'fb_verify_token'            => '',
             'admin_alert_phone'          => '',
-        ];
+        ] + self::chatbotDefaults();
 
         $values = $defaults;
 
@@ -85,6 +85,28 @@ class MessagingConfig
         }
 
         return $values;
+    }
+
+    /**
+     * Built-in chatbot replies. The dashboard can replace each one; an empty
+     * setting keeps the text below, so the bot always has something to say.
+     *
+     * Placeholders: {app} = site name, {query} = the customer's search text.
+     *
+     * @return array<string,string>
+     */
+    public static function chatbotDefaults(): array
+    {
+        return [
+            'msg_welcome'          => "আসসালামু আলাইকুম! {app}-এ আপনাকে স্বাগতম।\nকীভাবে সাহায্য করতে পারি?",
+            'msg_menu_fallback'    => "দুঃখিত, আমি বুঝতে পারিনি। নিচের অপশন থেকে বেছে নিন অথবা \"এজেন্ট\" লিখুন।",
+            'msg_product_header'   => "🔎 \"{query}\" এর জন্য পাওয়া গেল:",
+            'msg_product_prompt'   => "কোন পণ্যটি খুঁজছেন? নাম লিখে পাঠান — যেমন: গুড়, হলুদ গুঁড়া, চালের আটা।",
+            'msg_product_none'     => "দুঃখিত, \"{query}\" নামে কোনো পণ্য পাওয়া যায়নি।\nঅন্য নামে খুঁজুন বা \"এজেন্ট\" লিখে আমাদের সাথে কথা বলুন।",
+            'msg_product_footer'   => "অর্ডার করতে ওয়েবসাইটে যান অথবা \"এজেন্ট\" লিখুন।",
+            'msg_order_prompt'     => "অর্ডারের সর্বশেষ অবস্থা জানতে আপনার অর্ডার নম্বরটি পাঠান।\nউদাহরণ: MF-261021-AB12CD",
+            'msg_handover'         => "ধন্যবাদ! আপনার অনুরোধ আমাদের কাছে পৌঁছেছে। আমাদের একজন প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।",
+        ];
     }
 
     public function get(string $key, string $default = ''): string

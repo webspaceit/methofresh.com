@@ -46,6 +46,7 @@ class wsit_AdminMessagingController extends wsit_Controller
             'conversationStats' => $this->conversationModel->countByStatus(),
             'waWebhookUrl'   => $base . '/api/whatsapp/webhook',
             'fbWebhookUrl'   => $base . '/api/messenger/webhook',
+            'msgDefaults'    => MessagingConfig::chatbotDefaults(),
             'waReady'        => $config->whatsAppReady(),
             'fbReady'        => $config->messengerReady(),
         ], 'wsit_admin_material');
