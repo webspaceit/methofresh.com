@@ -241,7 +241,10 @@ class IncomingMessageHandler
     {
         $query = $this->extractProductQuery($text);
 
-        if ($query === '') {
+        // A tap on the "পণ্য খুঁজুন" menu button is a request to start a
+        // search, not a product name. Ask for the name instead of searching
+        // the button label itself.
+        if ($query === '' || $this->isMenuLabel($text)) {
             $this->send(
                 $channel,
                 $to,
@@ -405,6 +408,22 @@ class IncomingMessageHandler
     /**
      * Strip conversational filler so "গুড়ের দাম কত" becomes "গুড়".
      */
+    /**
+     * True when the text is one of the chatbot's own menu labels, sent back
+     * by a button tap or quick reply.
+     */
+    private function isMenuLabel(string $text): bool
+    {
+        $text = mb_strtolower(trim($text), 'UTF-8');
+        $labels = [
+            'পণ্য খুঁজুন', 'পণ্য', 'products', 'product',
+            'অর্ডার স্ট্যাটাস', 'order_status',
+            'এজেন্ট', 'human',
+        ];
+
+        return in_array($text, $labels, true);
+    }
+
     private function extractProductQuery(string $text): string
     {
         $query = trim($text);
