@@ -20,6 +20,27 @@ $statusLabels = [
     'delivered'  => trans('status_delivered'),
     'cancelled'  => trans('status_cancelled'),
 ];
+
+// One cell for the courier column: the Steadfast status and tracking code.
+$courierCell = static function (array $order): string {
+    if (trim((string)($order['steadfast_consignment_id'] ?? '')) === '') {
+        return '<span class="font-label-sm text-label-sm text-on-surface-variant">'
+            . e(trans('admin_delivery_not_sent')) . '</span>';
+    }
+
+    $label = steadfast_status_label((string)($order['steadfast_status'] ?? ''));
+    $tracking = trim((string)($order['steadfast_tracking_code'] ?? ''));
+
+    $html = '<div class="flex flex-col gap-0.5">'
+        . '<span class="font-label-sm text-label-sm font-bold text-on-surface">'
+        . e($label !== '' ? $label : '—') . '</span>';
+    if ($tracking !== '') {
+        $html .= '<span class="font-mono font-body-sm text-body-sm text-on-surface-variant">'
+            . e($tracking) . '</span>';
+    }
+
+    return $html . '</div>';
+};
 ?>
 <div class="flex flex-col gap-space-lg">
 <!-- Page header -->
@@ -38,6 +59,34 @@ $statusLabels = [
         <a class="px-3 py-1.5 rounded-lg <?= $filter === 'delivered' ? 'bg-surface-container-lowest text-primary font-bold shadow-xs' : 'text-on-surface-variant hover:text-on-surface transition-colors' ?>" href="<?= e(locale_url('/mf-dashboard/delivery-tracking?filter=delivered')) ?>"><?= e(trans('admin_recent_delivered')) ?></a>
         <a class="px-3 py-1.5 rounded-lg <?= $filter === 'all' ? 'bg-surface-container-lowest text-primary font-bold shadow-xs' : 'text-on-surface-variant hover:text-on-surface transition-colors' ?>" href="<?= e(locale_url('/mf-dashboard/delivery-tracking?filter=all')) ?>"><?= e(trans('admin_all_orders')) ?></a>
     </div>
+</section>
+
+<?php
+$steadfastReady = (bool)($steadfastReady ?? false);
+$sync = is_array($sync ?? null) ? $sync : ['checked' => 0, 'failed' => 0];
+?>
+<section class="flex flex-wrap items-center justify-between gap-space-sm px-space-md py-3 rounded-xl <?= $steadfastReady ? 'bg-tertiary-fixed text-tertiary-container' : 'bg-surface-container-high text-on-surface-variant' ?>">
+    <div class="flex items-center gap-2 font-body-sm text-body-sm">
+        <span class="material-symbols-outlined text-[20px]">local_shipping</span>
+        <span>
+            <?php if (!$steadfastReady): ?>
+            <?= e(trans('admin_delivery_courier_off')) ?>
+            <?php elseif ((int)$sync['checked'] > 0): ?>
+            <?= e(trans('admin_delivery_courier_synced', ['count' => format_number((int)$sync['checked'])])) ?>
+            <?php if ((int)$sync['failed'] > 0): ?>
+            <?= e(trans('admin_delivery_courier_failed', ['count' => format_number((int)$sync['failed'])])) ?>
+            <?php endif; ?>
+            <?php else: ?>
+            <?= e(trans('admin_delivery_courier_saved')) ?>
+            <?php endif; ?>
+        </span>
+    </div>
+    <?php if ($steadfastReady): ?>
+    <a href="<?= e(locale_url('/mf-dashboard/delivery-tracking?filter=' . $filter)) ?>" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-xs hover:text-on-surface transition-colors">
+        <span class="material-symbols-outlined text-[16px]">refresh</span>
+        <?= e(trans('admin_delivery_refresh')) ?>
+    </a>
+    <?php endif; ?>
 </section>
 
 <!-- KPI row -->
@@ -131,6 +180,7 @@ $statusLabels = [
                     <th class="py-3 px-4 font-semibold"><?= e(trans('order_number_col')) ?></th>
                     <th class="py-3 px-4 font-semibold"><?= e(trans('admin_customer')) ?></th>
                     <th class="py-3 px-4 font-semibold"><?= e(trans('payment_method_lbl')) ?></th>
+                    <th class="py-3 px-4 font-semibold"><?= e(trans('admin_delivery_courier')) ?></th>
                     <th class="py-3 px-4 font-semibold"><?= e(trans('status')) ?></th>
                     <th class="py-3 px-4 font-semibold"><?= e(trans('admin_placed')) ?></th>
                     <th class="py-3 px-4 font-semibold text-right"><?= e(trans('action')) ?></th>
@@ -154,6 +204,9 @@ $statusLabels = [
                             <span class="material-symbols-outlined text-[14px]">account_balance_wallet</span>
                             <?= e(payment_method_label($order['payment_method'])) ?>
                         </span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <?= $courierCell($order) ?>
                     </td>
                     <td class="py-3.5 px-4">
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold <?= e($pill[0]) ?>">
@@ -199,6 +252,7 @@ $statusLabels = [
                     <th class="py-3 px-4 font-semibold"><?= e(trans('order_number_col')) ?></th>
                     <th class="py-3 px-4 font-semibold"><?= e(trans('admin_customer')) ?></th>
                     <th class="py-3 px-4 font-semibold"><?= e(trans('total')) ?></th>
+                    <th class="py-3 px-4 font-semibold"><?= e(trans('admin_delivery_courier')) ?></th>
                     <th class="py-3 px-4 font-semibold"><?= e(trans('status')) ?></th>
                     <th class="py-3 px-4 font-semibold"><?= e(trans('admin_placed')) ?></th>
                     <th class="py-3 px-4 font-semibold text-right"><?= e(trans('action')) ?></th>
@@ -215,6 +269,9 @@ $statusLabels = [
                         </div>
                     </td>
                     <td class="py-3.5 px-4 font-label-lg text-label-lg font-bold text-on-surface"><?= e(admin_price((float)($order['total'] ?? 0))) ?></td>
+                    <td class="py-3.5 px-4">
+                        <?= $courierCell($order) ?>
+                    </td>
                     <td class="py-3.5 px-4">
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold <?= e($statusPill['delivered'][0]) ?>">
                             <span class="material-symbols-outlined text-[14px]">done_all</span>

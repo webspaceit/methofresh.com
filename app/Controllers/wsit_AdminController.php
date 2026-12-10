@@ -608,14 +608,85 @@ class wsit_AdminController extends wsit_Controller
             ? $this->orderModel->recentlyDelivered(15)
             : [];
 
+        // The courier panel is the source of truth for parcel state, so each
+        // load asks Steadfast for the parcels shown here. The saved value stays
+        // when the API is off, unreachable, or the parcel is finished.
+        $steadfastReady = steadfast_configured();
+        $sync = $steadfastReady
+            ? $this->syncSteadfastRows(array_merge($queue, $delivered))
+            : ['checked' => 0, 'failed' => 0];
+
+        if ($sync['checked'] > 0) {
+            $queue = ($filter === 'queue' || $filter === 'all')
+                ? $this->orderModel->deliveryQueue(15)
+                : [];
+            $delivered = ($filter === 'delivered' || $filter === 'all')
+                ? $this->orderModel->recentlyDelivered(15)
+                : [];
+        }
+
         return $this->view('admin/wsit_delivery-tracking', [
-            'pageTitle'   => trans('admin_delivery_tracking') . ' | ' . trans('admin'),
-            'filter'      => $filter,
-            'queue'       => $queue,
-            'delivered'   => $delivered,
-            'statusCounts'=> $this->orderModel->statusCounts(),
-            'delivery'    => $this->orderModel->deliveryRate(),
+            'pageTitle'      => trans('admin_delivery_tracking') . ' | ' . trans('admin'),
+            'filter'         => $filter,
+            'queue'          => $queue,
+            'delivered'      => $delivered,
+            'statusCounts'   => $this->orderModel->statusCounts(),
+            'delivery'       => $this->orderModel->deliveryRate(),
+            'steadfastReady' => $steadfastReady,
+            'sync'           => $sync,
         ], 'wsit_admin_material');
+    }
+
+    /**
+     * Read the current Steadfast state of the parcels on the tracking page.
+     *
+     * @param array<int,array<string,mixed>> $orders
+     * @return array{checked:int, failed:int}
+     */
+    private function syncSteadfastRows(array $orders): array
+    {
+        $service = new \App\Services\Courier\SteadfastService();
+        $finished = ['delivered', 'partial_delivered', 'cancelled', 'hold'];
+        $seen = [];
+        $checked = 0;
+        $failed = 0;
+
+        foreach ($orders as $order) {
+            $consignment = trim((string)($order['steadfast_consignment_id'] ?? ''));
+            if ($consignment === '' || isset($seen[$consignment])) {
+                continue;
+            }
+            $seen[$consignment] = true;
+            if (in_array(strtolower((string)($order['steadfast_status'] ?? '')), $finished, true)) {
+                continue;
+            }
+            // Keep one page load quick even when many parcels are in flight.
+            if ($checked >= 15) {
+                break;
+            }
+
+            $checked++;
+            $response = $service->statusByConsignment($consignment);
+            if (!$response['ok']) {
+                $failed++;
+                continue;
+            }
+
+            $fields = [];
+            $status = strtolower(trim((string)($response['data']['delivery_status'] ?? '')));
+            if ($status !== '') {
+                $fields['steadfast_status'] = mb_substr($status, 0, 50);
+            }
+            $tracking = trim((string)($response['data']['tracking_code'] ?? ''));
+            if ($tracking !== '') {
+                $fields['steadfast_tracking_code'] = mb_substr($tracking, 0, 60);
+            }
+            if ($fields !== []) {
+                $this->orderModel->saveSteadfast((int)$order['id'], $fields);
+            }
+        }
+
+        return ['checked' => $checked, 'failed' => $failed];
     }
 
     public function support(): string
