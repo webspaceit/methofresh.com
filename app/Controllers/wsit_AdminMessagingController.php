@@ -223,4 +223,81 @@ class wsit_AdminMessagingController extends wsit_Controller
 
         $this->redirect('/mf-dashboard/conversations');
     }
+
+    /**
+     * Read-only health check for the live host: is the code current, can PHP
+     * reach Meta over TLS, and are the Facebook credentials present?
+     * Served as JSON at /mf-dashboard/messaging/diagnostics.
+     */
+    public function diagnostics(): void
+    {
+        $config = new MessagingConfig();
+
+        $bundlePath = \App\Services\Messaging\HttpTls::caBundle();
+        $report = [
+            'code' => [
+                'HttpTls_loaded'   => class_exists(\App\Services\Messaging\HttpTls::class),
+                'MessengerService' => class_exists(MessengerService::class),
+            ],
+            'tls' => [
+                'openssl.cafile' => (string)ini_get('openssl.cafile'),
+                'curl.cainfo'    => (string)ini_get('curl.cainfo'),
+                'bundle_path'    => $bundlePath,
+                'bundle_exists'  => $bundlePath !== null && is_readable($bundlePath),
+                'curl_version'   => (string)curl_version()['version'],
+                'openssl'        => (string)curl_version()['ssl_version'],
+            ],
+            'meta_reachability' => null,
+            'messenger' => [
+                'ready'           => $config->messengerReady(),
+                'webhook_ready'   => $config->messengerWebhookReady(),
+                'has_page_token'  => $config->get('fb_page_access_token') !== '',
+                'has_app_secret'  => $config->get('fb_app_secret') !== '',
+                'has_verify_token'=> $config->get('fb_verify_token') !== '',
+                'enabled'         => $config->get('enabled'),
+                'api_version'     => $config->apiVersion(),
+            ],
+            'whatsapp' => [
+                'ready'  => $config->whatsAppReady(),
+            ],
+        ];
+
+        // Call Meta with whatever token is configured. A TLS problem shows up
+        // here as a curl error; a bad token shows up as a Meta auth message.
+        $token = (string)$config->get('fb_page_access_token');
+        $ch = curl_init('https://graph.facebook.com/' . $config->apiVersion() . '/me?access_token=' . rawurlencode($token));
+        curl_setopt_array($ch, \App\Services\Messaging\HttpTls::apply([
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_TIMEOUT        => 15,
+        ]));
+        $body = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $err  = curl_error($ch);
+        $json = json_decode((string)$body, true);
+
+        $report['meta_reachability'] = [
+            'http_status' => $code,
+            'curl_error'  => $err,
+            'verdict'     => $err !== ''
+                ? \App\Services\Messaging\HttpTls::describeFailure($err)
+                : (isset($json['error']['message'])
+                    ? 'TLS OK - Meta said: ' . $json['error']['message']
+                    : 'TLS OK - token valid, page: ' . (string)($json['name'] ?? 'unknown')),
+        ];
+
+        // Most recent failures, so the live log history is visible here too.
+        $report['recent_failures'] = array_map(
+            static fn (array $row): array => [
+                'at'      => (string)($row['created_at'] ?? ''),
+                'channel' => (string)($row['channel'] ?? ''),
+                'error'   => (string)($row['error'] ?? ''),
+            ],
+            $this->logModel->all(['status' => 'failed'], 5, 0)
+        );
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 }

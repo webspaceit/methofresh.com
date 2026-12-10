@@ -182,6 +182,7 @@ $router->post('/mf-dashboard/translate',                   [wsit_AdminController
 
 // ---- Messaging automation (dashboard) ----
 $router->get('/mf-dashboard/messaging',                    [wsit_AdminMessagingController::class, 'index']);
+$router->get('/mf-dashboard/messaging/diagnostics',        [wsit_AdminMessagingController::class, 'diagnostics']);
 $router->post('/mf-dashboard/messaging/save',              [wsit_AdminMessagingController::class, 'save']);
 $router->post('/mf-dashboard/messaging/test',              [wsit_AdminMessagingController::class, 'test']);
 $router->get('/mf-dashboard/message-logs',                 [wsit_AdminMessagingController::class, 'logs']);
