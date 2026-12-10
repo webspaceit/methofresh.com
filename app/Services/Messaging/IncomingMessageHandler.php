@@ -278,7 +278,8 @@ class IncomingMessageHandler
                 ? (float)$product['sale_price']
                 : (float)($product['price'] ?? 0);
             $priceText = $currency . ' ' . $this->templates->bnDigits(number_format($price, 0));
-            $link = $base . '/en/products/' . rawurlencode((string)($product['slug'] ?? ''));
+            // The chatbot speaks Bengali, so link to the Bengali page.
+            $link = $base . '/bn/products/' . rawurlencode((string)($product['slug'] ?? ''));
             $lines[] = "\n• {$name} — {$priceText}\n{$link}";
         }
 
