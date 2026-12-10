@@ -71,22 +71,28 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
 
     <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
         <!-- Image -->
-        <div class="lg:sticky lg:top-24 self-start" x-data="{ activeImage: <?= e(json_encode($galleryUrls[0] ?? $imgUrl)) ?> }">
+        <div class="lg:sticky lg:top-24 self-start"
+             x-data='productGallery(<?= e(json_encode($galleryUrls ?: [$imgUrl], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>)'
+             x-init="start()" @mouseenter="paused = true" @mouseleave="paused = false">
             <div class="relative rounded-3xl overflow-hidden bg-honey-100/40 border border-honey-600/15 aspect-square">
-            <img :src="activeImage" src="<?= e($imgUrl) ?>" alt="<?= e($product['name']) ?>" class="w-full h-full object-cover">
+            <img :src="images[index]" src="<?= e($imgUrl) ?>" alt="<?= e($product['name']) ?>" class="w-full h-full object-cover transition-opacity duration-300">
             <?php if ($priceInfo['discount'] > 0): ?>
             <span class="absolute top-4 left-4 bg-red-600 text-white text-sm font-bold px-3 py-1.5 rounded-xl">-<?= e(format_number((int)$priceInfo['discount'])) ?>%</span>
             <?php endif; ?>
-            </div>
             <?php if (count($galleryUrls) > 1): ?>
-            <div class="mt-3 flex flex-wrap gap-2" aria-label="Product images">
-                <?php foreach ($galleryUrls as $galleryUrl): ?>
-                <button type="button" @click="activeImage = <?= e(json_encode($galleryUrl)) ?>" class="h-16 w-16 overflow-hidden rounded-xl border border-honey-600/20 hover:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                    <img src="<?= e($galleryUrl) ?>" alt="<?= e($product['name']) ?>" class="h-full w-full object-cover">
-                </button>
+            <button type="button" @click="previous()" aria-label="Previous product image" class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-brand-800 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" @click="next()" aria-label="Next product image" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-brand-800 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <div class="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-black/35 px-3 py-2">
+                <?php foreach ($galleryUrls as $slideIndex => $_galleryUrl): ?>
+                <button type="button" @click="goTo(<?= (int)$slideIndex ?>)" :aria-label="'Show image <?= (int)$slideIndex + 1 ?>'" :aria-current="index === <?= (int)$slideIndex ?> ? 'true' : null" class="h-2.5 w-2.5 rounded-full transition" :class="index === <?= (int)$slideIndex ?> ? 'bg-white' : 'bg-white/50 hover:bg-white/80'"></button>
                 <?php endforeach; ?>
             </div>
             <?php endif; ?>
+            </div>
         </div>
 
         <!-- Info -->
@@ -207,6 +213,30 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
 </section>
 
 <script>
+    function productGallery(images) {
+        return {
+            images: Array.isArray(images) && images.length ? images : [],
+            index: 0,
+            paused: false,
+            start() {
+                if (this.images.length > 1) {
+                    window.setInterval(() => {
+                        if (!this.paused) this.next();
+                    }, 4500);
+                }
+            },
+            next() {
+                this.index = (this.index + 1) % this.images.length;
+            },
+            previous() {
+                this.index = (this.index - 1 + this.images.length) % this.images.length;
+            },
+            goTo(index) {
+                this.index = index;
+            },
+        };
+    }
+
     // Price and add-to-cart follow the selected size.
     function productBuy(options, base, initialId) {
         return {
