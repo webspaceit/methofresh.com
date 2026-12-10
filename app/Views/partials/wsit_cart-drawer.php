@@ -2,13 +2,12 @@
 <?php
 // Counters in the drawer (per-line quantity, header total) arrive as raw
 // integers from JS, so Alpine would print Latin digits in the Bengali store.
-// Expose the same digit swap format_number() uses on the server.
-$bnDigitsJs = json_encode(app_locale() === 'bn'
-    ? ['0','1','2','3','4','5','6','7','8','9']
-    : []);
+// Expose the same digit swap format_number() uses on the server: the map is
+// "Latin index -> Bengali digit", i.e. the Bengali digit string itself.
+$bnDigitsJs = json_encode(app_locale() === 'bn' ? '০১২৩৪৫৬৭৮৯' : '', JSON_UNESCAPED_UNICODE);
 ?>
 <div x-cloak @keydown.escape.window="closeCart()"
-     x-data='{ bnNum(n) { return <?= $bnDigitsJs ?>.reduce((s, d, i) => s.replaceAll(String(i), d), String(n)); } }'>
+     x-data='{ bnNum(n) { const d = <?= $bnDigitsJs ?>; const s = String(n); return d ? s.replace(/[0-9]/g, (c) => d.charAt(Number(c))) : s; } }'>
     <!-- Backdrop -->
     <div x-show="cartOpen" x-transition.opacity.duration.200ms
          @click="closeCart()"
