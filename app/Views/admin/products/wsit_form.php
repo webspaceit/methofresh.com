@@ -151,7 +151,7 @@ $variantJson = json_encode($variantRows, JSON_UNESCAPED_UNICODE) ?: '[]';
             </div>
         </div>
 
-        <div class="grid sm:grid-cols-3 gap-4 items-center">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
             <div>
                 <label class="text-xs font-semibold text-stone-500">Main product image</label>
                 <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" class="mt-1 block w-full text-sm text-stone-500 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
@@ -169,6 +169,21 @@ $variantJson = json_encode($variantRows, JSON_UNESCAPED_UNICODE) ?: '[]';
                     <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-stone-500">Slideshow timing</label>
+                <select name="gallery_interval" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <?php foreach ([2, 3, 5, 8, 10] as $seconds): ?>
+                    <option value="<?= $seconds ?>" <?= (int)($p['gallery_interval'] ?? 5) === $seconds ? 'selected' : '' ?>>Every <?= $seconds ?> seconds</option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label class="text-xs font-semibold text-stone-500">Slideshow effect</label>
+                <select name="gallery_effect" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <option value="slide" <?= ($p['gallery_effect'] ?? 'slide') === 'slide' ? 'selected' : '' ?>>Slide</option>
+                    <option value="fade" <?= ($p['gallery_effect'] ?? 'slide') === 'fade' ? 'selected' : '' ?>>Fade</option>
+                </select>
             </div>
             <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
                 <input type="checkbox" name="active" value="1" class="accent-brand-600" <?= $isEdit && (int)$p['active'] === 0 ? '' : 'checked' ?>>

@@ -72,10 +72,21 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
     <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
         <!-- Image -->
         <div class="lg:sticky lg:top-24 self-start"
-             x-data='productGallery(<?= e(json_encode($galleryUrls ?: [$imgUrl], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>)'
+             x-data='productGallery(<?= e(json_encode($galleryUrls ?: [$imgUrl], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>, <?= (int)($product['gallery_interval'] ?? 5) ?>, <?= e(json_encode(($product['gallery_effect'] ?? 'slide') === 'fade' ? 'fade' : 'slide')) ?>)'
              x-init="start()" @mouseenter="paused = true" @mouseleave="paused = false">
             <div class="relative rounded-3xl overflow-hidden bg-honey-100/40 border border-honey-600/15 aspect-square">
-            <img :src="images[index]" src="<?= e($imgUrl) ?>" alt="<?= e($product['name']) ?>" class="w-full h-full object-cover transition-opacity duration-300">
+            <div class="absolute inset-0 overflow-hidden" x-show="effect === 'slide'">
+                <div class="flex h-full transition-transform duration-500 ease-in-out" :style="'transform:translateX(-' + (index * 100) + '%)'">
+                    <template x-for="(src, slideIndex) in images" :key="src">
+                        <div class="h-full w-full shrink-0"><img :src="src" alt="<?= e($product['name']) ?>" class="h-full w-full object-cover"></div>
+                    </template>
+                </div>
+            </div>
+            <div class="absolute inset-0" x-show="effect === 'fade'">
+                <template x-for="(src, slideIndex) in images" :key="src">
+                    <img :src="src" alt="<?= e($product['name']) ?>" class="absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-in-out" :class="index === slideIndex ? 'opacity-100' : 'opacity-0'">
+                </template>
+            </div>
             <?php if ($priceInfo['discount'] > 0): ?>
             <span class="absolute top-4 left-4 bg-red-600 text-white text-sm font-bold px-3 py-1.5 rounded-xl">-<?= e(format_number((int)$priceInfo['discount'])) ?>%</span>
             <?php endif; ?>
@@ -220,16 +231,18 @@ $displayPrice = $variantOptions[0]['current'] ?? (float)$priceInfo['current'];
 </section>
 
 <script>
-    function productGallery(images) {
+    function productGallery(images, intervalSeconds, effect) {
         return {
             images: Array.isArray(images) && images.length ? images : [],
             index: 0,
             paused: false,
+            intervalSeconds: [2, 3, 5, 8, 10].includes(Number(intervalSeconds)) ? Number(intervalSeconds) : 5,
+            effect: effect === 'fade' ? 'fade' : 'slide',
             start() {
                 if (this.images.length > 1) {
                     window.setInterval(() => {
                         if (!this.paused) this.next();
-                    }, 4500);
+                    }, this.intervalSeconds * 1000);
                 }
             },
             next() {

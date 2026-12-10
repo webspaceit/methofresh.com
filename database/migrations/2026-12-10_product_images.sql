@@ -8,3 +8,7 @@ CREATE TABLE IF NOT EXISTS wsit_product_images (
       FOREIGN KEY (product_id) REFERENCES wsit_products(id) ON DELETE CASCADE,
     INDEX idx_product_images_product_order (product_id, sort_order, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE wsit_products
+    ADD COLUMN IF NOT EXISTS gallery_interval INT UNSIGNED NOT NULL DEFAULT 5 AFTER image,
+    ADD COLUMN IF NOT EXISTS gallery_effect ENUM('slide', 'fade') NOT NULL DEFAULT 'slide' AFTER gallery_interval;

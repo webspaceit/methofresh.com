@@ -41,6 +41,8 @@ CREATE TABLE IF NOT EXISTS wsit_categories (
     description_en TEXT DEFAULT NULL,
     description_bn TEXT DEFAULT NULL,
     image          VARCHAR(255) DEFAULT NULL,
+    gallery_interval INT UNSIGNED NOT NULL DEFAULT 5,
+    gallery_effect ENUM('slide', 'fade') NOT NULL DEFAULT 'slide',
     active         TINYINT(1) NOT NULL DEFAULT 1,
     -- 1 = the category's price and order button are hidden from the shop
     -- (e.g. "coming soon" / price on request). The products still show.

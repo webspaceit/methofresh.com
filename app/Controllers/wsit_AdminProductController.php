@@ -351,6 +351,10 @@ class wsit_AdminProductController extends wsit_Controller
             'sale_price'      => $salePrice !== '' && (float)$salePrice > 0 ? (float)$salePrice : null,
             'stock'           => (int)$request->input('stock', 0),
             'weight'          => max(0.0, (float)$request->input('weight', 0)),
+            'gallery_interval' => in_array((int)$request->input('gallery_interval', 5), [2, 3, 5, 8, 10], true)
+                ? (int)$request->input('gallery_interval', 5) : 5,
+            'gallery_effect'  => in_array($request->input('gallery_effect', 'slide'), ['slide', 'fade'], true)
+                ? $request->input('gallery_effect', 'slide') : 'slide',
             'active'          => $active === '1' ? 1 : 0,
             'featured'        => $featured === '1' ? 1 : 0,
         ];
