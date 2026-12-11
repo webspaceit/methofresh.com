@@ -17,10 +17,10 @@ $isUrlMismatch = $globalLocale !== app_locale();
     <?php endif; ?>
 </div>
 
-<div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+<div class="w-full columns-1 lg:columns-2 gap-6">
 
     <!-- ── Default site language: frontend ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -60,7 +60,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Default site language: dashboard ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -120,7 +120,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </script>
 
     <!-- ── Site logo ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Image icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -237,7 +237,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
             : '';
         $sidebarFallback = sidebar_logo_url();
     ?>
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -305,7 +305,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Site favicon ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Favicon icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -385,7 +385,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Customer accounts at checkout ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Person-add icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -436,7 +436,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Contact form captcha ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Lock icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -474,7 +474,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Contact notification email ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Envelope icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -508,7 +508,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Outgoing mail (SMTP) ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -619,7 +619,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Steadfast courier ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -677,7 +677,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Announcement bar ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Megaphone icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -886,7 +886,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Checkout cities ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Location pin icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -1026,7 +1026,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     $introVideo  = site_setting('intro_video', '');
     $introField  = 'w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none';
     ?>
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1187,7 +1187,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Recent order popup ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1236,7 +1236,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Top navigation menu ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Menu icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -1326,7 +1326,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Facebook Pixel ── -->
-    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden">
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6 break-inside-avoid">
         <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
             <!-- Pixel icon -->
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -1423,7 +1423,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
     </div>
 
     <!-- ── Info note ── -->
-    <div class="flex gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+    <div class="flex gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800 mb-6 break-inside-avoid">
         <svg class="mt-0.5 w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="10"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8h.01M12 12v4"/>
