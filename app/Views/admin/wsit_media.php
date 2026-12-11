@@ -42,7 +42,7 @@ $typeLabel = static function (string $name): string {
 
 <style>
 .mf-media-wrap{--mf-accent:#0f766e}
-.mf-media-item{position:relative}
+.mf-media-item{position:relative;--mf-accent:#0f766e}
 .mf-media-thumb{position:relative;display:block;width:100%;height:auto;aspect-ratio:1/1;background:#fff;border:2px solid #e7e5e4;border-radius:14px;overflow:hidden;transition:border-color .15s, box-shadow .15s}
 .mf-media-thumb img{position:absolute;top:0;left:0;display:block;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;padding:4px;object-fit:contain;background:#fff}
 .mf-media-caption{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:10px;line-height:1.25;color:#fff;text-align:left;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
@@ -51,11 +51,10 @@ $typeLabel = static function (string $name): string {
 .mf-media-item.is-selected .mf-media-thumb{border-color:var(--mf-accent);box-shadow:0 0 0 2px rgba(15,118,110,.45)}
 .mf-media-check{position:absolute;top:8px;left:8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:6px;border:2px solid #a8a29e;background:#fff;color:#fff;opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:background .15s,border-color .15s}
 .mf-media-check:hover{border-color:var(--mf-accent)}
-.mf-media-check .material-symbols-outlined{font-size:16px;line-height:1;opacity:0;transition:opacity .1s}
+.mf-media-check svg{width:14px;height:14px;opacity:0;transition:opacity .1s}
 .mf-media-item[data-deletable="0"] .mf-media-check{opacity:.35;cursor:not-allowed}
 .mf-media-item.is-selected .mf-media-check{background:var(--mf-accent);border-color:var(--mf-accent)}
-.mf-media-item.is-selected .mf-media-check .material-symbols-outlined{opacity:1}
-.mf-media-item.is-selected .mf-media-check .material-symbols-outlined{opacity:1}
+.mf-media-item.is-selected .mf-media-check svg{opacity:1}
 .mf-media-badges{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
 .mf-media-trash{position:absolute;bottom:8px;right:8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.94);border:1px solid #fecaca;color:#dc2626;opacity:0;transition:opacity .15s,background .15s}
 .mf-media-trash:hover{background:#fef2f2}
@@ -204,7 +203,7 @@ $typeLabel = static function (string $name): string {
 
                     <button type="button" class="mf-media-check" data-media-select
                             aria-label="<?= e(trans('admin_media_bulk_select')) ?>">
-                        <span class="material-symbols-outlined">check</span>
+                        <svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true" style="width:14px;height:14px"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg>
                     </button>
 
                     <button type="button" class="mf-media-thumb" data-media-open aria-label="<?= e($name) ?>">
