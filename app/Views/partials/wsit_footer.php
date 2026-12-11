@@ -619,10 +619,7 @@ if ($recentPopupEnabled) {
             if ($name === '') {
                 $name = trim((string)($o['shipping_name'] ?? ''));
             }
-            if ($name !== '') {
-                $parts = preg_split('/\s+/u', $name);
-                $name = $parts[0] ?? $name;
-            }
+            // Keep the full name (no first-name truncation).
             // A Latin-only name would leave English text inside the Bengali
             // card; fall back to a neutral Bengali label instead.
             if ($isBn && $name !== '' && !has_bengali_text($name)) {
