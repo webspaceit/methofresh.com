@@ -288,6 +288,12 @@ class wsit_Order extends wsit_Model
         ], ['id' => $itemId]);
     }
 
+    /** Update only the stored shipping method label of one order. */
+    public function updateShippingMethod(int $id, ?string $method): void
+    {
+        $this->updateRecord($this->table, ['shipping_method' => $method], ['id' => $id]);
+    }
+
     /**
      * Update the shipping (delivery) details of one order.
      */

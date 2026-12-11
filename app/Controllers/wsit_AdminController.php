@@ -526,6 +526,66 @@ class wsit_AdminController extends wsit_Controller
             'shipping_postal'  => $postal !== '' ? $postal : null,
         ]);
 
+        // Recompute the delivery charge for the new city, mirroring the
+        // checkout calculation (city + product weight × quantity).
+        $weight = 0.0;
+        $variantModel = new \App\Models\wsit_ProductVariant();
+        foreach ($order['items'] as $item) {
+            $productId = (int)($item['product_id'] ?? 0);
+            $product = $productId > 0 ? $this->productModel->find($productId) : null;
+            $itemWeight = (float)($product['weight'] ?? 0);
+            if ($product !== null) {
+                foreach ($variantModel->forProduct($productId, false) as $variant) {
+                    $variantPrice = (float)($variant['sale_price'] ?? 0) > 0
+                        ? (float)$variant['sale_price']
+                        : (float)($variant['price'] ?? 0);
+                    if (abs($variantPrice - (float)($item['price'] ?? 0)) < 0.001) {
+                        $itemWeight = (float)($variant['weight'] ?? 0);
+                        break;
+                    }
+                }
+            }
+            $weight += $itemWeight * max(1, (int)($item['quantity'] ?? 1));
+        }
+        $weight = round($weight, 3);
+
+        $shipCfg = shipping_config();
+        $newShipping = (float)($order['shipping'] ?? 0);
+        $newMethod   = $order['shipping_method'] ?? null;
+        if (!empty($shipCfg['enabled'])) {
+            $cityForLookup = $city !== '' ? $city : null;
+            $available = shipping_available_methods($cityForLookup);
+            $global = shipping_available_methods(null);
+            if ($available === [] && $global !== []) {
+                // City not served: keep the previous charge and method.
+            } elseif ($available === [] && $global === []) {
+                $newShipping = 0.0;
+                $newMethod = null;
+            } else {
+                $chosen = null;
+                $stored = trim((string)($order['shipping_method'] ?? ''));
+                foreach ($available as $candidate) {
+                    $en = shipping_method_name($candidate);
+                    $bn = shipping_method_name($candidate, 'bn');
+                    if ($stored !== '' && (mb_strtolower($en) === mb_strtolower($stored) || mb_strtolower($bn) === mb_strtolower($stored))) {
+                        $chosen = $candidate;
+                        break;
+                    }
+                }
+                if ($chosen === null) {
+                    $chosen = $available[0];
+                }
+                $newShipping = shipping_method_charge($chosen, (float)($order['subtotal'] ?? 0), $weight, $shipCfg['free_over']);
+                $newMethod = shipping_method_name($chosen);
+            }
+        } else {
+            $newShipping = 0.0;
+            $newMethod = null;
+        }
+
+        $this->orderModel->recalcOrderTotals($id, $newShipping, (float)($order['discount'] ?? 0));
+        $this->orderModel->updateShippingMethod($id, $newMethod);
+
         $this->flash('success', trans('admin_updated'));
         $this->redirect('/mf-dashboard/orders/' . $id);
     }
