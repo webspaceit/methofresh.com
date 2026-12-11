@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+<style>
+.mf-media-wrap{--mf-accent:#0f766e}
+.mf-media-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mf-media-item{position:relative}
+.mf-media-thumb{position:relative;display:block;width:100%;height:auto;aspect-ratio:1/1;background:#fff;border:2px solid #e7e5e4;border-radius:14px;overflow:hidden}
+.mf-media-thumb img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;padding:4px}
+.mf-media-check{position:absolute;top:8px;left:8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:6px;border:2px solid #a8a29e;background:#fff;color:#fff;opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:background .15s,border-color .15s}
+.mf-media-check .material-symbols-outlined{font-size:16px;line-height:1;opacity:0;transition:opacity .1s}
+.mf-media-item[data-deletable="0"] .mf-media-check{opacity:.35;cursor:not-allowed}
+.mf-media-item.is-selected .mf-media-check{background:var(--mf-accent);border-color:var(--mf-accent)}
+.mf-media-item.is-selected .mf-media-check .material-symbols-outlined{opacity:1}
+</style>
+</head>
+<body>
+<div class="mf-media-grid">
+  <div class="mf-media-item" data-deletable="1" data-selected="0">
+    <button type="button" class="mf-media-check"><span class="material-symbols-outlined">check</span></button>
+    <button type="button" class="mf-media-thumb"><img src="https://via.placeholder.com/100" alt=""></button>
+  </div>
+  <div class="mf-media-item is-selected" data-deletable="1" data-selected="1">
+    <button type="button" class="mf-media-check"><span class="material-symbols-outlined">check</span></button>
+    <button type="button" class="mf-media-thumb"><img src="https://via.placeholder.com/100" alt=""></button>
+  </div>
+  <div class="mf-media-item" data-deletable="0" data-selected="0">
+    <button type="button" class="mf-media-check"><span class="material-symbols-outlined">check</span></button>
+    <button type="button" class="mf-media-thumb"><img src="https://via.placeholder.com/100" alt=""></button>
+  </div>
+</div>
+</body>
+</html>

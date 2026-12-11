@@ -651,7 +651,7 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      x-transition:leave="transition ease-in duration-200"
      x-transition:leave-start="opacity-100 translate-y-0"
      x-transition:leave-end="opacity-0 translate-y-4"
-      class="mf-order-popup fixed z-50 overflow-hidden"
+      class="mf-order-popup fixed z-50"
       style="display:none;">
      <button type="button" @click="stop()" aria-label="Close notification" class="mf-op-close">
          <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
@@ -685,10 +685,8 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 20px 44px -10px rgba(15, 23, 42, 0.3);
  }
  .mf-order-popup {
-     /* Size follows the content: shrink to fit, grow up to the cap. */
-     width: auto;
-     max-width: min(calc(100vw - 2rem), 360px);
-     min-width: 0;
+     width: min(360px, calc(100vw - 2rem));
+     min-width: min(237px, calc(100vw - 2rem));
      /* Own the anchor here instead of relying on the `right-4` utility. */
      left: auto;
      right: 1rem;
@@ -696,10 +694,12 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      background: #ffffff;
      border: 1px solid rgba(28, 25, 23, 0.08);
      border-radius: 14px;
+     overflow: visible;
  }
  @media (max-width: 400px) {
      .mf-order-popup {
          width: calc(100vw - 1.75rem);
+         min-width: 0;
          right: 0.875rem;
      }
  }
@@ -727,24 +727,27 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  .mf-op-close svg { width: 12px; height: 12px; }
 
  .mf-op-body {
-     display: flex;
-     flex-direction: column;
-     align-items: center;
+     position: relative;
+     display: block;
      text-align: center;
-     gap: 8px;
-     padding: 18px 34px 14px 14px;
+     padding: 11px 16px 15px;
+     margin-top: 0;
  }
  .mf-op-avatar {
-     position: relative;
-     flex: none;
+     position: absolute;
+     top: -38px;
+     left: 50%;
+     transform: translateX(-50%);
+     z-index: 1;
      display: flex;
      align-items: center;
      justify-content: center;
      width: 38px;
      height: 38px;
-     border-radius: 11px;
-     background: #F4F7F4;
+     border-radius: 13px;
+     background: #f4f7f4;
      color: #2D6A4F;
+     box-shadow: 0 0 0 5px #ffffff;
  }
  .mf-op-avatar svg { width: 19px; height: 19px; }
  .mf-op-dot {
@@ -763,7 +766,7 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      align-items: center;
      justify-content: center;
      gap: 6px;
-     margin: 0 0 4px;
+     margin: 0 0 5px;
      font-size: 11px;
      font-weight: 600;
      letter-spacing: .04em;
@@ -778,7 +781,7 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  }
  .mf-op-customer {
      margin: 0;
-     font-size: 17px;
+     font-size: 16px;
      line-height: 1.25;
      font-weight: 800;
      color: #111827;
