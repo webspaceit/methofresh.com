@@ -836,7 +836,7 @@ function media_image_deletable(string $path): bool
     return !str_contains($path, '/wm/') && !str_contains($path, '/payment-methods/');
 }
 
-function uploaded_images(): array
+function uploaded_images(string $prefix = ''): array
 {
     $dir = public_path('assets/img/uploads');
     if (!is_dir($dir)) {
@@ -850,6 +850,10 @@ function uploaded_images(): array
         }
         $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
         if (!in_array($ext, $allowed, true)) {
+            continue;
+        }
+        // Optional filter by file-name prefix, e.g. 'logo-' or 'favicon-'.
+        if ($prefix !== '' && !str_starts_with($name, $prefix)) {
             continue;
         }
         $full = $dir . DIRECTORY_SEPARATOR . $name;

@@ -154,7 +154,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
                 <?php endif; ?>
             </div>
 
-            <?php $uploadedImages = uploaded_images(); ?>
+            <?php $uploadedImages = uploaded_images('logo-'); ?>
             <?php if (!empty($uploadedImages)): ?>
             <div class="mb-4">
                 <p class="text-xs font-semibold text-stone-500 mb-2">Choose from uploaded images</p>
@@ -322,6 +322,7 @@ $isUrlMismatch = $globalLocale !== app_locale();
 
         <div class="p-5">
             <?php $favicon = site_favicon_url(); ?>
+            <?php $uploadedImages = uploaded_images('favicon-'); ?>
             <!-- Current image preview -->
             <div class="flex items-center gap-3 mb-4">
                 <?php if ($favicon !== ''): ?>
