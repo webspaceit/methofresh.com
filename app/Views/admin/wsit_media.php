@@ -201,10 +201,10 @@ $typeLabel = static function (string $name): string {
                      data-logo="<?= $isLogo ? '1' : '0' ?>"
                      data-selected="0">
 
-                    <button type="button" class="mf-media-check" data-media-select
-                            aria-label="<?= e(trans('admin_media_bulk_select')) ?>">
+                    <span class="mf-media-check" data-media-select role="button" tabindex="0"
+                          aria-label="<?= e(trans('admin_media_bulk_select')) ?>">
                         <svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true" style="width:14px;height:14px"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg>
-                    </button>
+                    </span>
 
                     <button type="button" class="mf-media-thumb" data-media-open aria-label="<?= e($name) ?>">
                         <img src="<?= e($url) ?>" alt="<?= e($name) ?>" loading="lazy">
@@ -515,6 +515,13 @@ $typeLabel = static function (string $name): string {
             event.preventDefault();
             event.stopPropagation();
             toggleSelect(item);
+        });
+        item.querySelector('[data-media-select]').addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.stopPropagation();
+                toggleSelect(item);
+            }
         });
         var trash = item.querySelector('[data-media-delete]');
         if (trash) {
