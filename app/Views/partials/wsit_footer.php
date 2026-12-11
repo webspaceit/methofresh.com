@@ -848,7 +848,7 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
     intervalSeconds = Math.max(2, Math.min(20, parseInt(intervalSeconds, 10) || 4));
     return {
         orders: orders || [],
-        idx: 0,
+        idx: -1,
         show: false,
         timer: null,
         showMs: showSeconds * 1000,
@@ -876,7 +876,9 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
             this.cycle();
         },
         cycle() {
-            this.idx = Math.floor(Math.random() * this.orders.length);
+            // Step through every order in turn: no order is skipped and the
+            // same order never shows twice in a row.
+            this.idx = (this.idx + 1) % this.orders.length;
             this.show = true;
             this.timer = setTimeout(() => {
                 this.show = false;
