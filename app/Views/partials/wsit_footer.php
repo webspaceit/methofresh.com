@@ -685,8 +685,9 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 20px 44px -10px rgba(15, 23, 42, 0.3);
  }
  .mf-order-popup {
-     width: min(360px, calc(100vw - 2rem));
-     min-width: min(237px, calc(100vw - 2rem));
+     width: max-content;
+     max-width: min(360px, calc(100vw - 2rem));
+     min-width: 0;
      /* Own the anchor here instead of relying on the `right-4` utility. */
      left: auto;
      right: 1rem;
@@ -698,7 +699,8 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  }
  @media (max-width: 400px) {
      .mf-order-popup {
-         width: calc(100vw - 1.75rem);
+         width: max-content;
+         max-width: calc(100vw - 1.75rem);
          min-width: 0;
          right: 0.875rem;
      }
@@ -730,7 +732,7 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      position: relative;
      display: block;
      text-align: center;
-     padding: 11px 16px 15px;
+     padding: 11px 32px 15px 16px;
      margin-top: 0;
  }
  .mf-op-avatar {
@@ -760,7 +762,7 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      background: #10b981;
      border: 2px solid #ffffff;
  }
- .mf-op-text { min-width: 0; width: 100%; }
+ .mf-op-text { min-width: 0; width: max-content; max-width: 100%; margin: 0 auto; }
  .mf-op-eyebrow {
      display: flex;
      align-items: center;
@@ -781,10 +783,11 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  }
  .mf-op-customer {
      margin: 0;
-     font-size: 16px;
+     font-size: 14px;
      line-height: 1.25;
-     font-weight: 800;
+     font-weight: 400;
      color: #111827;
+     overflow-wrap: anywhere;
  }
  .mf-op-customer .mf-op-muted { font-weight: 400; color: #78716c; }
  .mf-op-items {
@@ -792,15 +795,26 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      -webkit-line-clamp: 2;
      -webkit-box-orient: vertical;
      overflow: hidden;
-     margin: 4px 0 0;
-     font-size: 13px;
+     width: fit-content;
+     max-width: 100%;
+     margin: 7px auto 0;
+     padding: 4px 10px;
+     border-radius: 999px;
+     background: #ecfdf5;
+     font-size: 14px;
      line-height: 1.45;
-     color: #6b7280;
+     font-weight: 800;
+     color: #14532d;
      text-align: center;
      overflow-wrap: break-word;
+     animation: mf-op-item-highlight 2.4s ease-in-out infinite;
  }
  /* Bengali conjuncts and vowel signs get clipped by tight leading. */
  html[lang="bn"] .mf-op-items { line-height: 1.7; }
+ @keyframes mf-op-item-highlight {
+     0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+     50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, .18); }
+ }
  .mf-op-verified {
      display: inline-flex;
      align-items: center;
