@@ -84,6 +84,51 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
         </div>
     </div>
 
+    <div class="bg-card rounded-2xl border border-honey-600/15 overflow-hidden mb-6">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center gap-3">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                </svg>
+            </span>
+            <div>
+                <h2 class="font-bold text-stone-900"><?= e(trans('shipping_address')) ?></h2>
+                <p class="text-xs text-stone-500 mt-0.5">Edit the delivery details for this order.</p>
+            </div>
+        </div>
+        <form method="post" action="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'] . '/shipping')) ?>" class="p-5 space-y-4">
+            <?= csrf_field() ?>
+            <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1"><?= e(trans('name')) ?></label>
+                    <input type="text" name="shipping_name" value="<?= e((string)($order['shipping_name'] ?? '')) ?>" required class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1"><?= e(trans('email')) ?></label>
+                    <input type="email" name="shipping_email" value="<?= e((string)($order['shipping_email'] ?? '')) ?>" class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1"><?= e(trans('phone')) ?></label>
+                    <input type="text" name="shipping_phone" value="<?= e((string)($order['shipping_phone'] ?? '')) ?>" required class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1"><?= e(trans('city')) ?></label>
+                    <input type="text" name="shipping_city" value="<?= e((string)($order['shipping_city'] ?? '')) ?>" class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1"><?= e(trans('shipping_address')) ?></label>
+                <textarea name="shipping_address" rows="2" required class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"><?= e((string)($order['shipping_address'] ?? '')) ?></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1"><?= e(trans('postal_code')) ?></label>
+                <input type="text" name="shipping_postal" value="<?= e((string)($order['shipping_postal'] ?? '')) ?>" class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 text-sm font-bold">Save shipping address</button>
+        </form>
+    </div>
+
     <?php
     $sfSent  = !empty($order['steadfast_consignment_id']);
     $sfReady = $steadfastReady ?? steadfast_configured();

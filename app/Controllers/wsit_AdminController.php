@@ -487,6 +487,49 @@ class wsit_AdminController extends wsit_Controller
         $this->redirect('/mf-dashboard/orders/' . $id);
     }
 
+    /** Update the shipping (delivery) address of one order. */
+    public function updateShippingAddress(wsit_Request $request, int $id): void
+    {
+        if (!verify_csrf($request->input('_token'))) {
+            $this->flash('error', trans('validate_token'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $order = $this->orderModel->findWithItems($id);
+        if ($order === null) {
+            $this->flash('error', trans('order_not_found'));
+            $this->redirect('/mf-dashboard/orders');
+        }
+
+        $name    = trim((string)$request->input('shipping_name', ''));
+        $email   = strtolower(trim((string)$request->input('shipping_email', '')));
+        $phone   = trim((string)$request->input('shipping_phone', ''));
+        $address = trim((string)$request->input('shipping_address', ''));
+        $city    = trim((string)$request->input('shipping_city', ''));
+        $postal  = trim((string)$request->input('shipping_postal', ''));
+
+        if ($name === '' || $address === '' || $phone === '') {
+            $this->flash('error', trans('admin_user_invalid'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->flash('error', trans('admin_user_invalid'));
+            $this->redirect('/mf-dashboard/orders/' . $id);
+        }
+
+        $this->orderModel->updateShippingAddress($id, [
+            'shipping_name'    => $name,
+            'shipping_email'   => $email !== '' ? $email : null,
+            'shipping_phone'   => $phone,
+            'shipping_address' => $address,
+            'shipping_city'    => $city !== '' ? $city : null,
+            'shipping_postal'  => $postal !== '' ? $postal : null,
+        ]);
+
+        $this->flash('success', trans('admin_updated'));
+        $this->redirect('/mf-dashboard/orders/' . $id);
+    }
+
     /** Book this order with Steadfast from the order page. */
     public function steadfastSubmit(wsit_Request $request, int $id): void
     {

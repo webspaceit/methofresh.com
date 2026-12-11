@@ -123,6 +123,7 @@ $router->get('/mf-dashboard/orders/{id}/invoice',         [wsit_AdminController:
 $router->post('/mf-dashboard/orders/bulk-delete',       [wsit_AdminController::class, 'deleteOrdersBulk']);
 $router->post('/mf-dashboard/orders/{id}/status',          [wsit_AdminController::class, 'updateStatus']);
 $router->post('/mf-dashboard/orders/{id}/price',          [wsit_AdminController::class, 'updateOrderPrice']);
+$router->post('/mf-dashboard/orders/{id}/shipping',       [wsit_AdminController::class, 'updateShippingAddress']);
 $router->post('/mf-dashboard/orders/{id}/steadfast',       [wsit_AdminController::class, 'steadfastSubmit']);
 $router->post('/mf-dashboard/orders/{id}/steadfast-sync',  [wsit_AdminController::class, 'steadfastSync']);
 $router->get('/mf-dashboard/products',                     [wsit_AdminProductController::class, 'index']);

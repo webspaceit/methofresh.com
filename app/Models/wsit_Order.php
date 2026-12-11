@@ -289,6 +289,21 @@ class wsit_Order extends wsit_Model
     }
 
     /**
+     * Update the shipping (delivery) details of one order.
+     */
+    public function updateShippingAddress(int $id, array $data): void
+    {
+        $this->updateRecord($this->table, [
+            'shipping_name'    => $data['shipping_name'],
+            'shipping_email'   => $data['shipping_email'],
+            'shipping_phone'   => $data['shipping_phone'],
+            'shipping_address' => $data['shipping_address'],
+            'shipping_city'    => $data['shipping_city'],
+            'shipping_postal'  => $data['shipping_postal'],
+        ], ['id' => $id]);
+    }
+
+    /**
      * Recompute an order's subtotal/total from its (possibly edited) line
      * items, applying the given shipping and discount.
      */
