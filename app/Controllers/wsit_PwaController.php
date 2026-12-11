@@ -149,10 +149,10 @@ class wsit_PwaController extends wsit_Controller
      * /favicon.ico — the icon Google and older browsers fetch by default.
      *
      * Google Search only accepts BMP, GIF, ICO, PNG, JPEG, PPM or TIFF for the
-     * favicon shown in results, so the WebP uploaded in Settings → Branding is
-     * ignored there and Google kept an old cached icon. This serves a real
-     * multi-size ICO rendered from that same upload, at the stable root URL
-     * Google documents (see also site_ico_from_png()).
+     * favicon shown in results, so a WebP upload is ignored there and Google
+     * kept an old cached icon. This serves a real multi-size ICO rendered from
+     * the favicon in Settings → Branding, at the stable root URL Google
+     * documents (see also site_ico_from_png()).
      */
     public function faviconIco(): void
     {
@@ -166,9 +166,10 @@ class wsit_PwaController extends wsit_Controller
         }
         header('Content-Type: image/x-icon');
         header('Content-Length: ' . filesize($path));
-        // A day, not a year: Google refetches the favicon for weeks after a
-        // change, and a long-lived copy would keep the old icon in results.
-        header('Cache-Control: public, max-age=86400');
+        // One hour, not a year: Google refetches the favicon for weeks after a
+        // change, and a long-lived copy at the CDN would keep the old icon in
+        // results. The file is rebuilt whenever the favicon changes.
+        header('Cache-Control: public, max-age=3600');
         header('X-Content-Type-Options: nosniff');
         readfile($path);
         exit;
