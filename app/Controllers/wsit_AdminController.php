@@ -586,6 +586,14 @@ class wsit_AdminController extends wsit_Controller
         $this->orderModel->recalcOrderTotals($id, $newShipping, (float)($order['discount'] ?? 0));
         $this->orderModel->updateShippingMethod($id, $newMethod);
 
+        // Notify both the customer and the shop owner about the updated
+        // delivery address (best effort; never blocks the redirect).
+        $updatedOrder = $this->orderModel->findWithItems($id);
+        if (is_array($updatedOrder)) {
+            send_customer_order_confirmation_email($updatedOrder);
+            send_admin_new_order_email($updatedOrder);
+        }
+
         $this->flash('success', trans('admin_updated'));
         $this->redirect('/mf-dashboard/orders/' . $id);
     }
