@@ -573,6 +573,7 @@ return [
     'admin_media_grid'            => 'Grid view',
     'admin_media_list'            => 'List view',
     'admin_media_bulk_select'     => 'Bulk select',
+    'admin_media_select_all'      => 'Select all',
     'admin_media_selected'        => '{n} selected',
     'admin_media_bulk_delete'     => 'Delete selected',
     'admin_media_bulk_deleted'    => '{n} image(s) deleted from the server.',

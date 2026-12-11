@@ -576,6 +576,7 @@ return [
     'admin_media_grid'            => 'গ্রিড ভিউ',
     'admin_media_list'            => 'লিস্ট ভিউ',
     'admin_media_bulk_select'     => 'একসাথে নির্বাচন',
+    'admin_media_select_all'      => 'সবগুলো নির্বাচন করুন',
     'admin_media_selected'        => '{n}টি নির্বাচিত',
     'admin_media_bulk_delete'     => 'নির্বাচিতগুলো মুছুন',
     'admin_media_bulk_deleted'    => '{n}টি ছবি সার্ভার থেকে মুছে ফেলা হয়েছে।',

@@ -82,6 +82,7 @@ $typeLabel = static function (string $name): string {
     to { opacity:0; transform:translateY(4px) }
 }
 .fade-out { animation:fadeOut 0.3s ease-out forwards !important }
+#mediaBulkToggle.is-on{background:#2a552f;border-color:#2a552f;color:#fff}
 </style>
 
 <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
@@ -149,8 +150,9 @@ $typeLabel = static function (string $name): string {
     </div>
 
     <div class="ml-auto flex items-center gap-1">
-        <button type="button" id="mediaBulkToggle"
-                class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-stone-600 hover:border-brand-500 hover:text-brand-700 transition">
+        <button type="button" id="mediaBulkToggle" title="<?= e(trans('admin_media_bulk_select')) ?>"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-brand-300 bg-white px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-50 transition">
+            <span class="material-symbols-outlined text-[16px]">checklist</span>
             <?= e(trans('admin_media_bulk_select')) ?>
         </button>
         <div class="flex items-center rounded-lg border border-stone-200 overflow-hidden">
@@ -255,6 +257,10 @@ $typeLabel = static function (string $name): string {
             <div class="flex flex-wrap items-center gap-3 rounded-2xl bg-stone-900 text-white px-4 py-3 shadow-lg">
                 <span class="text-sm font-semibold" id="mediaBulkCount"></span>
                 <div class="ml-auto flex items-center gap-2">
+                    <button type="button" id="mediaSelectAll"
+                            class="rounded-xl border border-white/25 px-3 py-2 text-xs font-semibold hover:bg-white/10 transition">
+                        <?= e(trans('admin_media_select_all')) ?>
+                    </button>
                     <button type="submit" form="mediaBulkForm"
                             class="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-bold transition">
                         <span class="material-symbols-outlined text-[16px]">delete</span>
@@ -356,6 +362,7 @@ $typeLabel = static function (string $name): string {
     var bulkCount = document.getElementById('mediaBulkCount');
     var bulkToggle = document.getElementById('mediaBulkToggle');
     var clearBtn = document.getElementById('mediaClearSelection');
+    var selectAllBtn = document.getElementById('mediaSelectAll');
     var viewBtns = Array.prototype.slice.call(document.querySelectorAll('[data-media-view]'));
     var details = document.getElementById('mediaDetails');
     var activeCard = null;
@@ -397,7 +404,7 @@ $typeLabel = static function (string $name): string {
             var input = item.querySelector('[data-media-input]');
             if (input) { input.checked = item.dataset.selected === '1'; }
         });
-        bulkBar.classList.toggle('hidden', sel.length === 0);
+        bulkBar.classList.toggle('hidden', sel.length === 0 && !grid.classList.contains('is-bulk'));
         bulkCount.textContent = fill(T.selected, { n: sel.length });
         grid.classList.toggle('is-bulk', sel.length > 0);
     }
@@ -431,6 +438,17 @@ $typeLabel = static function (string $name): string {
             if (card) {
                 card.classList.add('fade-out');
                 setTimeout(function () { card.remove(); }, 300);
+            } else {
+                // Bulk delete: drop every card the server removed.
+                items.forEach(function (item) {
+                    if (paths.indexOf(item.dataset.path) === -1) { return; }
+                    item.classList.add('fade-out');
+                    setTimeout(function () {
+                        item.remove();
+                        items = items.filter(function (other) { return other !== item; });
+                        applyFilters();
+                    }, 300);
+                });
             }
             showMediaToast(data.message);
             applyFilters();
@@ -522,16 +540,15 @@ $typeLabel = static function (string $name): string {
 
     bulkToggle.addEventListener('click', function () {
         var on = grid.classList.toggle('is-bulk');
-        bulkToggle.classList.toggle('bg-brand-600', on);
-        bulkToggle.classList.toggle('text-white', on);
-        bulkToggle.classList.toggle('border-brand-600', on);
+        bulkToggle.classList.toggle('is-on', on);
+        refreshSelection();
     });
 
     clearBtn.addEventListener('click', function () {
         items.forEach(function (item) { item.dataset.selected = '0'; });
         refreshSelection();
         grid.classList.remove('is-bulk');
-        bulkToggle.classList.remove('bg-brand-600', 'text-white', 'border-brand-600');
+        bulkToggle.classList.remove('is-on');
     });
 
     viewBtns.forEach(function (btn) {
@@ -595,7 +612,18 @@ $typeLabel = static function (string $name): string {
             items.forEach(function (item) { item.dataset.selected = '0'; });
             refreshSelection();
             grid.classList.remove('is-bulk');
-            bulkToggle.classList.remove('bg-brand-600', 'text-white', 'border-brand-600');
+            bulkToggle.classList.remove('is-on');
+        });
+    }
+
+    if (selectAllBtn) {
+        selectAllBtn.addEventListener('click', function () {
+            items.forEach(function (item) {
+                if (!item.classList.contains('hidden') && item.dataset.deletable === '1') {
+                    item.dataset.selected = '1';
+                }
+            });
+            refreshSelection();
         });
     }
 
