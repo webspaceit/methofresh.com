@@ -666,12 +666,8 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
          </div>
          <div class="mf-op-text">
              <p class="mf-op-eyebrow"><span class="mf-op-live"></span><span x-text="whenText"></span></p>
-             <p class="mf-op-customer"><span x-text="who"></span><span class="mf-op-muted" x-text="suffix"></span></p>
+             <p class="mf-op-customer" x-text="who"></p>
              <p class="mf-op-items" x-text="current.items"></p>
-             <span class="mf-op-verified">
-                 <span class="mf-op-check"><svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>
-                 <span x-text="metaText"></span>
-             </span>
          </div>
      </div>
  </div>
@@ -854,19 +850,9 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
              }
              return locale === 'bn' ? 'একজন গ্রাহক' : 'A customer';
          },
-         get suffix() {
-             return locale === 'bn' ? ' অর্ডার করেছেন' : ' just ordered';
-         },
-         get label() {
-             return this.who + this.suffix;
-         },
          get whenText() {
-             if (locale === 'bn') return 'সাম্প্রতিক অর্ডার';
-             return 'Recent order';
-         },
-         get metaText() {
-             if (locale === 'bn') return 'ভেরিফায়েড অর্ডার';
-             return 'Verified order';
+             if (locale === 'bn') return 'সাম্প্রতিক অর্ডার করেছেন';
+             return 'Recent order placed';
          },
         start() {
             if (!this.orders.length) return;
