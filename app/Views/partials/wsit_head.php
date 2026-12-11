@@ -8,17 +8,17 @@
 <?php $favicon = site_favicon_url(); ?>
 <?php include views_path('partials/wsit_pixel.php'); ?>
 <?php
-// Google Search only accepts BMP, GIF, ICO, PNG, JPEG, PPM or TIFF for the
-// favicon shown in results and looks for /favicon.ico by default: the WebP
-// upload in Settings → Branding is ignored there, which left an old icon
-// cached in the results. Both files below are rendered from that same upload
-// (see wsit_PwaController::faviconIco() and ::icon()).
+// Google Search needs a square icon in BMP, GIF, ICO, PNG, JPEG, PPM or TIFF
+// (WebP is not accepted) and it wants one stable URL that does not change on
+// every upload. So the page declares the uploaded icon directly, plus the
+// stable /favicon.ico built from the same artwork (see
+// wsit_PwaController::faviconIco()). No fingerprinted icon URLs here.
 ?>
 <link rel="icon" href="<?= e(public_url('favicon.ico')) ?>" sizes="any" type="image/x-icon">
-<link rel="icon" type="image/png" sizes="192x192" href="<?= e(site_app_icon_url(192)) ?>">
 <?php if ($favicon !== ''): ?>
 <link rel="icon" href="<?= e($favicon) ?>">
 <?php else: ?>
+<link rel="icon" type="image/png" sizes="192x192" href="<?= e(site_app_icon_url(192)) ?>">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍯</text></svg>">
 <?php endif; ?>
 <?php
