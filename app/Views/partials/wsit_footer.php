@@ -761,13 +761,13 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  .mf-op-eyebrow {
      display: flex;
      align-items: center;
+     justify-content: center;
      gap: 6px;
-     margin: 0 0 3px;
-     font-size: 10.5px;
+     margin: 0 0 4px;
+     font-size: 11px;
      font-weight: 600;
-     letter-spacing: .07em;
-     text-transform: uppercase;
-     color: #a8a29e;
+     letter-spacing: .04em;
+     color: #9ca3af;
  }
  .mf-op-live {
      width: 6px;
@@ -778,10 +778,10 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
  }
  .mf-op-customer {
      margin: 0;
-     font-size: 12.5px;
-     line-height: 1.35;
-     font-weight: 600;
-     color: #1c1917;
+     font-size: 17px;
+     line-height: 1.25;
+     font-weight: 800;
+     color: #111827;
  }
  .mf-op-customer .mf-op-muted { font-weight: 400; color: #78716c; }
  .mf-op-items {
@@ -789,11 +789,11 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      -webkit-line-clamp: 2;
      -webkit-box-orient: vertical;
      overflow: hidden;
-     margin: 5px 0 0;
-     font-size: 12.75px;
+     margin: 4px 0 0;
+     font-size: 13px;
      line-height: 1.45;
-     color: #44403c;
-     text-align: start;
+     color: #6b7280;
+     text-align: center;
      overflow-wrap: break-word;
  }
  /* Bengali conjuncts and vowel signs get clipped by tight leading. */
