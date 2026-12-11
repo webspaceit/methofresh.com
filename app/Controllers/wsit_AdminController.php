@@ -311,28 +311,30 @@ class wsit_AdminController extends wsit_Controller
             // ticked. Nothing goes to Steadfast when the box is clear.
             $sendSteadfast = $request->input('send_steadfast') === '1';
 
-            if ($order !== null && $sendSteadfast && $status !== 'cancelled') {
-                if (!empty($order['steadfast_consignment_id'])) {
-                    $message .= ' ' . trans('admin_steadfast_already');
-                } elseif (!steadfast_configured()) {
-                    $message .= ' ' . trans('admin_steadfast_not_sent_not_ready');
-                } else {
-                    $result = $this->bookSteadfast($id, $order);
-                    if ($result['ok']) {
-                        $message .= ' ' . trans('admin_steadfast_sent', ['code' => $this->steadfastCode($result)]);
+            if ($order !== null && $status !== 'cancelled') {
+                if ($sendSteadfast) {
+                    if (!empty($order['steadfast_consignment_id'])) {
+                        $message .= ' ' . trans('admin_steadfast_already');
+                    } elseif (!steadfast_configured()) {
+                        $message .= ' ' . trans('admin_steadfast_not_sent_not_ready');
                     } else {
-                        $flashKey = 'error';
-                        $message .= ' ' . trans('admin_steadfast_failed') . ' ' . steadfast_error_text($result['error']);
+                        $result = $this->bookSteadfast($id, $order);
+                        if ($result['ok']) {
+                            $message .= ' ' . trans('admin_steadfast_sent', ['code' => $this->steadfastCode($result)]);
+                        } else {
+                            $flashKey = 'error';
+                            $message .= ' ' . trans('admin_steadfast_failed') . ' ' . steadfast_error_text($result['error']);
+                        }
+                    }
+                } elseif (steadfast_configured()) {
+                    // Auto-submit was not chosen: nothing goes to Steadfast.
+                    // Tell the admin either way so the outcome is clear.
+                    if (!empty($order['steadfast_consignment_id'])) {
+                        $message .= ' ' . trans('admin_steadfast_already');
+                    } else {
+                        $message .= ' ' . trans('admin_steadfast_not_sent_unticked');
                     }
                 }
-            } elseif ($order !== null
-                && !$sendSteadfast
-                && $status === 'processing'
-                && $oldStatus === 'pending'
-                && empty($order['steadfast_consignment_id'])
-                && steadfast_configured()
-            ) {
-                $message .= ' ' . trans('admin_steadfast_not_sent_unticked');
             }
 
             $this->flash($flashKey, $message);

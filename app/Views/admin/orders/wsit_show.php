@@ -69,7 +69,7 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
                 $sfReady   = steadfast_configured();
                 $sfBooked  = !empty($order['steadfast_consignment_id']);
                 ?>
-                <?php if ($sfReady && !$sfBooked && $order['status'] !== 'cancelled'): ?>
+                <?php if ($sfReady && $order['status'] !== 'cancelled'): ?>
                 <label class="mt-3 flex items-start gap-2 rounded-xl border border-brand-600/30 bg-brand-50/60 px-3 py-2.5 cursor-pointer">
                     <input type="checkbox" name="send_steadfast" value="1" <?= $sfAutoCfg['auto_submit'] ? 'checked' : '' ?> class="mt-0.5 w-4 h-4 rounded text-brand-600 focus:ring-brand-500">
                     <span class="text-xs leading-relaxed text-stone-700">
