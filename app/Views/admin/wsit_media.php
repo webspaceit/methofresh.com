@@ -55,6 +55,7 @@ $typeLabel = static function (string $name): string {
 .mf-media-item[data-deletable="0"] .mf-media-check{opacity:.35;cursor:not-allowed}
 .mf-media-item.is-selected .mf-media-check{background:var(--mf-accent);border-color:var(--mf-accent)}
 .mf-media-item.is-selected .mf-media-check .material-symbols-outlined{opacity:1}
+.mf-media-item.is-selected .mf-media-check .material-symbols-outlined{opacity:1}
 .mf-media-badges{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none}
 .mf-media-trash{position:absolute;bottom:8px;right:8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.94);border:1px solid #fecaca;color:#dc2626;opacity:0;transition:opacity .15s,background .15s}
 .mf-media-trash:hover{background:#fef2f2}
