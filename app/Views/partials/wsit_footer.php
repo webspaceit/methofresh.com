@@ -685,9 +685,10 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 20px 44px -10px rgba(15, 23, 42, 0.3);
  }
  .mf-order-popup {
-     /* Must stay under 100vw minus the right inset, otherwise the card
-        overflows the viewport and gets clipped on narrow phones. */
-     width: min(calc(100vw - 2rem), 340px);
+     /* Size follows the content: shrink to fit, grow up to the cap. */
+     width: auto;
+     max-width: min(calc(100vw - 2rem), 360px);
+     min-width: 0;
      /* Own the anchor here instead of relying on the `right-4` utility. */
      left: auto;
      right: 1rem;
@@ -727,9 +728,11 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
 
  .mf-op-body {
      display: flex;
-     align-items: flex-start;
-     gap: 12px;
-     padding: 14px 34px 14px 14px;
+     flex-direction: column;
+     align-items: center;
+     text-align: center;
+     gap: 8px;
+     padding: 18px 34px 14px 14px;
  }
  .mf-op-avatar {
      position: relative;
@@ -754,7 +757,7 @@ $recentPopupInterval  = $ftNum(site_setting('recent_order_popup_interval_seconds
      background: #10b981;
      border: 2px solid #ffffff;
  }
- .mf-op-text { min-width: 0; flex: 1; }
+ .mf-op-text { min-width: 0; width: 100%; }
  .mf-op-eyebrow {
      display: flex;
      align-items: center;
