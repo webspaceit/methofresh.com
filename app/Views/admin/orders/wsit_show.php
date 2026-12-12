@@ -56,14 +56,18 @@ $statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
         </div>
         <div class="bg-card rounded-2xl border border-honey-600/15 p-5">
             <h2 class="font-bold text-sm mb-3 text-stone-900"><?= e(trans('admin_update_status')) ?></h2>
+            <?php $statusLocked = ($order['status'] ?? '') === 'delivered'; ?>
             <form method="post" action="<?= e(locale_url('/mf-dashboard/orders/' . $order['id'] . '/status')) ?>">
                 <?= csrf_field() ?>
-                <select name="status" class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <select name="status" <?= $statusLocked ? 'disabled' : '' ?> class="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none disabled:bg-stone-100 disabled:text-stone-500 disabled:cursor-not-allowed">
                     <?php foreach ($statuses as $value): ?>
                     <option value="<?= $value ?>" <?= $order['status'] === $value ? 'selected' : '' ?>><?= e($statusLabels[$value]) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <button type="submit" class="mt-3 w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 text-sm font-bold"><?= e(trans('admin_save')) ?></button>
+                <button type="submit" <?= $statusLocked ? 'disabled' : '' ?> class="mt-3 w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 text-sm font-bold disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed disabled:hover:bg-stone-300"><?= e(trans('admin_save')) ?></button>
+                <?php if ($statusLocked): ?>
+                <p class="mt-2 text-[11px] leading-relaxed text-stone-500"><?= e(trans('admin_status_delivered_locked')) ?></p>
+                <?php endif; ?>
                 <?php
                 $sfAutoCfg = steadfast_settings();
                 $sfReady   = steadfast_configured();

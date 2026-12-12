@@ -463,6 +463,7 @@ return [
     'admin_name_bn'      => 'নাম (বাংলা)',
     'admin_status'       => 'অর্ডার স্ট্যাটাস',
     'admin_update_status' => 'অর্ডার স্ট্যাটাস আপডেট',
+    'admin_status_delivered_locked' => 'এই অর্ডার ডেলিভারি সম্পন্ন। স্ট্যাটাস আর বদলানো যাবে না।',
     'admin_customer'     => 'গ্রাহক',
     'admin_created'      => 'তৈরি হয়েছে',
     'admin_save'         => 'সংরক্ষণ',

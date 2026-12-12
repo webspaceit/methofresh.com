@@ -460,6 +460,7 @@ return [
     'admin_name_bn'      => 'Name (BN)',
     'admin_status'       => 'Order Status',
     'admin_update_status' => 'Update Order Status',
+    'admin_status_delivered_locked' => 'This order is delivered. The status cannot be changed.',
     'admin_customer'     => 'Customer',
     'admin_created'      => 'Created',
     'admin_save'         => 'Save',
