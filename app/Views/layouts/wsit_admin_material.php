@@ -481,6 +481,7 @@ setTimeout(function(){ document.documentElement.classList.add('fonts-loaded'); }
         <div class="flex flex-col gap-0.5" data-menu-group>
             <?= $catHeader($t['catAutomation'], 'smart_toy', 'emerald', '3') ?>
             <?= $navLink(locale_url('/mf-dashboard/messaging'), 'chat', $t['messaging'], $isNavActive('mf-dashboard/messaging')) ?>
+            <?= $navLink(locale_url('/mf-dashboard/whatsapp-campaigns'), 'campaign', app_locale() === 'bn' ? 'হোয়াটসঅ্যাপ ক্যাম্পেইন' : 'WhatsApp Campaigns', $isNavActive('mf-dashboard/whatsapp-campaigns')) ?>
             <?= $navLink(locale_url('/mf-dashboard/message-logs'), 'forum', $t['messageLogs'], $isNavActive('mf-dashboard/message-logs')) ?>
             <?= $navLink(locale_url('/mf-dashboard/conversations'), 'support_agent', $t['conversations'], $isNavActive('mf-dashboard/conversations')) ?>
         </div>
