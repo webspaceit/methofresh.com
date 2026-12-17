@@ -7,6 +7,7 @@ _mf-*
 # Headless Chrome profiles left by verification runs (never app code)
 cdp*/
 chrome-profile*/
+HeadlessChrome*/
 
 # Dependencies
 node_modules/
@@ -14,8 +15,15 @@ vendor/
 
 # Temp / scratch files
 .opencode-tmp/
+.opencode_tmp/
+.opencode-shim/
 app/.opencode_tmp/
 app/.opencode-shim/
+scratchpad/
+.preview-mail.html
+mail-preview-check.png
+popup-locale.png
+watermark-logo-backup.png
 tempdiff.txt
 ftp_deploy.ps1
 
