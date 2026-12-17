@@ -37,3 +37,6 @@ Disallow: /*/contact/captcha
 
 # XML Sitemap
 Sitemap: https://methofresh.com/sitemap.xml
+
+# AI-readable site summary
+# LLMs.txt: https://methofresh.com/llms.txt

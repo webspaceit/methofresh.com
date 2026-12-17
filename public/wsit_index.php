@@ -16,6 +16,7 @@ use App\Controllers\wsit_CheckoutController;
 use App\Controllers\wsit_ContactController;
 use App\Controllers\wsit_ErrorController;
 use App\Controllers\wsit_HomeController;
+use App\Controllers\wsit_LlmsController;
 use App\Controllers\wsit_OrderController;
 use App\Controllers\wsit_ProductController;
 use App\Controllers\wsit_AdminController;
@@ -44,6 +45,7 @@ $router->get('/categories',              [wsit_CategoryController::class, 'index
 $router->get('/categories/{slug}',       [wsit_CategoryController::class, 'show']);
 $router->get('/pages/{slug}',            [wsit_PageController::class, 'show']);
 $router->get('/sitemap.xml',            [wsit_SitemapController::class, 'index']);
+$router->addRaw('GET', '/llms.txt',      [wsit_LlmsController::class, 'index']);
 
 // ---- Mobile app (PWA) — raw URLs, no locale prefix ----
 $router->addRaw('GET', '/manifest.webmanifest', [wsit_PwaController::class, 'manifest']);
