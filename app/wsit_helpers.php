@@ -4835,6 +4835,14 @@ function seo_product_jsonld(array $product, string $description = '', string $im
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/OutOfStock',
             'url'           => $productUrl,
+            'hasMerchantReturnPolicy' => [
+                '@type'                => 'MerchantReturnPolicy',
+                'applicableCountry'    => 'BD',
+                'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                'merchantReturnDays'   => 7,
+                'returnMethod'         => 'https://schema.org/ReturnByMail',
+                'returnFees'           => 'https://schema.org/ReturnFeesCustomerResponsibility',
+            ],
         ],
     ];
 
