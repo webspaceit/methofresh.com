@@ -405,7 +405,7 @@ foreach (copyright_bar_links() as $barLink) {
                 <!-- Language switcher -->
                 <div class="ft-block ft-block-lang mb-6 last:mb-0">
                     <div class="inline-flex items-center rounded-lg border border-[var(--ft-border)] p-0.5 text-xs font-semibold">
-                        <a href="<?= e(locale_url_for('en', '/' . $path)) ?>?lang=en"
+                        <a href="<?= e(locale_url_for('en', '/' . $path)) ?>"
                            class="px-2.5 py-1 rounded-md transition <?= $locale === 'en' ? 'bg-amber-500 text-stone-900' : 'text-[var(--ft-link)] hover:text-[var(--ft-hover)]' ?>">EN</a>
                         <a href="<?= e(locale_url_for('bn', '/' . $path)) ?>?lang=bn"
                            class="px-2.5 py-1 rounded-md transition <?= $locale === 'bn' ? 'bg-amber-500 text-stone-900' : 'text-[var(--ft-link)] hover:text-[var(--ft-hover)]' ?>">বাংলা</a>

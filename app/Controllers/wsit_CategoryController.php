@@ -58,7 +58,7 @@ class wsit_CategoryController extends wsit_Controller
 
         $category = $this->categoryModel->localized([$category], app_locale())[0];
 
-        $seoDescription = mb_substr(strip_tags($category['description_en'] ?? $category['name_en']), 0, 160);
+        $seoDescription = mb_substr(strip_tags($category['description'] ?? $category['name']), 0, 160);
         if ($seoDescription === '') {
             $seoDescription = seo_default_description();
         }

@@ -38,6 +38,7 @@ class wsit_ContactController extends wsit_Controller
             ['name' => trans('contact'), 'url' => locale_url('/contact')],
         ];
         $schemas = seo_default_jsonld(trans('contact'), seo_default_description(), seo_canonical_url());
+        $schemas = array_merge($schemas, seo_local_business_jsonld(app_name(), seo_canonical_url()));
         $breadcrumbSchema = seo_breadcrumb_jsonld($crumbs);
         if (!empty($breadcrumbSchema)) {
             $schemas['breadcrumbs'] = $breadcrumbSchema;

@@ -120,9 +120,9 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
             </span>
             <!-- Mobile only: language switcher sits in the same row as the phone number -->
             <div class="lg:hidden flex items-center rounded-lg border border-white/25 p-0.5 text-xs font-semibold">
-                <a href="<?= e(locale_url_for('en', '/' . $path)) ?>?lang=en"
+                <a href="<?= e(locale_url_for('en', '/' . $path)) ?>"
                    class="px-2.5 py-1 rounded-md transition <?= $locale === 'en' ? 'bg-amber-500 text-stone-900' : 'hd-icon hover:text-white' ?>">EN</a>
-                <a href="<?= e(locale_url_for('bn', '/' . $path)) ?>?lang=bn"
+                <a href="<?= e(locale_url_for('bn', '/' . $path)) ?>"
                    class="px-2.5 py-1 rounded-md transition font-bengali <?= $locale === 'bn' ? 'bg-amber-500 text-stone-900' : 'hd-icon hover:text-white' ?>">বাংলা</a>
             </div>
             <span class="hidden sm:inline">|</span>
@@ -207,9 +207,9 @@ $showNav = site_setting('header_show_nav', '1') !== '0';
 
                 <!-- Language switcher (mobile copy lives in the phone row of the announcement bar) -->
                 <div class="hidden lg:flex items-center rounded-lg border border-white/25 p-0.5 text-xs font-semibold" x-data>
-                    <a href="<?= e(locale_url_for('en', '/' . $path)) ?>?lang=en"
+                    <a href="<?= e(locale_url_for('en', '/' . $path)) ?>"
                        class="px-2 py-1 rounded-md transition <?= $locale === 'en' ? 'bg-amber-500 text-stone-900' : 'hd-icon text-stone-300 hover:text-white' ?>">EN</a>
-                    <a href="<?= e(locale_url_for('bn', '/' . $path)) ?>?lang=bn"
+                    <a href="<?= e(locale_url_for('bn', '/' . $path)) ?>"
                        class="px-2 py-1 rounded-md transition font-bengali <?= $locale === 'bn' ? 'bg-amber-500 text-stone-900' : 'hd-icon text-stone-300 hover:text-white' ?>">বাংলা</a>
                 </div>
 

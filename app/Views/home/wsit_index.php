@@ -195,6 +195,15 @@ $tabCategories = array_values($categories ?? []);
     </div>
 </section>
 
+<?php
+$firstSlideTitle = trim((string)($heroSlides[0]['title_' . $locale] ?? $heroSlides[0]['title_en'] ?? ''));
+?>
+<!-- Static H1 for SEO — always present regardless of hero carousel state -->
+<h1 class="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight leading-tight text-center mb-8">
+    <?= e($firstSlideTitle ?: site_setting('tagline_' . $locale, trans('tagline'))) ?>
+    <span class="text-brand-700 block mt-1 sm:mt-2"><?= e(homepage_section('land_hero_highlight')) ?></span>
+</h1>
+
 <script>
 (function () {
     var root = document.querySelector('.hero-slider');

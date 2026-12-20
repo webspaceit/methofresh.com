@@ -4819,7 +4819,6 @@ function seo_product_jsonld(array $product, string $description = '', string $im
         '@type'       => 'Product',
         'name'        => $productName,
         'description' => $description,
-        'image'       => $absImage ?: $productUrl,
         'url'         => $productUrl,
         'sku'         => !empty($product['sku']) ? (string)$product['sku'] : ('PROD-' . ($product['id'] ?? '0')),
         'brand'       => [
@@ -4846,7 +4845,57 @@ function seo_product_jsonld(array $product, string $description = '', string $im
         ],
     ];
 
+    // Only include image when a real image URL exists (a page URL is not valid
+    // for Schema.org Product.image).
+    if ($absImage !== '') {
+        $schemas['product']['image'] = $absImage;
+    }
+
     return $schemas;
+}
+
+/**
+ * Generate LocalBusiness JSON-LD structured data for the contact page.
+ *
+ * @return array<string,mixed>
+ */
+function seo_local_business_jsonld(string $name, string $url = ''): array
+{
+    $base = rtrim(canonical_base_url(), '/');
+    $phone   = site_setting('footer_phone', '');
+    $email   = site_setting('footer_email', '');
+    $address = site_setting('footer_address_' . app_locale(), site_setting('footer_address_en', ''));
+    $geoLat  = site_setting('footer_geo_lat', '');
+    $geoLng  = site_setting('footer_geo_lng', '');
+
+    $business = [
+        '@context' => 'https://schema.org',
+        '@type'    => 'LocalBusiness',
+        'name'     => $name,
+        'url'      => $url !== '' ? $url : $base . '/',
+    ];
+    if ($phone !== '') {
+        $business['telephone'] = $phone;
+    }
+    if ($email !== '') {
+        $business['email'] = $email;
+    }
+    if ($address !== '') {
+        $business['address'] = [
+            '@type'          => 'PostalAddress',
+            'streetAddress'  => $address,
+            'addressCountry' => 'BD',
+        ];
+    }
+    if ($geoLat !== '' && $geoLng !== '') {
+        $business['geo'] = [
+            '@type'     => 'GeoCoordinates',
+            'latitude'  => (float) $geoLat,
+            'longitude' => (float) $geoLng,
+        ];
+    }
+
+    return ['local_business' => $business];
 }
 
 /**
