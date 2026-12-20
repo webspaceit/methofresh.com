@@ -6,8 +6,8 @@ Disallow: /mf-dashboard
 Disallow: /*/mf-dashboard
 
 # Cart actions & checkout
-Disallow: /cart/
-Disallow: /*/cart/
+Disallow: /cart
+Disallow: /*/cart
 Disallow: /checkout
 Disallow: /*/checkout
 
@@ -18,10 +18,10 @@ Disallow: /register
 Disallow: /*/register
 Disallow: /logout
 Disallow: /*/logout
-Disallow: /account/
-Disallow: /*/account/
-Disallow: /order/
-Disallow: /*/order/
+Disallow: /account
+Disallow: /*/account
+Disallow: /order
+Disallow: /*/order
 
 # Internal search logging & suggestions
 Disallow: /search/suggest

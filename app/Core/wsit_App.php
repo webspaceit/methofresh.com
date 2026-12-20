@@ -85,6 +85,24 @@ class wsit_App
             $urlLocale = in_array($segments[0] ?? '', locales(), true) ? $segments[0] : '';
             $routed    = $urlLocale !== '' ? array_slice($segments, 1) : $segments;
 
+            // A second locale prefix (/bn/en/products, /bn/bn/categories) is not
+            // a route of its own, but it matches one after the first prefix is
+            // removed, so it served a whole duplicate page. Keep one locale and
+            // send the visitor to the real URL with a permanent redirect.
+            if ($urlLocale !== '' && in_array($routed[0] ?? '', locales(), true)) {
+                $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+                if (in_array($method, ['GET', 'HEAD'], true)) {
+                    $clean = $routed;
+                    while (in_array($clean[0] ?? '', locales(), true)) {
+                        array_shift($clean);
+                    }
+                    $target = public_url($urlLocale . '/' . implode('/', $clean));
+                    $query  = (string)($_SERVER['QUERY_STRING'] ?? '');
+                    header('Location: ' . ($query !== '' ? $target . '?' . $query : $target), true, 301);
+                    exit;
+                }
+            }
+
             $scope  = (($routed[0] ?? '') === 'mf-dashboard') ? 'dashboard' : 'frontend';
             $locale = default_locale($scope);
             if (is_locale($locale)) {
