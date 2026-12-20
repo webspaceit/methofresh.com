@@ -17,6 +17,11 @@ DirectoryIndex wsit_index.php
 
 RewriteEngine On
 
+# One host only. www.methofresh.com serves the same pages as methofresh.com, so
+# Google sees every page twice. Send www to the apex with a permanent redirect.
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
 # ---------------------------------------------------------------------------
 # Never expose project internals over HTTP (config, code, schema, tooling).
 # The front controller and real files stay reachable; only these paths 403.
